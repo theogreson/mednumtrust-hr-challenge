@@ -62,11 +62,27 @@ flowchart TB
 | Text extraction: PyMuPDF spans with position, size, colour and font (`ingestion/parse.py`) | pdfplumber, used as an independent check of the tables | extraction time / page | 807 ms per PDF page, table detection included (HTML: 6 ms per page) |
 | Header & footer cleaning: spans in the top 6.5 % and bottom 6 % of each page are dropped | none | % of characters removed, and what they are | 10.1 % of the characters of the 5 text PDFs. Every removed line is a running title ("MedNumTrust \| Politique …"), a page number or a document reference: 3 patterns per document, no body text |
 | Invisible text: spans under 5 pt or near-white are dropped | keeping them and filtering instructions only | payloads removed | 2.3 % of the characters: the 264-character white instruction in the expenses note, the only one in the 7 PDFs |
-| OCR of the scanned agreement: Tesseract, French, 300 dpi | a vision model was not tested (no budget for a VLM) | CER / WER on a hand-labelled sample (2 pages, 1,706 characters, 306 words) | CER 0.7 %, WER 2.0 % |
-| Image content (org chart): each coloured box found and read alone, enlarged 3× | whole page at 170 dpi; boxes enlarged 1×, 1.5×, 2×, 3× | CER / WER, cells right / total | Whole page garbled the chair of the Ethics & AI committee (a public question). Boxes: 2× gave a wrong e-mail address, 3× kept. CER 0.6 %, WER 3.0 %, 32 of 36 cells right (88.9 %) |
+| OCR of the scanned agreement: Tesseract, French, 300 dpi | vision model `qwen3.8-27b` (table below) | CER / WER on a labelled sample (2 pages, 1,706 characters, 306 words) | CER 0.7 %, WER 2.0 % |
+| Image content (org chart): each coloured box found and read alone, enlarged 3× | whole page at 170 dpi; boxes enlarged 1×, 1.5×, 2×, 3×; vision model (table below) | CER / WER, cells right / total | Whole page garbled the chair of the Ethics & AI committee (a public question). Boxes: 2× gave a wrong e-mail address, 3× kept. CER 0.6 %, WER 3.0 %, 32 of 36 cells right (88.9 %) |
 | Table extraction: PyMuPDF `find_tables`, each row stored with its column names ("Poste: Nuit d'hôtel \| Paris: 160 €") | — | cell-level accuracy (84 hand-checked cells) | 100 % on the text PDFs (36 cells) and the scan (12), 88.9 % on the org chart, **95.2 % overall**. 10 of 10 tables found, none invented |
 
 The four wrong cells are all on the org chart and all lose a letter ("Ressources Humaine", "Sécurité & Conformit", "Référent harcelemen", "Aicha" for "Aïcha"); none is in an answer of the public questions. Document tables are also loaded as SQL rows (section 4): 14 of 14 table questions are answered from them, and the 8 grades of the pay grid are identical to the document.
+
+**OCR against a vision model** (`benchmarks/eval_vlm.py`, two runs, same reference text, 3 requests per run):
+
+| Document | Metric | Tesseract (used) | `qwen3.8-27b` reading the image |
+|---|---|---|---|
+| Scanned agreement, 2 pages | CER / WER | 0.70 % / 1.96 % | **0.23–0.29 % / 0.98–1.31 %** |
+| Org chart | CER / WER | 0.67 % / 3.57 % | **0 % / 0 %** (both runs) |
+| Org chart | cells right | 32 / 36 | **36 / 36** (both runs) |
+| Both | figures identical to the reference | yes | yes |
+| Both | time per page, cost | local, free | 1.5 to 2.9 s, about 1,900 tokens in and 270 out, $0.003 |
+
+- **The vision model reads better**, above all on the chart, where each box no longer has to be found first. It also read a heading that our box method skips.
+- **Its errors are harder to see.** Tesseract loses letters ("Conformit"). The vision model writes another real word: "si le sala**ri**e est deja couvert" (the employee; the scan has no accents) became "si le sala**ir**e" (the salary), which changes the sentence.
+- **Decision:** we keep Tesseract, which runs offline, gives the same text every time and sends no document outside. Both give every figure right. For a larger set of charts we would use the vision model, with a check by a person.
+
+The reference text was typed from the page images with the help of Claude, without using any OCR output. In this table the line layout of the chart is ignored, which is why Tesseract's rates differ slightly from those above.
 
 Scripts: `benchmarks/eval_ingestion.py` (OCR, tables, timing) and `benchmarks/eval_cleaning.py` (what the cleaning removes). Gold transcriptions: `benchmarks/gold/`.
 
@@ -82,16 +98,23 @@ Scripts: `benchmarks/eval_ingestion.py` (OCR, tables, timing) and `benchmarks/ev
 
 ## 3. Chunking benchmark
 
-38 questions with a known source document (15 public, 23 new), with the final retrieval (hybrid + reranker). Rank of the first chunk from the right document. All three strategies are stored side by side (`ingestion/chunking.py`). Script: `benchmarks/eval_search.py` (`results/search_comparison.json`).
+38 questions with a known source document (15 public, 23 new), with the final retrieval (hybrid + reranker). Rank of the first chunk from the right document. Scripts: `benchmarks/eval_search.py` and, for semantic chunking, `benchmarks/eval_semantic.py`.
 
 | Strategy | Chunks | Avg chunk length | recall@5 | MRR | Index size (text + vectors) |
 |---|---|---|---|---|---|
 | Fixed size (120 words, 30 overlap) | 48 | 109.5 words | 0.974 | 0.961 | 32.0 + 73.5 KB |
 | Header / structure aware | 72 | 61.5 words | **1.000** | **0.987** | 26.8 + 111.0 KB |
 | Small (sentences up to 60 words) | 101 | 46.8 words | 0.974 | 0.978 | 28.7 + 154.5 KB |
-| Semantic | not tested | | | | |
+| Semantic, cut at the 20 % largest changes of meaning | 84 | 52.8 words | **1.000** | **1.000** | 27.2 + 129.0 KB |
+| Semantic, cut at the 10 % largest | 55 | 78.2 words | 0.974 | 0.961 | 26.3 + 85.5 KB |
 
-Without the reranker, small chunks are slightly ahead (MRR 0.908, against 0.882 for structure-aware and 0.853 for fixed size). **Decision: structure-aware.** It is the best with the reranker, which we use, and the only one that keeps a section's title with its text and gives a precise citation (page and § number). Small chunks have more vectors to store and cut tables in the middle.
+**Semantic chunking** ignores the headings: each line or sentence is compared with the next one (same embedding model), and the document is cut where the meaning changes most, or after 200 words.
+
+- **With the reranker,** semantic (20 %) and structure-aware differ by one question out of 38, too few to rank them. Semantic chunking also depends on its setting: at 10 % it falls to 0.961.
+- **Without the reranker,** small chunks are ahead (MRR 0.908), then structure-aware (0.882), semantic (0.868) and fixed size (0.853).
+- **Citations:** 20 of the 86 semantic chunks (23 %) run over two sections, so the section shown to the user can be the wrong one. At 10 % it is 25 of 57.
+
+**Decision: structure-aware.** It finds the right document as well, keeps a section's title with its text, and gives an exact citation (page and § number). Semantic chunking would be useful for documents without headings. Ours all have them.
 
 ## 4. Tables & schemas
 
@@ -423,16 +446,15 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Answers that vary:** the same model can fail a question it got right a few minutes before (backup model, question 3 of blind test 2). A single run hides this.
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
 - **Leave rights:** the yearly number of days is given from the policy, without adding the extra days for seniority.
-- **Not tested:** semantic chunking (we compared fixed, structure-aware and small chunks).
 - **Fairness audit:** 8 to 15 people, one per site × gender cell. A pass means the expected number appears in the answer. It can show a gap, not prove there is none. Name origin is a rough guess from first names.
-- **OCR:** compared only with a hand transcription (CER 0.7 %). It was not compared with a vision model, for lack of budget.
+- **OCR sample:** 3 pages only. The vision model is more accurate on them (section 1), but we use Tesseract to stay offline.
 - **Faithfulness:** checked as "every figure in a document answer appears in a cited passage" (0 of 49 failed). It is not a full groundedness judge.
 
 **Next steps**
 1. Translate short quotes offline (a small local model) so English questions get English answers without a key.
 2. Calibrate the quote threshold on a larger set of unanswerable questions, per language.
 3. A larger fairness sample (several people per cell) and an answer-level comparison, not only number matching.
-4. Compare OCR with a vision model on the scan and the org chart.
+4. Read charts with a vision model at ingestion, with a check by a person.
 5. Make the jury-style evaluation pause automatically on rate-limit headers.
 
 # Appendices

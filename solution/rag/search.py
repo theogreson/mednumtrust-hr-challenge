@@ -78,8 +78,9 @@ def fetch_reranker():
     if RERANKER != "none": _cross_encoder(RERANKER, download=True)
 
 def depth_for(seconds):
-    """How many passages to rerank, from the time measured for RERANK_DEPTH of them. 0 = keep the merged order."""
-    return RERANK_DEPTH if seconds <= 1.5 else RERANK_DEPTH // 2 if seconds <= 5 else 0
+    """How many passages to rerank, from the time measured for RERANK_DEPTH of them. 0 = keep the merged order.
+    Without reranking the document score falls by about 10 points, and an answer may take 8 s without losing any: give up only above 6 s for half of them."""
+    return RERANK_DEPTH if seconds <= 1.5 else RERANK_DEPTH // 2 if seconds <= 12 else 0
 
 def warm_up():
     """Load both models and measure the reranker on this machine: a slow processor gets fewer passages to read."""

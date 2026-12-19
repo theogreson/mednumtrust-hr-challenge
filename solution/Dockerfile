@@ -9,6 +9,10 @@ RUN pip install --no-cache-dir -r solution/requirements.txt
 COPY solution/rag/embed.py .models* /models/
 RUN cd /models && for i in 1 2 3; do python -c "import embed; print('search model ready:', len(embed.embed(['bonjour'])[0]))" && ok=1 && break; sleep 5; done; \
     [ -n "$ok" ] || echo "WARNING: search model not downloaded, word search only"; chmod -R a+rX /models
+# The reranker (about 560 MB) puts the best passages first. RERANKER=none skips it, for a slow connection.
+ARG RERANKER=
+RUN [ "$RERANKER" = none ] || for i in 1 2 3; do python -c "from fastembed.rerank.cross_encoder import TextCrossEncoder as T; T('${RERANKER:-BAAI/bge-reranker-v2-m3-int8}', cache_dir='/models'); print('reranker ready')" && ok=1 && break; sleep 5; done; \
+    [ -n "$ok" ] || echo "WARNING: no reranker, the first ranking is kept"; chmod -R a+rX /models
 ENV HF_HUB_OFFLINE=1
 COPY scripts/load_postgres.py scripts/load_postgres.py
 COPY data data

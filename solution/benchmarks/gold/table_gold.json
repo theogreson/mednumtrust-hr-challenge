@@ -1,0 +1,39 @@
+{
+ "_note": "Cells transcribed by hand from the page images, row by row. For the scan, the header comes from our parser's template, so only values are compared. Checked by Claude, to be re-checked by a person.",
+ "tables": [
+  {"source": "Finance/Note_Frais_Deplacements_2026.pdf", "kind": "pdf text", "header": ["Poste", "Paris", "Lyon", "Tunis", "Autres villes"], "rows": [
+   ["Repas (par repas, midi ou soir)", "25 €", "22 €", "45 TND", "20 €"],
+   ["Nuit d'hôtel (petit-déjeuner inclus)", "160 €", "120 €", "250 TND", "110 €"],
+   ["Taxi / VTC", "Sur justificatif, après 21h", "Idem", "Idem", "Idem"]]},
+  {"source": "RH-Politiques/Politique_Conges_Absences_2026.pdf", "kind": "pdf text", "header": ["Événement", "Durée (jours ouvrés)", "Justificatif"], "rows": [
+   ["Mariage ou PACS du salarié", "5", "Acte de mariage / PACS"],
+   ["Mariage d'un enfant", "1", "Acte de mariage"],
+   ["Naissance ou adoption", "3", "Acte de naissance"],
+   ["Décès du conjoint, partenaire de PACS ou d'un enfant", "5 (7 pour un enfant de moins de 25 ans)", "Acte de décès"],
+   ["Décès d'un parent, beau-parent, frère ou sœur", "3", "Acte de décès"],
+   ["Annonce du handicap d'un enfant", "5", "Certificat médical"],
+   ["Déménagement (1 fois par an)", "1", "Justificatif de domicile"]]},
+  {"source": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf", "kind": "scan (OCR)", "header": null, "rows": [
+   ["Isole", "96 EUR", "60 %", "38,40 EUR"],
+   ["Duo", "142 EUR", "60 %", "56,80 EUR"],
+   ["Famille", "188 EUR", "60 %", "75,20 EUR"]]},
+  {"source": "Direction/Organigramme_Gouvernance_2026.pdf", "kind": "image (OCR)", "header": null, "rows": [
+   ["Direction Générale", "Mathieu Bonnet", "Président(e) du CODIR"],
+   ["Ressources Humaines", "Yasmine Dubois"],
+   ["Finance", "Aïcha Bertrand"],
+   ["Juridique", "Claire Fournier"],
+   ["Ingénierie", "Mariem Laurent"],
+   ["Data & IA", "Vincent Tran"],
+   ["Sécurité & Conformité", "Manon Laurent"],
+   ["Produit", "Mélanie Lefebvre"],
+   ["Commercial", "Sarah Girard"],
+   ["Support Client", "Mélanie Bouazizi"],
+   ["CSE", "8 élus titulaires", "Réunion mensuelle"],
+   ["Comité Éthique & IA", "Présidé par le/la DPO", "Réunion trimestrielle"],
+   ["CSSCT", "Santé, sécurité", "et conditions de travail"],
+   ["Référent harcèlement", "Désigné au sein du", "CSE + 1 référent RH"],
+   ["Comité HDS", "Piloté par le RSSI", "Audit annuel"]]}
+ ],
+ "_present": "Tables that exist in the sources, counted by hand: PDF text tables and HTML <table> are also counted by the script; the scan has 1, the org chart 1 (its grid of boxes).",
+ "present_by_hand": {"RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf": 1, "Direction/Organigramme_Gouvernance_2026.pdf": 1}
+}

@@ -1,0 +1,4 @@
+# Same line endings on Windows and Linux: otherwise Docker rebuilds everything, and shell scripts can fail
+solution/** text=auto eol=lf
+docs/team/** text=auto eol=lf
+CLAUDE.md text eol=lf

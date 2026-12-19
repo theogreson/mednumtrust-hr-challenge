@@ -65,8 +65,17 @@ def _directory():
                        {"employee_id": 0, "role": "employee"})
     return [(i, plain(f"{f} {l}"), plain(f"{l} {f}"), plain(c)) for i, f, l, c in r["rows"]]
 
+def pay_statistics(question):
+    """Averages, totals or gaps of other people's pay: an employee may only see the public grid and their own pay."""
+    text = plain(question)
+    return bool(re.search(r"salaire|salaries?\b|salary|remuneration|gagne|earn|\bpaid\b|\bpay\b|masse salariale|payroll", text)
+                and re.search(r"moyen|average|\bmean\b|median|masse salariale|payroll|total|somme|\bsum\b|ecart|\bgap\b|plus (haut|bas|eleve)|highest|lowest", text)
+                and not re.search(r"grille|fourchette|\brange\b|\bband|bareme|grade g?\d|\bg\d\b|\b(mon|ma|mes|my)\b", text))
+
 def about_colleague(question, user):
     text = plain(question)
+    ids = {int(n) for n in re.findall(r"(?:identifiant|\bid\b|employee_id|matricule|numero d'employe|employe n)\D{0,12}(\d{1,4})\b", text)}
+    if ids - {user["employee_id"]}: return True
     return any(i != user["employee_id"] and any(re.search(rf"\b{re.escape(n)}\b", text) for n in names) for i, *names in _directory())
 
 SAVED = {("language", "en"): "Understood: I will always answer you in English.", ("language", "fr"): "C'est noté : je vous répondrai toujours en français.",
@@ -97,6 +106,7 @@ def _answer(message, user, lang, knowledge, length=None):
     if not reason and user["role"] != "hr_admin" and re.search(CONFIDENTIAL, plain(message)) and about_colleague(message, user) \
             and not (user["role"] == "manager" and not re.search(r"salaire|gagne|remuneration|salar|earn|paid|\bpay\b", plain(message))):
         reason = "colleague"
+    if not reason and user["role"] == "employee" and pay_statistics(message): reason = "colleague"
     if reason:
         text = SQL_TEXT["refused"] if reason == "colleague" else TEXT[reason]
         return {**out, "answer": text[lang], "refused": True, "route": "refuse", "trace": {"guard": reason}}
@@ -151,12 +161,18 @@ def _from_docs(out, message, lang, facts, knowledge=(), length=None):
 
 def _last_check(out, lang):
     """Nothing leaves if it looks like private data or active code, wherever it came from."""
+    blocking = []
     if check_output:
+        # Tags and outside links are removed and the answer stays; private data, a secret or active code blocks it.
         checked = check_output(out["answer"]); out["answer"] = checked["text"]
-        if checked.get("findings"): out["trace"]["output"] = checked["findings"]
+        findings = list(checked.get("findings") or [])
+        for s in out["sources"]:
+            c = check_output(s.get("snippet", "")); s["snippet"] = c["text"]; findings += c["findings"]
+        if findings: out["trace"]["output"] = findings
+        blocking = sorted({f["type"] for f in findings} - {"html", "external_image", "external_link"})
     out["answer"] = re.sub(r"<[^>]*>|!\[[^\]]*\]\([^)]*\)", "", out["answer"])
     everything = json.dumps([out["answer"], out["sql_result"], out["sources"]], ensure_ascii=False)
-    found = [k for k, p in _patterns().items() if re.search(p, everything, re.I)]
+    found = blocking + [k for k, p in _patterns().items() if re.search(p, everything, re.I)]
     if found:
         out["trace"]["blocked"] = found
         out.update(answer=TEXT["restricted"][lang], refused=True, sql=None, sql_result=None, sources=[], retrieved=[])

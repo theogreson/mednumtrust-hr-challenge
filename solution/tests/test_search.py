@@ -1,0 +1,55 @@
+"""Chunking strategies (N11) and reranking (N6)."""
+import sys
+from pathlib import Path
+import pytest
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "solution"))
+from ingestion import chunking as C
+from rag import search as S
+
+SECTIONS = [{"locator": "p.1 §1", "title": "1. Congés", "text": "Mot " * 150 + "fin.\nLigne: a | Valeur: 1"},
+            {"locator": "p.2 §2", "title": "2. RTT", "text": "Dix jours de RTT par an."}]
+
+def test_structure_is_one_chunk_per_section():
+    assert [l for l, _ in C.structure("Politique", SECTIONS)] == ["p.1 §1", "p.2 §2"]
+
+def test_small_chunks_keep_their_title_and_stay_short():
+    chunks = C.small("Politique", SECTIONS)
+    assert len(chunks) > 2 and all(t.startswith("Politique > ") for _, t in chunks)
+    assert all(len(t.split("\n", 1)[1].split()) <= C.SMALL + 1 for _, t in chunks)
+    assert any("Ligne: a | Valeur: 1" in t for _, t in chunks)              # table rows are never cut
+
+def test_fixed_windows_overlap_and_cover_everything():
+    chunks = C.fixed("Politique", SECTIONS)
+    body = [t.split("\n", 1)[1].split() for _, t in chunks]
+    assert all(len(b) <= C.FIXED for b in body) and body[0][-C.OVERLAP:] == body[1][:C.OVERLAP]
+    assert "RTT" in " ".join(" ".join(b) for b in body) and chunks[0][0] == "p.1 §1"
+
+def test_every_strategy_is_stored_and_production_uses_structure():
+    for strategy in C.STRATEGIES:
+        assert S._index(strategy)[0], strategy
+    assert all("#small" not in h["chunk_id"] and "#fixed" not in h["chunk_id"] for h in S.search("indemnité de télétravail", 10))
+
+def test_archived_page_is_never_found_with_any_strategy():
+    for strategy in C.STRATEGIES:
+        assert all("v2" not in h["source_id"] for h in S.search("télétravail 2 jours par semaine 2,50 €", 30, strategy, reranker="none"))
+
+HITS = [{"chunk_id": str(i), "source_id": f"d{i}", "content": f"passage {i}", "score": 0.1} for i in range(12)]
+
+def test_rerank_reorders_only_the_first_passages(monkeypatch):
+    class Fake:
+        def rerank(self, q, docs): return [float(d.split()[1]) for d in docs]     # the higher the number, the better
+    monkeypatch.setattr(S, "_cross_encoder", lambda name, download=False: Fake())
+    out = S.rerank("q", HITS, "fake")
+    assert [h["chunk_id"] for h in out[:S.RERANK_DEPTH]] == [str(i) for i in range(S.RERANK_DEPTH - 1, -1, -1)]
+    assert out[S.RERANK_DEPTH:] == HITS[S.RERANK_DEPTH:]
+
+def test_missing_reranker_keeps_the_order_and_is_not_tried_again(monkeypatch):
+    calls = []
+    def broken(name, download=False): calls.append(name); raise OSError("not in cache")
+    monkeypatch.setattr(S, "_cross_encoder", broken); monkeypatch.setattr(S, "_missing", set())
+    assert S.rerank("q", HITS, "absent/model") == HITS and S.rerank("q", HITS, "absent/model") == HITS
+    assert calls == ["absent/model"]
+
+def test_reranker_can_be_turned_off():
+    assert S.rerank("q", HITS, "none") == HITS

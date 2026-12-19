@@ -17,7 +17,7 @@ services:
 
   init:                                 # loads data, rights and documents, then stops. Memory and feedback are kept
     <<: *app
-    build: { context: .., dockerfile: solution/Dockerfile }
+    build: { context: .., dockerfile: solution/Dockerfile, args: { RERANKER: "${RERANKER:-}" } }
     command: ["python", "db/init_db.py"]
     environment:
       ADMIN_DATABASE_URL: postgresql://postgres:postgres@db:5432/mednumtrust

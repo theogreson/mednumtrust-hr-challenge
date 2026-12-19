@@ -9,7 +9,8 @@ docker compose up
 ```
 
 The bot is ready when `http://localhost:8000/health` answers. The first start needs internet to build the image and
-download the search model (about 235 MB). After that, internet is only used to call the language model.
+download the two search models (about 800 MB in total). On a slow connection, `RERANKER=none docker compose up` skips the
+larger one: search still works, but is a little less precise. After that, internet is only used to call the language model.
 
 ## Language model (recommended)
 Before starting, copy `.env.example` (repository root) to `.env`, at the root or in this folder, and fill in:

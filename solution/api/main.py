@@ -23,6 +23,11 @@ def warm_up():
         load_search()
     except Exception:
         log.warning("search warm-up failed", exc_info=True)
+    try:
+        from nl2sql.retrieval import calibrate
+        calibrate()                          # vectors of the SQL examples and tables
+    except Exception:
+        log.warning("SQL retrieval warm-up failed: examples will be matched by words", exc_info=True)
 
 @lru_cache(maxsize=None)
 def store():

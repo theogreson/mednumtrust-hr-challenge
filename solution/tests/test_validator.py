@@ -97,3 +97,8 @@ def test_own_data_and_directory_stay_open():
 def test_hr_age_statistics_but_no_birth_dates():
     assert check("SELECT AVG(EXTRACT(YEAR FROM birth_date)) FROM employees", HR).aggregate
     assert run("SELECT COUNT(*) FROM employees WHERE birth_date IS NOT NULL AND employee_id=12", HR)[1] == [[0]]
+
+def test_age_uses_the_project_date():
+    sql = check("SELECT ROUND(AVG(EXTRACT(YEAR FROM AGE(birth_date))), 1) FROM employees", HR).sql
+    assert "2026-12-01" in sql and "AGE(" in sql.upper()
+    with pytest.raises(Rejected): check("SELECT AGE(pg_sleep(5)) FROM employees", HR)

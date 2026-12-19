@@ -38,3 +38,5 @@ CREATE TABLE IF NOT EXISTS app.feedback (
 -- The service role writes here and has no right on HR data.
 GRANT USAGE ON SCHEMA app TO chatbot_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app TO chatbot_app;
+GRANT USAGE ON SCHEMA ext TO chatbot_app;
+ALTER ROLE chatbot_app SET search_path = app, ext;

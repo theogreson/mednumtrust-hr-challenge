@@ -47,10 +47,14 @@ def ranking_meaning(question):
             (MODEL, str(embed_one(question))))]
 
 def search(question, k=10):
+    by_words, by_meaning = ranking_words(question), ranking_meaning(question)
     scores = {}
-    for ranking in (ranking_words(question), ranking_meaning(question)):
+    for ranking in (by_words, by_meaning):
         for position, chunk_id in enumerate(ranking[:30]):
             scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (MIX + position + 1)
+    merged = sorted(scores, key=lambda c: -scores[c])
+    # The best 3 by meaning always stay near the top: word matches are misleading when the question and the document
+    # are in different languages.
+    order = list(dict.fromkeys(merged[:3] + by_meaning[:3] + merged))
     by_id = {c["chunk_id"]: c for c in _index()[0]}
-    best = sorted(scores, key=lambda c: -scores[c])[:k]
-    return [{**by_id[c], "score": round(scores[c], 5)} for c in best]
+    return [{**by_id[c], "score": round(scores[c], 5)} for c in order[:k]]

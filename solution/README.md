@@ -24,7 +24,8 @@ Before starting, copy `.env.example` (repository root) to `.env`, at the root or
 
 For a model running on your own machine with Ollama: `LLM_BASE_URL=http://host.docker.internal:11434/v1` and any text as the key.
 
-Without a key the bot still starts. It quotes the documents and answers only the SQL questions it knows.
+Without a key the bot still starts. It quotes the documents and answers common questions about HR data with fixed rules.
+When it does not understand every word of a question, it says so instead of guessing.
 
 After changing `.env`, run `docker compose up` again. To erase everything, memory included: `docker compose down -v`.
 

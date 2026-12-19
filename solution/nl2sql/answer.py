@@ -11,6 +11,7 @@ from rapidfuzz import fuzz, process, utils
 from api import llm
 from api.database import run_checked
 from guardrails.input import plain
+from nl2sql import rules
 from nl2sql.validator import SCHEMA, Rejected
 
 SEED = Path(__file__).resolve().parents[2] / "data" / "nl2sql_seed"
@@ -52,6 +53,12 @@ def examples():
 def _context():
     rules = (SEED / "business_rules.md").read_text(encoding="utf-8").split("## Definitions")[1].split("## Access-control")[0]
     return "\n".join(f"{t}({', '.join(c)})" for t, c in SCHEMA.items()), rules.replace("**", "").strip()
+
+@lru_cache(maxsize=None)
+def directory():
+    """(id, "first last", "last first", code) of every employee. The directory is visible to everyone."""
+    _, r = run_checked("SELECT employee_id, first_name, last_name, employee_code FROM employees ORDER BY employee_id", {"employee_id": 0, "role": "employee"})
+    return tuple((i, plain(f"{f} {l}"), plain(f"{l} {f}"), plain(c)) for i, f, l, c in r["rows"])
 
 def similar(question, k=3):
     """Nearest examples by words. To be replaced by the calibrated Datrics retrieval (task S14)."""
@@ -101,7 +108,16 @@ def answer_sql(question, user, lang="fr", knowledge=()):
             trace["errors"].append(problem)
             messages = messages[:2] + [{"role": "assistant", "content": call["text"][:3000]},
                                        {"role": "user", "content": f"This failed: {problem}\nReturn the corrected JSON."}]
-    # No model, or no valid query: only reuse an example that asks the same question.
+    # No model, or no valid query: first the questions our own rules fully understand (nl2sql/rules.py).
+    built = rules.build(question, lang, knowledge, directory())
+    if built:
+        trace["mode"] = "rules"
+        try:
+            checked, result = run_checked(built[0], user)
+            return _finish(checked, result, built[1], lang, user, trace)
+        except (Rejected, psycopg.Error) as e:
+            trace["errors"].append(str(e).split("\n")[0][:300])
+    # Then only reuse an example that asks the same question.
     trace["mode"] = "example"
     example, score = similar(question, 1)[0]
     if score >= 92:

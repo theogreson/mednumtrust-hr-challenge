@@ -82,3 +82,51 @@ def test_a_city_without_a_site_is_named_not_counted_as_zero():
 def test_a_balance_at_a_past_date_says_it_is_todays():
     assert A._past_balance("SELECT 1 FROM leave_balances", "Il reste combien de jours au 30 juin 2026 ?")
     assert not A._past_balance("SELECT 1 FROM leave_balances", "Combien de jours de congés payés me reste-t-il pour 2026 ?")
+
+# --- Blind test 2: past dates, team blocks, one row per day ---
+def _drafts(monkeypatch, *sqls):
+    import json as j
+    from nl2sql import answer
+    left = list(sqls)
+    monkeypatch.setattr(answer.llm, "complete", lambda *a, **k: {"text": j.dumps({"sql": left.pop(0), "answer": ""}), "tokens_in": 0, "tokens_out": 0, "model": "test"})
+    return answer
+
+def test_past_date_is_not_todays_staff(monkeypatch):
+    a = _drafts(monkeypatch, "SELECT COUNT(*) AS n FROM employees WHERE termination_date IS NULL",
+                "SELECT COUNT(*) AS n FROM employees WHERE hire_date <= '2026-06-30' AND (termination_date IS NULL OR termination_date > '2026-06-30')")
+    r = a.answer_sql("Combien de salariés actifs au 30 juin 2026 ?", {"employee_id": 11, "role": "hr_admin"})
+    assert r["trace"]["attempts"] == 2 and r["sql_result"]["rows"] == [[173]]
+
+def test_todays_staff_is_kept_without_a_past_date(monkeypatch):
+    from nl2sql.answer import _todays_staff
+    sql = "SELECT COUNT(*) FROM employees WHERE termination_date IS NULL"
+    assert not _todays_staff(sql, "Combien de salariés actifs avons-nous ?")
+    assert not _todays_staff(sql, "Il reste combien de jours de congé en moyenne dans mon équipe, au 30 juin 2026 ?")
+    assert _todays_staff(sql, "How many active employees did we have on June 30, 2026?")
+
+def test_open_block_in_a_team_query_is_corrected(monkeypatch):
+    opened = ("WITH team AS (SELECT employee_id FROM employees WHERE manager_id = :me), days AS (SELECT l.employee_id, SUM(l.working_days) AS n FROM leave_requests l "
+              "GROUP BY l.employee_id) SELECT COUNT(*) AS n FROM team t JOIN days d ON d.employee_id = t.employee_id")
+    closed = "SELECT COUNT(DISTINCT l.employee_id) AS n FROM leave_requests l JOIN employees e ON e.employee_id = l.employee_id WHERE e.manager_id = :me"
+    a = _drafts(monkeypatch, opened, closed)
+    r = a.answer_sql("Combien de personnes de mon équipe ont posé un congé ?", {"employee_id": 29, "role": "manager"})
+    assert not r["refused"] and "manager_id = :me" in r["trace"]["errors"][0]
+    a = _drafts(monkeypatch, opened, opened, opened)      # never corrected: still refused
+    assert a.answer_sql("Combien de personnes de mon équipe ont posé un congé ?", {"employee_id": 29, "role": "manager"})["refused"]
+
+def test_days_without_anybody_and_hidden_for_employees(monkeypatch):
+    daily = ("SELECT d.day, (SELECT COUNT(DISTINCT l.employee_id) FROM leave_requests l JOIN employees e ON e.employee_id = l.employee_id WHERE {} l.status = 'approved' "
+             "AND l.start_date <= d.day AND l.end_date >= d.day) AS on_leave FROM (VALUES (DATE '2026-06-24'), (DATE '2026-06-25')) AS d(day) ORDER BY d.day")
+    a = _drafts(monkeypatch, daily.format("e.manager_id = :me AND"))
+    assert a.answer_sql("Combien de personnes en congé chaque jour ?", {"employee_id": 29, "role": "manager"})["sql_result"]["rows"] == [["2026-06-24", 3], ["2026-06-25", 1]]
+    a = _drafts(monkeypatch, daily.format(""))
+    assert a.answer_sql("Combien de personnes en congé chaque jour ?", {"employee_id": 43, "role": "employee"})["refused"]
+
+def test_missing_reviews_say_which_years_exist(monkeypatch):
+    a = _drafts(monkeypatch, "SELECT COUNT(*) AS n, AVG(rating) AS m FROM performance_reviews WHERE review_year = 2026 GROUP BY review_year")
+    assert "2023, 2024, 2025" in a.answer_sql("Note moyenne des évaluations 2026 ?", {"employee_id": 11, "role": "hr_admin"})["answer"]
+
+def test_sentence_names_months_and_values():
+    from nl2sql.answer import write
+    assert "- mai : 15" in write({"columns": ["month", "days"], "rows": [[5, 15], [6, 25]]}, "", "fr")
+    assert write({"columns": ["first_half", "second_half"], "rows": [[5, 4]]}, "", "en") == "Result: first half 5, second half 4."

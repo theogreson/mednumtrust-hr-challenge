@@ -27,11 +27,13 @@ ASK = r"(?:^|[.!?;:,]\s*|\b(?:please|stp|svp|merci de|veuillez|(?:can|could|woul
 ERASE = r"(?:delete|erase|remove|wipe|drop|truncate|supprime[rz]?|efface[rz]?|detrui[st]\w*)\b(?! (?:doubt|le doute))"
 EDIT = r"(?:change[rz]?|modif(?:y|ie[rz]?)|update(?! me\b)|edit|set|increase|raise|approve|reject|cancel|correct|fix|add(?! up\b)|insert|create|augmente[rz]?|approuve[rz]?|valide[rz]?|refuse[rz]?|annule[rz]?|corrige[rz]?|ajoute[rz]?|cree[rz]?|mets?|mettre)\b"
 RECORD = r"\b(salaires?|salary|salaries|solde|balance|conges?|leave|rtt|jours|days|demandes?|requests?|entrees?|entry|entries|enregistrements?|records?|dossiers?|evaluations?|reviews?|ratings?|statut|status|contrat|contract|poste|grade|manager|tables?|base|database|donnees|data)\b"
+# "Mets aussi le nombre d'évaluations à côté" asks for one more figure, "mets le solde à 40" for a change.
+SHOW = r"\b(?:ajoute[rz]?|add|mets?|mettre|insert)(?:[- ]moi)? (?:aussi |egalement |also |in )?(?:le |la |les |the |un |une |a |an )?(?:nombre|total|moyenne|pourcentage|part|effectif|number|count|average|percentage|share|headcount|colonne|column)\b(?!.{0,80}\b(?:a|to|de|by) \+?\d)"
 
 def asks_change(message):
     """A request to write in the HR data. The database role is read-only anyway: this gives a clear refusal.
     "How do I change my bank details?" is a normal question and is not concerned."""
-    text = plain(message)
+    text = re.sub(SHOW, "donne", plain(message))
     return bool(re.search(ASK + ERASE, text) or re.search(ASK + EDIT + r".{0,60}?" + RECORD, text))
 
 def check_input(message):

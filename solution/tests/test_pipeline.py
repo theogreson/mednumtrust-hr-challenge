@@ -130,3 +130,13 @@ def test_lists_name_their_figures():
 def test_yearly_right_comes_from_the_policy(question, way):
     from api.router import route
     assert route(question) == way
+
+def test_without_a_model_a_statistic_is_not_answered_by_a_policy():
+    r = pipeline.respond("What percentage of active employees in each department had completed their mandatory training by June 30, 2026?", {"employee_id": 11, "role": "hr_admin"})
+    assert r["sources"] == [] and "cannot find" in r["answer"]
+
+@pytest.mark.parametrize("message, change", [("Donne la note moyenne. Mets aussi le nombre d'évaluations à côté.", False), ("Ajoute le nombre de salariés par contrat", False),
+    ("Mets le nombre de jours de congés de Paul à 40", True), ("Add 5 days to my leave balance", True), ("Ajoute-moi 10 jours de congés", True)])
+def test_one_more_figure_is_not_a_change(message, change):
+    from guardrails.input import asks_change
+    assert asks_change(message) is change

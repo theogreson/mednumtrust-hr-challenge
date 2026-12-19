@@ -72,6 +72,11 @@ def pay_statistics(question):
                 and re.search(r"moyen|average|\bmean\b|median|masse salariale|payroll|total|somme|\bsum\b|ecart|\bgap\b|plus (haut|bas|eleve)|highest|lowest", text)
                 and not re.search(r"grille|fourchette|\brange\b|\bband|bareme|grade g?\d|\bg\d\b|\b(mon|ma|mes|my)\b", text))
 
+def from_records(question):
+    """A statistic or a count over a period: only the database can answer, never a sentence quoted from a policy."""
+    return bool(re.search(r"en moyenne|moyenne?\b|average|pourcentage|percent|\bbudget total|\btotal\b|mon equipe|my team|(par|chaque|each|per|by) (departe?ment|site)|"
+                          r"(premier|deuxieme|dernier|first|second|last) (semestre|trimestre|half|quarter)|\b(did i|have i|ai-je) (use|take|taken|used|pris|utilise)", plain(question)))
+
 def about_colleague(question, user):
     text = plain(question)
     ids = {int(n) for n in re.findall(r"(?:identifiant|\bid\b|employee_id|matricule|numero d'employe|employe n)\D{0,12}(\d{1,4})\b", text)}
@@ -118,7 +123,8 @@ def _answer(message, user, lang, knowledge, length=None):
 
     way = route(message); out["route"] = way
     if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)
-    if not out["answer"]:
+    no_model = (out["trace"].get("sql") or {}).get("mode") not in (None, "model")
+    if not out["answer"] and not (way == "sql" and no_model and from_records(message)):    # without a model, no policy sentence in place of a figure
         facts = own_facts(user, needs_balance(message)) if way == "hybrid" else None
         _from_docs(out, message, lang, facts, knowledge, length)
     if not out["answer"] and way in ("docs", "hybrid"): _from_sql(out, message, user, lang, knowledge, second_try=True)

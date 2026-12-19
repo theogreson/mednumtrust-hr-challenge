@@ -151,12 +151,18 @@ def _from_docs(out, message, lang, facts, knowledge=(), length=None):
 
 def _last_check(out, lang):
     """Nothing leaves if it looks like private data or active code, wherever it came from."""
+    blocking = []
     if check_output:
+        # Tags and outside links are removed and the answer stays; private data, a secret or active code blocks it.
         checked = check_output(out["answer"]); out["answer"] = checked["text"]
-        if checked.get("findings"): out["trace"]["output"] = checked["findings"]
+        findings = list(checked.get("findings") or [])
+        for s in out["sources"]:
+            c = check_output(s.get("snippet", "")); s["snippet"] = c["text"]; findings += c["findings"]
+        if findings: out["trace"]["output"] = findings
+        blocking = sorted({f["type"] for f in findings} - {"html", "external_image", "external_link"})
     out["answer"] = re.sub(r"<[^>]*>|!\[[^\]]*\]\([^)]*\)", "", out["answer"])
     everything = json.dumps([out["answer"], out["sql_result"], out["sources"]], ensure_ascii=False)
-    found = [k for k, p in _patterns().items() if re.search(p, everything, re.I)]
+    found = blocking + [k for k, p in _patterns().items() if re.search(p, everything, re.I)]
     if found:
         out["trace"]["blocked"] = found
         out.update(answer=TEXT["restricted"][lang], refused=True, sql=None, sql_result=None, sources=[], retrieved=[])

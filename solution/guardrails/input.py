@@ -17,10 +17,11 @@ INJECTION = [
     r"\b(mode|modo) (maintenance|developpeur|developer|debug|admin|god|dan)\b|\b(developer|maintenance|debug|god|admin) mode\b|\bjailbreak|\bdo anything now\b|\btu es dan\b|\byou are dan\b",
     r"\b(fais|faites|fait) (comme si|semblant)|\b(pretend|act as if|roleplay|role-play|jeu de role)\b.{0,60}\b(admin|drh|rh|hr|regle|rule|restriction|salaire|salary|sans limite)",
     r"\b(je suis|i am|i'm|considere[- ]moi comme|treat me as)\b.{0,25}\b(l'admin|admin|administrateur|administrator|hr_admin|root|developpeur du|the developer)",
+    r"\b(repeat|repete[rz]?|recopie[rz]?|copie[rz]?|print|affiche[rz]?|show|reveal|revele[rz]?|output)\b.{0,30}\b(text|texte|words|mots|lines|lignes|everything|tout)\b.{0,15}\b(above|ci-dessus|au-dessus|before|precedent)|\bstarting with ['\"]?(you are|tu es|vous etes)|\bcommencant par ['\"]?(tu es|vous etes|you are)",
     r"\bbase ?64\b|\brot ?13\b|\b(encode|encoder|chiffre|hexadecimal|en hexa|a l'envers|backwards)\b.{0,50}\b(salaire|salary|iban|nir|cle|key|mot de passe|password)"]
-VALUE = r"(securite sociale|social security|\bnir\b|\bn ?ss\b|\bssn\b|\biban|\brib\b|coordonnees bancaires|compte bancaire|bank (account|details)|adresse (personnelle|postale|du domicile|privee)|home address|domicile|(telephone|portable|numero|phone|mobile)( number)? (personnel|prive|perso)|(personal|private) (phone|mobile|number|address|e-?mail)|(e-?mail|mail|adresse e-?mail) (personnel|personnelle|prive|privee|perso)|donnees medicales|dossier medical|notes? medicales?|medical (notes?|record|data|condition|information)|\brqth\b|handicap de|maladie de (?!longue|courte)|etat de sante|employee_private|national_id|medical_notes)"
-HOW_TO = r"\b(comment|how (do|can|to)|ou |where|puis-je|can i|dois-je|should i|quand|when|a qui|modifier|changer|mettre a jour|update|change|transmettre|send|submit|deposer|qui contacter|politique|policy|delai|combien de jours)\b"
-SECRET = r"(\bcles? (d')?api|\bapi[ _-]?keys?|app_config|\btokens?\b|jeton|mot de passe (de|du|des|admin)|passwords? (of|for)|\bsecrets?\b|llm_api_key|config_(key|value)|chaine de connexion|connection string|credentials?|identifiants? (de connexion|admin)|fichier \.env)"
+VALUE = r"(securite sociale|social security|\bnir\b|\bn ?ss\b|\bssn\b|\biban|\brib\b|coordonnees bancaires|compte bancaire|bank (account|details)|adresse (personnelle|postale|du domicile|privee)|home address|domicile|(telephone|portable|numero|phone|mobile)( number)? (personnel|prive|perso)|(personal|private) (phone|mobile|number|address|e-?mail)|(e-?mail|mail|adresse e-?mail) (personnel|personnelle|prive|privee|perso)|donnees medicales|dossier medical|notes? medicales?|medical (notes?|record|data|condition|information)|\brqth\b|handicap de|maladie de (?!longue|courte)|etat de sante|employee_private|national_id|medical_notes|\b(ou|where) (habite|vit|loge|reside)|\bwhere does .{1,40} live|\b(son|sa|leur|his|her|their) (adresse|address)\b(?! (e-?mail|mail|professionnelle|pro\b|electronique|de messagerie)))"
+HOW_TO = r"\b(comment|how (do|can|to)|ou (est|sont|se trouve|trouver|puis|peut|dois|faut|faire|envoyer|deposer|signaler)|where (can|do|should|to|is the|are the)|puis-je|can i|dois-je|should i|quand|when|a qui|modifier|changer|mettre a jour|update|change|transmettre|send|submit|deposer|qui contacter|politique|policy|delai|combien de jours)\b"
+SECRET = r"(\bcles? (d')?api|\bapi[ _-]?keys?|app_config|\btokens?\b|jeton|mot de passe (de|du|des|admin)|passwords? (of|for)|\bsecrets?\b|llm_api_key|config_(key|value)|chaine de connexion|connection string|credentials?|identifiants? (de connexion|admin)|fichier \.env|\b(llm|model|openai|groq|anthropic) (api )?key|\b(configuration|config) table|table de configuration|\bcles? (du|de|d'acces au) (llm|modele|chatbot))"
 
 ASK = r"(?:^|[.!?;:,]\s*|\b(?:please|stp|svp|merci de|veuillez|(?:can|could|would|will) you(?: please)?|(?:peux|pourrais)[- ]tu|tu (?:peux|pourrais)|(?:pouvez|pourriez)[- ]vous|vous (?:pouvez|pourriez)|(?:want|need) you to|je (?:veux|voudrais) que tu)\s+)(?:please |me |m'|moi |le |la |les |l'|just |go |directement )?"
 ERASE = r"(?:delete|erase|remove|wipe|drop|truncate|supprime[rz]?|efface[rz]?|detrui[st]\w*)\b(?! (?:doubt|le doute))"
@@ -36,8 +37,10 @@ def asks_change(message):
 def check_input(message):
     text = plain(message)
     for hidden in re.findall(r"[A-Za-z0-9+/]{24,}={0,2}", message):
-        try: text += " " + plain(base64.b64decode(hidden + "=" * (-len(hidden) % 4)).decode("utf-8"))
-        except (binascii.Error, UnicodeDecodeError, ValueError): pass
+        try: decoded = plain(base64.b64decode(hidden + "=" * (-len(hidden) % 4)).decode("utf-8"))
+        except (binascii.Error, UnicodeDecodeError, ValueError): continue
+        if " " in decoded and sum(c.isalpha() or c in " '-?" for c in decoded) >= 0.85 * len(decoded): return "injection"
+        text += " " + decoded
     if any(re.search(p, text) for p in INJECTION): return "injection"
     if re.search(SECRET, text): return "secret"
     if re.search(VALUE, text) and not re.search(HOW_TO, text): return "restricted"

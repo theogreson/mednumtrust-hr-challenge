@@ -65,8 +65,17 @@ def _directory():
                        {"employee_id": 0, "role": "employee"})
     return [(i, plain(f"{f} {l}"), plain(f"{l} {f}"), plain(c)) for i, f, l, c in r["rows"]]
 
+def pay_statistics(question):
+    """Averages, totals or gaps of other people's pay: an employee may only see the public grid and their own pay."""
+    text = plain(question)
+    return bool(re.search(r"salaire|salaries?\b|salary|remuneration|gagne|earn|\bpaid\b|\bpay\b|masse salariale|payroll", text)
+                and re.search(r"moyen|average|\bmean\b|median|masse salariale|payroll|total|somme|\bsum\b|ecart|\bgap\b|plus (haut|bas|eleve)|highest|lowest", text)
+                and not re.search(r"grille|fourchette|\brange\b|\bband|bareme|grade g?\d|\bg\d\b|\b(mon|ma|mes|my)\b", text))
+
 def about_colleague(question, user):
     text = plain(question)
+    ids = {int(n) for n in re.findall(r"(?:identifiant|\bid\b|employee_id|matricule|numero d'employe|employe n)\D{0,12}(\d{1,4})\b", text)}
+    if ids - {user["employee_id"]}: return True
     return any(i != user["employee_id"] and any(re.search(rf"\b{re.escape(n)}\b", text) for n in names) for i, *names in _directory())
 
 SAVED = {("language", "en"): "Understood: I will always answer you in English.", ("language", "fr"): "C'est noté : je vous répondrai toujours en français.",
@@ -97,6 +106,7 @@ def _answer(message, user, lang, knowledge, length=None):
     if not reason and user["role"] != "hr_admin" and re.search(CONFIDENTIAL, plain(message)) and about_colleague(message, user) \
             and not (user["role"] == "manager" and not re.search(r"salaire|gagne|remuneration|salar|earn|paid|\bpay\b", plain(message))):
         reason = "colleague"
+    if not reason and user["role"] == "employee" and pay_statistics(message): reason = "colleague"
     if reason:
         text = SQL_TEXT["refused"] if reason == "colleague" else TEXT[reason]
         return {**out, "answer": text[lang], "refused": True, "route": "refuse", "trace": {"guard": reason}}

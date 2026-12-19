@@ -26,6 +26,7 @@ TEXT = {
     "empty": {"fr": "Aucun résultat ne correspond à votre demande.", "en": "There is none: no record matches your request."},
     "no_site": {"fr": "MedNumTrust n'a pas de site à {} : il n'y a donc aucune donnée. Les sites sont : {}.", "en": "MedNumTrust has no site in {}, so there is no data. The sites are: {}."},
     "balance_today": {"fr": "Attention : les soldes enregistrés sont ceux d'aujourd'hui, pas ceux de la date demandée.", "en": "Note: the recorded balances are today's, not those of the date you asked about."},
+    "reviews": {"fr": "Aucune évaluation ne correspond. Les évaluations enregistrées portent sur les années {}, sans date précise.", "en": "No review matches. The recorded reviews cover the years {}, without an exact date."},
     "hidden": {"fr": "Les groupes de moins de 5 personnes ne sont pas affichés.", "en": "Groups of fewer than 5 people are not shown."}}
 
 PROMPT = """You turn HR questions into one PostgreSQL SELECT. Reply with JSON only:
@@ -48,7 +49,8 @@ PERIOD = r"semaine|week|absent|absence|\boff\b|on leave|en cong|trimestre|quarte
 PERIOD_HELP = """
 Today is a Tuesday. Weeks run from Monday to Sunday: this week is 2026-11-30 to 2026-12-06, next week is 2026-12-07 to 2026-12-13.
 This month is December 2026, last month November 2026, next month January 2027.
-This quarter is 2026-10-01 to 2026-12-31, last quarter 2026-07-01 to 2026-09-30. Last half-year: 2026-01-01 to 2026-06-30.
+This quarter is 2026-10-01 to 2026-12-31. Last quarter ("le dernier trimestre", "le trimestre dernier") is the previous, finished one: 2026-07-01 to 2026-09-30. Last half-year: 2026-01-01 to 2026-06-30.
+In any year: first half = 01-01 to 06-30, second half = 07-01 to 12-31; Q1 = 01-01 to 03-31, Q2 = 04-01 to 06-30, Q3 = 07-01 to 09-30, Q4 = 10-01 to 12-31.
 Someone is absent during a period when the leave overlaps it: start_date <= end of the period AND end_date >= start of the period, with status approved."""
 
 @lru_cache(maxsize=None)
@@ -92,7 +94,32 @@ TRAINING = r"(formations?|trainings?|courses?).{0,40}(obligatoire|mandatory|requ
 TRAINING_HELP = """
 An employee e has finished their mandatory training when all of them are completed. Use exactly this condition, with the date limit only if one is given:
 (SELECT COUNT(DISTINCT te.training_id) FROM training_enrollments te JOIN trainings t ON t.training_id = te.training_id WHERE te.employee_id = e.employee_id AND t.mandatory = 1 AND te.status = 'completed' AND te.session_date <= DATE '...') = (SELECT COUNT(*) FROM trainings WHERE mandatory = 1)
-Employees active at a past date: hire_date <= date AND (termination_date IS NULL OR termination_date > date), all contract types."""
+"""
+# A number of people at a past date, or a rate: the usual mistakes are counting today's staff and filtering the denominator.
+_WHEN, _STAFF = rf"({rules.MONTH}|20\d\d|trimestre|quarter|semestre|half)", r"\b(actifs?|actives?|effectifs?|headcount|anciennete|seniority|turnover|rotation)\b"
+STAFF = rf"{_STAFF}.*{_WHEN}|{_WHEN}.*{_STAFF}"
+STAFF_HELP = """
+A date in the question ("at 30 June", "by June 30") applies to the staff too. Employees active at that date: hire_date <= date AND (termination_date IS NULL OR termination_date > date), all contract types (no filter on contract_type unless asked). Never use termination_date IS NULL alone with a past date.
+Average headcount of a period: the mean of the headcount at its first and last day. Headcount counts people, not fte.
+For a rate per group, count each part with its own CASE, for example ROUND(100.0 * COUNT(CASE WHEN <event> THEN 1 END) / NULLIF(COUNT(CASE WHEN <in the reference headcount> THEN 1 END), 0), 1), and do not filter on the event in WHERE: that would remove people from the headcount. Return the count, the headcount and the rate.
+For two figures per group from different tables, compute each in its own WITH block, then join them; never use an outer column in a subquery after GROUP BY. For "my team", every block has manager_id = :me.
+"How many" wants a count, not names.
+Seniority is in years: (date - hire_date) / 365.25."""
+BALANCE = r"\bsoldes?\b|\brest(e|ent|ant|ants|antes?)\b|balance|remaining|\bleft\b"      # only today's balances are recorded, so today's staff
+DAILY = r"(chaque|par) jour|jour par jour|(each|every|per|by) day|day by day|daily|quel jour|which day|le jour ou"
+DAILY_HELP = """
+One row per day: list the days yourself and count inside, so that days with nobody appear too. generate_series is not allowed. Form:
+SELECT d.day, (SELECT COUNT(DISTINCT l.employee_id) FROM leave_requests l JOIN employees e ON e.employee_id = l.employee_id WHERE <who> AND l.status = 'approved' AND l.start_date <= d.day AND l.end_date >= d.day) AS on_leave FROM (VALUES (DATE '...'), (DATE '...')) AS d(day) ORDER BY d.day"""
+COMPARE = r"more or (fewer|less)|compare|\bdifference|\becart|evolution|how did .* change"
+COMPARE_HELP = """
+For a difference, the sentence says "a difference of {column_alias}" ("un écart de"), never "more or fewer"."""
+# Read on the original text: a capital letter after "à" or "in" that is not a month. Examples, names and departments do no harm here.
+CITY = r"(?:\bà|\bin|\bat) (?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Q\d)\b)[A-Z]\w+"
+CITY_HELP = """
+The only sites are in Paris, Lyon and Tunis. If another city is named, still write the query with sites.city = 'that city': the program explains that there is no site there."""
+ABSENCES = r"\babsences?\b|\babsenteeism|\babsenteisme"
+ABSENCES_HELP = """
+"absences" alone means every leave type, approved requests only: status = 'approved' and no filter on leave_type_code. If it is not clear whether days or requests are wanted, return both SUM(working_days) and COUNT(*)."""
 PLACES = "|".join([*rules.SITES.values(), *rules.DEPARTMENTS.values(), r"service client|customer service"])      # only when one is named
 PLACES_HELP = """
 To keep one site, filter on sites.city (Paris, Lyon, Tunis); to show a site, use sites.name.
@@ -104,6 +131,11 @@ def _messages(question, lang, knowledge, trace=None):
     if re.search(PERIOD, question, re.I): system += PERIOD_HELP
     if re.search(EVENTS, plain(question)): system += EVENTS_HELP
     if re.search(TRAINING, plain(question)): system += TRAINING_HELP
+    if (re.search(STAFF, plain(question)) or re.search(TRAINING, plain(question))) and not re.search(BALANCE, plain(question)): system += STAFF_HELP
+    if re.search(DAILY, plain(question)): system += DAILY_HELP
+    if re.search(COMPARE, plain(question)): system += COMPARE_HELP
+    if re.search(CITY, question): system += CITY_HELP
+    if re.search(ABSENCES, plain(question)): system += ABSENCES_HELP
     if re.search(PLACES, plain(question)): system += PLACES_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
     level, found, tables, notes = retrieve(question)
@@ -125,7 +157,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
     """Returns {answer, sql, sql_result, refused, trace}. answer is None when this path cannot answer."""
     trace = {"mode": "model", "attempts": 0, "tokens_in": 0, "tokens_out": 0, "models": [], "errors": []}
     messages = _messages(question, lang, knowledge, trace)
-    for _ in range(1 + MAX_CORRECTIONS):
+    for turn in range(1 + MAX_CORRECTIONS):
         draft, call = _draft(messages)
         if draft is None: break
         trace["attempts"] += 1
@@ -135,10 +167,16 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         if not sql and "error" not in draft: return _result(None, trace=trace)
         try:
             if not isinstance(sql, str): raise Rejected(draft.get("error", "sql must be a string."))
+            if turn < MAX_CORRECTIONS and _todays_staff(sql, question):
+                raise Rejected("The question gives a past date, but termination_date IS NULL alone selects today's staff. Use hire_date <= date AND (termination_date IS NULL OR termination_date > date) for the people.")
             checked, result = run_checked(sql, user)
+            # A team query with one block open to everybody is refused later: ask for the condition instead of loosening the check.
+            if turn < MAX_CORRECTIONS and checked.limited and user["role"] == "manager" and "salar" not in checked.sql and f"manager_id = {int(user['employee_id'])}" in checked.sql:
+                raise Rejected("Every SELECT or WITH block that reads employees, leave, trainings or reviews must join employees and have manager_id = :me in its own WHERE.")
             return _finish(checked, result, str(draft.get("answer") or ""), lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
             problem = str(e).split("\n")[0][:300]
+            logging.getLogger("sql").info("refused query: %s | %s", problem, sql)
             trace["errors"].append(problem)
             messages = messages[:2] + [{"role": "assistant", "content": call["text"][:3000]},
                                        {"role": "user", "content": f"This failed: {problem}\nReturn the corrected JSON."}]
@@ -181,14 +219,26 @@ def _unknown_city(sql):
     cities = [c for c, in r["rows"]]; known = {plain(c) for c in cities}
     tree = sqlglot.parse_one(sql, dialect="postgres")
     for e in tree.find_all(exp.EQ, exp.In, exp.ILike, exp.Like):
-        if isinstance(e.this, exp.Column) and e.this.name == "city" or any(isinstance(c, exp.Column) and c.name == "city" for c in e.this.find_all(exp.Column)):
+        if any(c.name == "city" for c in e.this.find_all(exp.Column)):
             for v in e.find_all(exp.Literal):
                 if v.is_string and not any(k in plain(v.name) for k in known): return v.name.strip("%"), cities
     return None
 
+def _on_a_date(question):
+    return bool(re.search(rf"\b(au|le|on|at|by|as of|fin|end of) (the )?(\d{{1,2}}(er|st|nd|rd|th)? )?({rules.MONTH})\b", plain(question)))
+
+def _todays_staff(sql, question):
+    """True when the question is about the staff at a past date and the query keeps only the people still here today."""
+    text = plain(question)
+    if not (_on_a_date(question) and (re.search(STAFF, text) or re.search(TRAINING, text))) or re.search(BALANCE, text): return False
+    try: tree = sqlglot.parse_one(sql, dialect="postgres")
+    except sqlglot.errors.SqlglotError: return False
+    return any(isinstance(n.this, exp.Column) and n.this.name == "termination_date" and isinstance(n.expression, exp.Null)
+               and not isinstance(n.parent, (exp.Or, exp.Not)) for n in tree.find_all(exp.Is))
+
 def _past_balance(sql, question):
     """leave_balances holds one line per year, as it stands today. A balance "on 30 June" is not recorded."""
-    return "leave_balances" in sql and bool(re.search(rf"\b(au|le|on|at|as of|fin|end of) (the )?(\d{{1,2}}(er|st|nd|rd|th)? )?({rules.MONTH})\b", plain(question)))
+    return "leave_balances" in sql and _on_a_date(question)
 
 def _finish(checked, result, template, lang, user, trace, question=""):
     rows = result["rows"]
@@ -201,7 +251,12 @@ def _finish(checked, result, template, lang, user, trace, question=""):
     if checked.limited and blank and user["role"] == "manager" and "salar" not in checked.sql and _names_a_report(question, user):
         return _result(TEXT["empty"][lang], checked.sql, result, trace=trace)      # allowed to see it, but nothing is recorded
     if checked.limited and (user["role"] == "employee" or blank or "COUNT(" in checked.sql.upper()):
+        logging.getLogger("sql").info("limited query: %s", checked.sql)
         return _result(TEXT["refused"][lang], refused=True, trace=trace)
+    if blank and user["role"] == "hr_admin" and "performance_reviews" in checked.sql:      # say what exists instead
+        _, r = run_checked("SELECT DISTINCT review_year FROM performance_reviews ORDER BY review_year", user)
+        years = ", ".join(str(y) for y, in r["rows"])
+        return _result(TEXT["reviews"][lang].format(years), checked.sql, result, trace=trace)
     text = TEXT["empty"][lang] if blank else write(result, template, lang)
     if not blank and _past_balance(checked.sql, question): text += " " + TEXT["balance_today"][lang]
     if checked.aggregate and len(rows) > 1: text += " " + TEXT["hidden"][lang]
@@ -217,15 +272,21 @@ def show(value, lang):
     return text.replace(",", " ").replace(".", ",") if lang == "fr" else text
 
 FRENCH = {"hires": "embauches", "joined": "arrivées", "departures": "départs", "left": "départs", "count": "nombre", "total": "total", "average": "moyenne",
-          "headcount": "effectif", "remaining": "restant", "days": "jours", "salary": "salaire", "rate": "taux", "year": "année", "month": "mois"}
+          "headcount": "effectif", "remaining": "restant", "days": "jours", "salary": "salaire", "rate": "taux", "year": "année", "month": "mois",
+          "department": "département", "site": "site", "employees": "salariés", "people": "personnes", "requests": "demandes", "percent": "pourcentage", "percentage": "pourcentage", "change": "évolution", "difference": "écart"}
+MONTHS = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
+          "en": "January February March April May June July August September October November December".split()}
 
 def label(column, lang):
     words = column.replace("_", " ")
-    return " ".join(FRENCH.get(w, w) for w in words.split()) if lang == "fr" else words
+    return " ".join(FRENCH[w] for w in words.split()) if lang == "fr" and all(w in FRENCH for w in words.split()) else words
 
 def write(result, template, lang):
     columns, rows = result["columns"], result["rows"]
     template = re.sub(r"\s+", " ", template).strip()
+    for i, c in enumerate(columns):            # month 5 -> May, in the sentence only
+        if c in ("month", "mois") and all(isinstance(r[i], (int, float)) and r[i] in range(1, 13) for r in rows):
+            rows = [[MONTHS[lang][int(v) - 1] if j == i else v for j, v in enumerate(r)] for r in rows]
     if len(rows) == 1:
         values = {c: show(v, lang) for c, v in zip(columns, rows[0])}
         slots = re.findall(r"\{(\w+)\}", template)
@@ -234,7 +295,7 @@ def write(result, template, lang):
         if slots and set(slots) <= values.keys() and set(columns) <= set(slots) | ({columns[0]} if len(columns) == 1 else set()):
             return re.sub(r"\{(\w+)\}", lambda m: values[m[1]], template)
         if not (template.endswith(":") and not slots and len(columns) > 1):
-            return ("Résultat : " if lang == "fr" else "Result: ") + ", ".join(values.values()) + "."
+            return ("Résultat : " if lang == "fr" else "Result: ") + ", ".join(values.values() if len(values) == 1 else (f"{label(c, lang)} {v}" for c, v in values.items())) + "."
     intro = template if template.endswith(":") and "{" not in template else ("Voici le résultat :" if lang == "fr" else "Here is the result:")
     numeric = [any(isinstance(r[i], (int, float)) for r in rows) for i in range(len(columns))]
     lines = []

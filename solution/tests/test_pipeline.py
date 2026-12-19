@@ -131,7 +131,7 @@ def test_yearly_right_comes_from_the_policy(question, way):
     from api.router import route
     assert route(question) == way
 
-def test_without_a_model_a_statistic_is_not_answered_by_a_policy():
+def test_without_a_model_a_statistic_is_not_answered_by_a_policy(no_model):
     r = pipeline.respond("What percentage of active employees in each department had completed their mandatory training by June 30, 2026?", {"employee_id": 11, "role": "hr_admin"})
     assert r["sources"] == [] and "cannot find" in r["answer"]
 

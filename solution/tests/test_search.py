@@ -55,7 +55,8 @@ def test_reranker_can_be_turned_off():
     assert S.rerank("q", HITS, "none") == HITS
 
 def test_a_slow_machine_reranks_fewer_passages(monkeypatch):
-    assert (S.depth_for(0.9), S.depth_for(3), S.depth_for(6.5), S.depth_for(20)) == (S.RERANK_DEPTH, S.RERANK_DEPTH // 2, S.RERANK_DEPTH // 2, 0)
+    assert (S.depth_for(0.9), S.depth_for(3), S.depth_for(5.3), S.depth_for(6.5), S.depth_for(20), S.depth_for(30)) == \
+        (S.RERANK_DEPTH, S.RERANK_DEPTH // 2, S.RERANK_DEPTH // 2, S.RERANK_DEPTH // 2, S.RERANK_DEPTH // 4, 0)
     class Reverse:
         def rerank(self, q, docs): return [float(i) for i in range(len(docs))]
     monkeypatch.setattr(S, "_cross_encoder", lambda name, download=False: Reverse())

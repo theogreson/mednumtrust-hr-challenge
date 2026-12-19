@@ -181,8 +181,12 @@ def _quote(out, question, hits, lang=None, facts=None):
             text = " ".join(parts[i] for i in sorted(keep))
             return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
                     "trace": {**out.get("trace", {}), "quote_score": best["score"]}}
-    if unknown_words(question): return out      # the subject itself is in no document
-    own = own_table(hits, facts)                # no reranker (or a slow machine): the employee's row still wins
+    # No reranker (or a slow machine). Shared words cannot judge an English question on French documents: for one,
+    # the multilingual embeddings decide whether a passage answers, and for any question they help pick the passage and lines.
+    # French accents overrule detect(), which reads "Peut-on télétravailler depuis l'étranger ?" as English (E35)
+    asked_en = detect(question) == "en" and not re.search(r"[àâçéèêëîïôûùüÿœ]", question.lower())
+    if not asked_en and unknown_words(question): return out      # the subject itself is in no document
+    own = own_table(hits, facts)                # the employee's row still wins
     if own:
         parts = _parts(own)[:20]; match = row_matches(parts, facts)
         text = " ".join(p for p, n in zip(parts, match) if n == max(match))
@@ -190,10 +194,33 @@ def _quote(out, question, hits, lang=None, facts=None):
                 "trace": {**out.get("trace", {}), "row": "employee"}}
     asked = set(words(question))
     share = lambda text: len(asked & set(words(text))) / max(1, len(asked))
-    best = max(hits[:3], key=lambda h: share(h["content"]))
-    if share(best["content"]) < 0.5: return out
-    title, *lines = best["content"].split("\n")
-    body = "\n".join(lines)
-    parts = lines if "|" in body else re.split(r"(?<=[.;])\s+", body.replace("\n", " "))
-    ranked = sorted(range(len(parts)), key=lambda i: -share(parts[i]))[:3]
-    return {**out, "answer": " ".join(parts[i].strip() for i in sorted(ranked)) + " [1]", "sources": [_source(best)], "abstained": False}
+    head = [h for h in hits[:3] if _parts(h)]
+    if not head: return out
+    whole = _similarity(question, [h["content"][:1000] for h in head])
+    lines = [_parts(h)[:30] for h in head]
+    by_line = [_similarity(question, [p[:400] for p in ps]) for ps in lines]
+    # a table answers with one row: judge a passage by its best line as well as by the whole ("Formule: Famille | ... 188 EUR")
+    meaning = [max([w] + bl) for w, bl in zip(whole, by_line)]
+    # English question: shared words only reward the one English page, so meaning alone chooses
+    i = max(range(len(head)), key=lambda i: meaning[i] + (0 if asked_en else share(head[i]["content"])))
+    best, parts, line_meaning = head[i], lines[i], by_line[i]
+    if (meaning[i] < EN_MEANING_MIN) if asked_en else (share(best["content"]) < 0.5): return out
+    ranked = sorted(range(len(parts)), key=lambda j: -(share(parts[j]) + line_meaning[j]))[:2 if "|" in best["content"] else 3]
+    text = " ".join(parts[j] for j in sorted(ranked))
+    return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
+            "trace": {**out.get("trace", {}), "fallback": "words+meaning", "meaning": round(meaning[i], 3)}}
+
+# Without the reranker, an English question is answered only if the best passage is this close in meaning (cosine, multilingual
+# embeddings). Measured: out-of-scope English questions 0.29-0.42, answerable ones mostly 0.5-0.75 (benchmarks/eval_fallback.py).
+EN_MEANING_MIN = 0.5
+
+def _similarity(question, texts):
+    """Cosine between the question and each text with the local embedding model; zeros when it is unavailable."""
+    if not texts: return []
+    try:
+        from rag.embed import embed, embed_one
+        q = embed_one(question); vs = embed(texts)
+        nq = sum(x * x for x in q) ** 0.5
+        return [sum(a * b for a, b in zip(q, v)) / (nq * (sum(b * b for b in v) ** 0.5) or 1) for v in vs]
+    except Exception:
+        return [0.0] * len(texts)

@@ -79,6 +79,11 @@ WHERE internal.urole() IN ('employee', 'manager', 'hr_admin')
   AND (t.employee_id = internal.uid() OR internal.urole() = 'hr_admin'
        OR (internal.agg() AND internal.is_report(t.employee_id)));
 
+-- Rule R4 in one place: the salary in force on the reference date. Built on the filtered view above.
+CREATE VIEW secure.current_salaries WITH (security_barrier) AS
+SELECT DISTINCT ON (employee_id) employee_id, base_salary, bonus_target_pct, effective_date
+FROM secure.salaries WHERE effective_date <= DATE '2026-12-01' ORDER BY employee_id, effective_date DESC;
+
 -- Role rights. employee_private and app_config have no view at all.
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, chatbot_ro;

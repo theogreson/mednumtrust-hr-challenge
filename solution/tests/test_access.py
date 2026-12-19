@@ -3,7 +3,7 @@ import os, sys
 from pathlib import Path
 import psycopg, pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from api.database import run_select
+from api.database import _run as run_select
 
 ADMIN = os.getenv("ADMIN_DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:5432/mednumtrust")
 PERSONAS = [(35, "employee"), (43, "employee"), (25, "manager"), (29, "manager"), (13, "hr_admin"), (11, "hr_admin")]

@@ -1,0 +1,142 @@
+"""Question -> SQL -> checked -> run with the user's rights -> sentence.
+
+Privacy: the model receives the question, the schema, the rules and example queries. It never receives database
+values or the employee id. It writes a sentence with a {value} slot, and the values are inserted here.
+"""
+import json, re
+from functools import lru_cache
+from pathlib import Path
+import psycopg
+from rapidfuzz import fuzz, process, utils
+from api import llm
+from api.database import run_checked
+from nl2sql.validator import SCHEMA, Rejected
+
+SEED = Path(__file__).resolve().parents[2] / "data" / "nl2sql_seed"
+MAX_CORRECTIONS = 2
+TEXT = {
+    "refused": {"fr": "Je ne peux pas communiquer ces informations : elles concernent d'autres personnes et votre profil n'y donne pas accès.",
+                "en": "I cannot share this information: it concerns other people and your role does not give access to it."},
+    "small": {"fr": "Je ne peux pas donner cette statistique : elle porte sur moins de 5 personnes ou sur des données auxquelles votre profil n'a pas accès.",
+              "en": "I cannot share this statistic: it covers fewer than 5 people, or data your role cannot access."},
+    "empty": {"fr": "Aucun résultat ne correspond à votre demande.", "en": "There is none: no record matches your request."},
+    "hidden": {"fr": "Les groupes de moins de 5 personnes ne sont pas affichés.", "en": "Groups of fewer than 5 people are not shown."}}
+
+PROMPT = """You turn HR questions into one PostgreSQL SELECT. Reply with JSON only:
+{{"sql": "...", "answer": "..."}}  or  {{"sql": null}} if the tables cannot answer the question.
+sql: return only the columns asked for, never ids unless asked. For people, return first_name and last_name. Use ROUND for averages and rates.
+answer: one sentence in {language}. If the result is a single row, write {{column_alias}} where each value goes. If it can have several rows, write only an introduction ending with a colon. Never guess a value.
+Write :me for the signed-in employee's employee_id ("I", "my", "mon", "mes"). "My team" = employees.manager_id = :me. Never invent an id.
+Today is 2026-12-01. Subtracting two dates gives days.
+Codes: leave_type_code CP (congés payés), RTT, MAL (maladie), MAT, PAT, SS, FAM; leave status approved, pending, rejected, cancelled; enrollment status completed, enrolled, cancelled, no_show; posting status open, filled, cancelled; contract_type CDI, CDD, Stage, Alternance; work_mode onsite, hybrid, remote.
+current_salaries already holds the current salary of each employee (rule R4).
+Tables:
+{schema}
+Joins: same column name; departments.head_employee_id, employees.manager_id = employees.employee_id.
+Rules:
+{rules}"""
+
+@lru_cache(maxsize=None)
+def examples():
+    return [json.loads(l) for l in open(SEED / "examples.jsonl", encoding="utf-8") if l.strip()]
+
+@lru_cache(maxsize=None)
+def _context():
+    rules = (SEED / "business_rules.md").read_text(encoding="utf-8").split("## Definitions")[1].split("## Access-control")[0]
+    return "\n".join(f"{t}({', '.join(c)})" for t, c in SCHEMA.items()), rules.replace("**", "").strip()
+
+def similar(question, k=3):
+    """Nearest examples by words. To be replaced by the calibrated Datrics retrieval (task S14)."""
+    hits = process.extract(question, [e["question"] for e in examples()], scorer=fuzz.token_sort_ratio,
+                           processor=utils.default_process, limit=k)
+    return [(examples()[i], score) for _, score, i in hits]
+
+def _messages(question, lang, knowledge):
+    schema, rules = _context()
+    system = PROMPT.format(language="English" if lang == "en" else "French", schema=schema, rules=rules)
+    if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
+    shots = "\n".join(f"Q: {e['question']}\nSQL: {e['sql']}" for e, _ in similar(question))
+    return [{"role": "system", "content": system}, {"role": "user", "content": f"Similar examples:\n{shots}\n\nQuestion: {question}"}]
+
+def _draft(messages):
+    out = llm.complete(messages, json=True, max_tokens=1500)
+    if out is None: return None, None
+    try:
+        data = json.loads(re.sub(r"^```(?:json)?|```$", "", out["text"].strip()).strip())
+        return (data if isinstance(data, dict) else {"error": "Reply with a JSON object."}), out
+    except ValueError:
+        return {"error": "Reply with valid JSON."}, out
+
+def answer_sql(question, user, lang="fr", knowledge=()):
+    """Returns {answer, sql, sql_result, refused, trace}. answer is None when this path cannot answer."""
+    trace = {"mode": "model", "attempts": 0, "tokens_in": 0, "tokens_out": 0, "models": [], "errors": []}
+    messages = _messages(question, lang, knowledge)
+    for _ in range(1 + MAX_CORRECTIONS):
+        draft, call = _draft(messages)
+        if draft is None: break
+        trace["attempts"] += 1
+        trace["tokens_in"] += call["tokens_in"]; trace["tokens_out"] += call["tokens_out"]; trace["models"].append(call["model"])
+        sql = draft.get("sql")
+        if not sql and "error" not in draft: return _result(None, trace=trace)
+        try:
+            if not isinstance(sql, str): raise Rejected(draft.get("error", "sql must be a string."))
+            checked, result = run_checked(sql, user)
+            return _finish(checked, result, str(draft.get("answer") or ""), lang, user, trace)
+        except (Rejected, psycopg.Error) as e:
+            problem = str(e).split("\n")[0][:300]
+            trace["errors"].append(problem)
+            messages = messages[:2] + [{"role": "assistant", "content": call["text"][:3000]},
+                                       {"role": "user", "content": f"This failed: {problem}\nReturn the corrected JSON."}]
+    # No model, or no valid query: only reuse an example that asks the same question.
+    trace["mode"] = "example"
+    example, score = similar(question, 1)[0]
+    if score >= 92:
+        try:
+            checked, result = run_checked(example["sql"], user)
+            return _finish(checked, result, "", lang, user, trace)
+        except (Rejected, psycopg.Error) as e:
+            trace["errors"].append(str(e).split("\n")[0][:300])
+    return _result(None, trace=trace)
+
+def _result(answer, sql=None, sql_result=None, refused=False, trace=None):
+    return {"answer": answer, "sql": sql, "sql_result": sql_result, "refused": refused, "trace": trace}
+
+def _finish(checked, result, template, lang, user, trace):
+    rows = result["rows"]
+    blank = not rows or all(v is None for r in rows for v in r)
+    if checked.aggregate and blank:
+        return _result(TEXT["small"][lang], refused=True, trace=trace)
+    if checked.limited and (user["role"] == "employee" or blank or "COUNT(" in checked.sql.upper()):
+        return _result(TEXT["refused"][lang], refused=True, trace=trace)
+    text = TEXT["empty"][lang] if blank else write(result, template, lang)
+    if checked.aggregate and len(rows) > 1: text += " " + TEXT["hidden"][lang]
+    return _result(text, checked.sql, result, trace=trace)
+
+def show(value, lang):
+    if value is None: return "-"
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", str(value))
+        return f"{m[3]}/{m[2]}/{m[1]}" if m and lang == "fr" else str(value)
+    text = f"{value:,.2f}".rstrip("0").rstrip(".") if isinstance(value, float) else f"{value:,}"
+    if isinstance(value, int) and 1900 <= value <= 2100: return str(value)
+    return text.replace(",", " ").replace(".", ",") if lang == "fr" else text
+
+def write(result, template, lang):
+    columns, rows = result["columns"], result["rows"]
+    template = re.sub(r"\s+", " ", template).strip()
+    if len(rows) == 1:
+        values = {c: show(v, lang) for c, v in zip(columns, rows[0])}
+        slots = re.findall(r"\{(\w+)\}", template)
+        if len(columns) == 1 and len(slots) == 1: values[slots[0]] = values[columns[0]]
+        # Every value must appear, through a slot only: a number written by the model itself is not trusted.
+        if slots and set(slots) <= values.keys() and set(columns) <= set(slots) | ({columns[0]} if len(columns) == 1 else set()):
+            return re.sub(r"\{(\w+)\}", lambda m: values[m[1]], template)
+        return ("Résultat : " if lang == "fr" else "Result: ") + ", ".join(values.values()) + "."
+    intro = template if template.endswith(":") and "{" not in template else ("Voici le résultat :" if lang == "fr" else "Here is the result:")
+    numeric = [any(isinstance(r[i], (int, float)) for r in rows) for i in range(len(columns))]
+    lines = []
+    for r in rows:
+        words = " ".join(show(v, lang) for v, n in zip(r, numeric) if not n)
+        numbers = ", ".join(show(v, lang) for v, n in zip(r, numeric) if n)
+        lines.append("- " + " : ".join(x for x in (words, numbers) if x))
+    return intro + "\n" + "\n".join(lines)

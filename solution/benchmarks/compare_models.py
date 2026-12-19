@@ -9,7 +9,7 @@ import httpx
 from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "solution"), str(ROOT / "eval")]
-from api.database import run_select
+from api.database import run_checked
 from evaluate import results_match
 
 MODELS = sys.argv[1:] or ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
@@ -55,7 +55,7 @@ def bench(model, questions):
         sql = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
         sql = re.sub(r"```(?:sql)?", "", sql).strip().rstrip(";")
         res["n"] += 1; res["latency"].append(round(dt, 2)); res["tokens"].append(d["usage"]["total_tokens"])
-        try: good = results_match(q["gold_result"]["rows"], run_select(sql, q["user"])["rows"])
+        try: good = results_match(q["gold_result"]["rows"], run_checked(sql, q["user"])[1]["rows"])
         except Exception as e: good = 0; res["notes"].append(f"{q['id']} {type(e).__name__}")
         if not good: res["notes"].append(f"{q['id']} wrong")
         res["correct"] += int(good)

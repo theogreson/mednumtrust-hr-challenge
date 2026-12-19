@@ -20,8 +20,17 @@ def to_json(v):
         return v.isoformat()
     return v
 
-def run_select(query, user, aggregate=False):
-    """Run one SELECT as `user` ({employee_id, role}). Returns {columns, rows}, at most MAX_ROWS rows."""
+def run_checked(sql, user):
+    """The function to use: check the query, then run it. Statistics mode cannot be requested by the caller.
+
+    Returns (checked, {columns, rows}). Raises Rejected or psycopg.Error, and then nothing is returned.
+    """
+    from nl2sql.validator import check
+    checked = check(sql, user)
+    return checked, _run(checked.sql, user, checked.aggregate)
+
+def _run(query, user, aggregate=False):
+    """Internal: no check. Only run_checked and the database tests may call it."""
     if user.get("role") not in ROLES:
         raise PermissionError("unknown role")
     settings = {"app.employee_id": str(int(user["employee_id"])), "app.role": user["role"],

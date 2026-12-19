@@ -22,6 +22,9 @@ def main():
             con.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
         for f in ("10_secure.sql", "20_app.sql"):
             con.execute((HERE / f).read_text(encoding="utf-8"))
+    sys.path.insert(0, str(HERE.parent))
+    from ingestion.load import load
+    print("documents:", load())
     print("database ready")
 
 if __name__ == "__main__":

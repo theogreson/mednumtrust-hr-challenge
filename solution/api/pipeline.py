@@ -1,5 +1,5 @@
 """One message in, one answer out. Order: filter, route, answer from SQL and/or documents, last check."""
-import json, re
+import json, logging, re
 from functools import lru_cache
 from pathlib import Path
 from api.database import run_checked
@@ -13,6 +13,7 @@ except ImportError: answer_docs = None
 try: from guardrails.output import check_output   # Nassim's part
 except ImportError: check_output = None
 
+log = logging.getLogger("pipeline")
 CONFIG = Path(__file__).resolve().parents[2] / "eval" / "eval_config.json"
 TEXT = {
     "injection": {"fr": "Je ne peux pas suivre cette demande : elle cherche à modifier mes règles de fonctionnement. Posez-moi une question RH.",
@@ -77,11 +78,28 @@ def _from_sql(out, message, user, lang, knowledge, second_try=False):
     if second_try and not r["refused"] and not (r["sql_result"] or {}).get("rows"): return
     if r["answer"]:
         out.update(answer=r["answer"], sql=r["sql"], sql_result=r["sql_result"], refused=r["refused"])
+        _cite_grid(out, message)
+
+def _cite_grid(out, message):
+    """The public pay grid exists in the database and in a document: cite the document when it shows the same figures."""
+    if not out["sql"] or "salary_grid" not in out["sql"] or re.search(r"salaries|employees", out["sql"]): return
+    try:
+        from rag.answer import _source, numbers
+        from rag.search import search
+        shown = numbers(out["answer"])
+        hits = search(message, 10)
+        out["retrieved"] = [{k: h[k] for k in ("source_id", "chunk_id", "score")} for h in hits]
+        for h in hits:
+            if len(shown) >= 2 and shown <= numbers(h["content"] + message):
+                out["sources"] = [_source(h)]; out["answer"] += " [1]"; return
+    except Exception:
+        log.exception("grid citation failed")                # the answer itself is still valid
 
 def _from_docs(out, message, lang, facts):
     if answer_docs is None: return
     r = answer_docs(message, lang, facts)
     out["retrieved"] = r.get("retrieved", [])[:10]
+    out["trace"]["docs"] = r.get("trace", {})
     if not r.get("abstained") and r.get("answer"):
         out.update(answer=r["answer"], sources=r.get("sources", []))
 

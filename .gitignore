@@ -23,3 +23,6 @@ pgdata/
 chroma/
 qdrant_storage/
 !data/hris/mednumtrust_hr.db
+
+# Downloaded search models
+.models/

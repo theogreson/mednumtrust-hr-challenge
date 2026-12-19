@@ -50,7 +50,8 @@ def chat(req: ChatIn):
     out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None,
            "sources": [], "retrieved": [], "rewritten_question": req.message, **answer(req)}
     route, trace = out.pop("route", None), out.pop("trace", {})
-    sql_trace = trace.get("sql", {})
+    calls = [trace.get("sql") or {}, trace.get("docs") or {}]
+    models = [m for c in calls for m in c.get("models", [c["model"]] if c.get("model") else [])]
     with store().connection() as con:
         con.execute("""INSERT INTO app.interactions (message_id, session_id, employee_id, role, question,
             rewritten_question, route, answer, refused, needs_clarification, sql, retrieved, sources, guardrail, model,
@@ -58,8 +59,8 @@ def chat(req: ChatIn):
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (message_id, req.session_id, req.user.employee_id, req.user.role, req.message, out["rewritten_question"],
              route, out["answer"], out["refused"], out["needs_clarification"], out["sql"], Jsonb(out["retrieved"]),
-             Jsonb(out["sources"]), Jsonb(trace), ",".join(sql_trace.get("models", [])) or None,
-             sql_trace.get("tokens_in"), sql_trace.get("tokens_out"), round((time.perf_counter() - start) * 1000)))
+             Jsonb(out["sources"]), Jsonb(trace), ",".join(models) or None,
+             sum(c.get("tokens_in", 0) for c in calls), sum(c.get("tokens_out", 0) for c in calls), round((time.perf_counter() - start) * 1000)))
     return {**out, "message_id": str(message_id)}
 
 @app.post("/feedback")

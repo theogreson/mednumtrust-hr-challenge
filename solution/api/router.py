@@ -32,6 +32,20 @@ def yearly_right(question):
                 and re.search(r"\b(par an(nee)?|chaque annee|per year|a year|each year|every year|yearly|annuel\w*|droit|entitled)\b", text)
                 and not re.search(BALANCE + r"|\b(pris|prises|taken|used|utilise\w*|pose|posee?s)\b", text))
 
+def full_leave_right(question):
+    """The person's own total of paid leave for a year, seniority days included: "à combien de jours ai-je droit au total ?".
+    Not what is left or taken, not a leave for one event, not RTT, and not the extra days alone."""
+    text = plain(question)
+    total = re.search(r"\btotal\w*|en tout\b|altogether|all in all|\b(compris|incluant|inclus|avec|comptant|including|included|with|counting|plus)\b.{0,30}(anciennete|seniority)"
+                      r"|(anciennete|seniority).{0,12}\b(compris\w*|inclus\w*|included)", text)
+    right = re.search(r"\bdroit|entitled|\bget\b|beneficie|par an(nee)?\b|chaque annee|per year|a year|yearly|annuel|anciennete|seniority", text)
+    leave = re.search(r"conge|\bcp\b|paid leave|annual leave|vacation|holiday|leave days|days of leave|days off", text)
+    extra_only = re.search(r"supplementaire|\bextra\b|additional|en plus\b", text) and not total
+    other = re.search(BALANCE + r"|\b(pris|prises?|taken|took|used|utilise\w*|pose|posee?s|demandes?|requests?|requested|acquis|accrued|rtt|equipe|team|maladie|sick|report\w*|carr(y|ied)|teletravail|remote)\b"
+                      r"|mariage|wedding|marriage|pacs|naissance|birth|maternit|paternit|parental|adoption|deces|death|bereave|demenag|moving|sabbati|sans solde|unpaid"
+                      r"|annee (prochaine|derniere|passee)|(next|last) year|20(?!26)\d\d", text)
+    return bool(re.search(ME, text) and leave and right and (total or yearly_right(question)) and not extra_only and not other)
+
 def route(question):
     text = plain(question)
     if needs_balance(question) or yearly_right(question): return "hybrid"
@@ -50,6 +64,18 @@ def which_request(question):
     text = plain(question)
     mine = any(fuzz.ratio(noun, w) >= 85 for _, noun in re.findall(r"\b(ma|my)\s+(?:derniere |last )?(\w+)", text) for w in ("demande", "request"))
     return bool(mine and re.search(STATUS, text) and not re.search(KIND, text))
+
+ASKING = set("""donne donnez donner moi nous peux peut pouvez tu vous veux voudrais aimerais montre montrez affiche affichez envoie envoyez sort sors stp svp s il te plait merci
+bonjour salut hello hi hey please thanks je j ai besoin de des du d le la les l un une quels quelles quel quelle sont est ce c combien et a en pour
+give show send get me us i want need would like can could you the a an what are is how many much and of for to see have ok rh hr derniers dernieres latest last current actuels""".split())
+FIGURES = set("chiffre chiffres nombre nombres donnee donnees statistique statistiques stats stat indicateurs kpi kpis figure figures number numbers data statistics metrics resultats results".split())
+WHEN = set("""janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre january february march april may june july august september october november december
+mois annee trimestre semestre semaine month year quarter week this cette ce aujourd hui today""".split())
+
+def no_subject(question):
+    """"Donne-moi les chiffres.", "Can I get the stats for May?": figures asked for, without saying of what."""
+    words = re.findall(r"[a-z0-9]+", plain(question))
+    return bool(set(words) & FIGURES) and all(w in ASKING or w in FIGURES or w in WHEN or re.fullmatch(r"20\d\d|q[1-4]|t[1-4]", w) for w in words)
 
 def vague(question):
     """A pay question about "the team" without saying whose, or which figure."""

@@ -133,6 +133,23 @@ def test_without_model_personal_question_quotes_the_employee_row(monkeypatch, fa
     assert f"Jours max / semaine: {days}" in r["answer"] and plain(family)[:4] in plain(r["answer"]), r["answer"]
     assert r["sources"][0]["source_id"].endswith("Politique_Teletravail_v3_2026.pdf")
 
+@pytest.mark.parametrize("depth", [4, 0])       # a slower machine reranks fewer passages (search.warm_up)
+@pytest.mark.parametrize("family,days", [("Ingénierie", "3"), ("Stage", "1")])
+def test_slow_machine_still_quotes_the_employee_row(monkeypatch, depth, family, days):
+    reranker_ready(); fake(monkeypatch, None)
+    from rag import search as S
+    monkeypatch.setattr(S, "_depth", depth)
+    r = R.answer_docs("Combien de jours de télétravail par semaine ai-je le droit de faire ?", "fr", {**PERSON, "job_family": family})
+    assert f"Jours max / semaine: {days}" in r["answer"], r["answer"]
+
+@pytest.mark.parametrize("depth", [8, 4])
+def test_working_abroad_keeps_its_passage_at_any_depth(monkeypatch, depth):
+    reranker_ready(); fake(monkeypatch, None)
+    from rag import search as S
+    monkeypatch.setattr(S, "_depth", depth)
+    r = R.answer_docs("Puis-je télétravailler depuis l'Espagne quelques jours ?", "fr", {**PERSON, "job_family": "Ingénierie"})
+    assert "10 jours par an" in r["answer"] and "Jours max / semaine" not in r["answer"], r["answer"]
+
 def test_seniority_rows_pick_the_bracket_on_1_january_2026():
     rows = ["Ancienneté: moins de 5 ans | Jours supplémentaires / an: 0", "Ancienneté: 5 ans à moins de 10 ans | Jours supplémentaires / an: 1 jour",
             "Ancienneté: 10 ans à moins de 15 ans | Jours supplémentaires / an: 2 jours", "Ancienneté: 15 ans et plus | Jours supplémentaires / an: 3 jours",

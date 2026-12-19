@@ -6,6 +6,8 @@ from api.database import run_checked
 from api.language import detect
 from api.router import route, vague
 from guardrails.input import check_input, plain
+from memory.conversation import history, preference, preferences, rewrite, save_preference
+from memory.learning import knowledge as learned
 from nl2sql.answer import TEXT as SQL_TEXT, answer_sql
 
 try: from rag.answer import answer_docs          # Nassim's part
@@ -48,8 +50,28 @@ def about_colleague(question, user):
     text = plain(question)
     return any(i != user["employee_id"] and any(re.search(rf"\b{re.escape(n)}\b", text) for n in names) for i, *names in _directory())
 
-def respond(message, user, lang=None, knowledge=()):
-    lang = lang or detect(message)
+SAVED = {("language", "en"): "Understood: I will always answer you in English.", ("language", "fr"): "C'est noté : je vous répondrai toujours en français.",
+         ("length", "short"): {"fr": "C'est noté : je vous donnerai des réponses courtes.", "en": "Understood: I will keep my answers short."},
+         ("length", "detailed"): {"fr": "C'est noté : je vous donnerai des réponses détaillées.", "en": "Understood: I will give detailed answers."}}
+
+def respond(message, user, session_id=None):
+    likes = preferences(user["employee_id"])
+    lang = likes.get("language") or detect(message)
+    question, follow = message, {}
+    earlier = history(session_id, user["employee_id"]) if session_id else []
+    if not check_input(message):
+        wish = preference(message)
+        if wish:
+            save_preference(user["employee_id"], *wish)
+            text = SAVED[wish]
+            return {"answer": text if isinstance(text, str) else text[lang], "route": "preference", "trace": {"saved": wish}}
+        question, follow = rewrite(message, earlier)
+    out = _answer(question, user, lang, learned(question, user), likes.get("length"))
+    out["rewritten_question"] = question
+    if follow: out["trace"]["rewrite"] = follow
+    return out
+
+def _answer(message, user, lang, knowledge, length=None):
     out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None, "sources": [],
            "retrieved": [], "rewritten_question": message, "route": None, "trace": {}}
     reason = check_input(message)
@@ -66,7 +88,7 @@ def respond(message, user, lang=None, knowledge=()):
     if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)
     if not out["answer"]:
         facts = own_facts(user) if way == "hybrid" else None
-        _from_docs(out, message, lang, facts)
+        _from_docs(out, message, lang, facts, knowledge, length)
     if not out["answer"] and way in ("docs", "hybrid"): _from_sql(out, message, user, lang, knowledge, second_try=True)
     if not out["answer"]: out["answer"] = TEXT["unknown"][lang]
     return _last_check(out, lang)
@@ -95,9 +117,9 @@ def _cite_grid(out, message):
     except Exception:
         log.exception("grid citation failed")                # the answer itself is still valid
 
-def _from_docs(out, message, lang, facts):
+def _from_docs(out, message, lang, facts, knowledge=(), length=None):
     if answer_docs is None: return
-    r = answer_docs(message, lang, facts)
+    r = answer_docs(message, lang, facts, knowledge, length)
     out["retrieved"] = r.get("retrieved", [])[:10]
     out["trace"]["docs"] = r.get("trace", {})
     if not r.get("abstained") and r.get("answer"):

@@ -6,7 +6,7 @@ Passages are data: the model is told never to follow them, and hidden instructio
 import json, re
 from datetime import date
 from api import llm
-from rag.search import search, words
+from rag.search import search, unknown_words, words
 
 TODAY = date(2026, 12, 1)
 PASSAGES = 6
@@ -36,7 +36,7 @@ def numbers(text):
 def _source(hit):
     return {"source_id": hit["source_id"], "locator": hit["locator"], "snippet": hit["content"].split("\n", 1)[-1][:240]}
 
-def answer_docs(question, lang="fr", facts=None):
+def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
     hits = search(question, 10)
     out = {"answer": None, "sources": [], "abstained": True, "trace": {},
            "retrieved": [{k: h[k] for k in ("source_id", "chunk_id", "score")} for h in hits]}
@@ -44,7 +44,11 @@ def answer_docs(question, lang="fr", facts=None):
     if not top: return out
     known = _facts(facts)
     passages = "\n\n".join(f"[{i}] {h['content'][:1800]}" for i, h in enumerate(top, 1))
-    call = llm.complete([{"role": "system", "content": PROMPT.format(language="English" if lang == "en" else "French")},
+    system = PROMPT.format(language="English" if lang == "en" else "French")
+    if length == "short": system += "\nThis employee prefers very short answers: one sentence, with the key figures."
+    if length == "detailed": system += "\nThis employee prefers detailed answers: up to six sentences."
+    if knowledge: system += "\nCompany vocabulary (the passages win if they disagree):\n" + "\n".join(f"- {k}" for k in knowledge)
+    call = llm.complete([{"role": "system", "content": system},
                          {"role": "user", "content": f"{known}Passages:\n{passages}\n\nQuestion: {question}"}], json=True, max_tokens=1200)
     if call is None: return _quote(out, question, top)
     out["trace"] = {"model": call["model"], "tokens_in": call["tokens_in"], "tokens_out": call["tokens_out"]}
@@ -66,6 +70,7 @@ def answer_docs(question, lang="fr", facts=None):
 
 def _quote(out, question, hits):
     """Without a model: quote the lines that share most words with the question, or abstain if too few are shared."""
+    if unknown_words(question): return out      # the subject itself is in no document
     asked = set(words(question))
     share = lambda text: len(asked & set(words(text))) / max(1, len(asked))
     best = max(hits[:3], key=lambda h: share(h["content"]))

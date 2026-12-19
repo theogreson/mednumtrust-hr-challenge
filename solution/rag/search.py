@@ -8,6 +8,8 @@ from rag.embed import MODEL, embed_one
 
 APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.0.0.1:5432/mednumtrust")
 STOP = set("le la les l un une des de du d et ou a au aux en dans pour par sur avec est sont que qui quel quelle quels quelles combien je j ai mon ma mes me moi vous votre vos nous notre il elle ce cette se s y n ne pas plus the a an of to in on for and or is are do does i my me you your how what which when who much many get have can".split())
+SAME = {"mensuel": "mois", "mensuelle": "mois", "mensuels": "mois", "annuelle": "annuel", "annuels": "annuel", "quotidien": "jour", "quotidienne": "jour",
+        "journalier": "jour", "hebdomadaire": "semaine"}
 MIX = 60                           # usual constant of reciprocal rank fusion
 
 @lru_cache(maxsize=None)
@@ -16,7 +18,8 @@ def pool():
 
 def words(text):
     """Words without accents, with a light cut of plural and verb endings."""
-    return [re.sub(r"(?<=\w{4})(es|s|x|e|er|ez)$", "", w) for w in re.findall(r"[a-z0-9]+", plain(text)) if w not in STOP]
+    found = (SAME.get(w, w) for w in re.findall(r"[a-z0-9]+", plain(text)) if w not in STOP)
+    return [re.sub(r"(?<=\w{4})(es|s|x|e|er|ez)$", "", w) for w in found]
 
 @lru_cache(maxsize=1)
 def _index():
@@ -27,6 +30,11 @@ def _index():
     if not rows: raise RuntimeError("no document loaded: run solution/db/init_db.py")
     chunks = [dict(zip(("chunk_id", "source_id", "locator", "content"), r)) for r in rows]
     return chunks, BM25Okapi([words(c["content"]) for c in chunks])
+
+def unknown_words(question):
+    """Longer words of the question that no current document contains, such as "sabbatique"."""
+    known = _index()[1].idf
+    return [w for w in words(question) if len(w) >= 6 and w not in known]
 
 def ranking_words(question):
     chunks, bm25 = _index()

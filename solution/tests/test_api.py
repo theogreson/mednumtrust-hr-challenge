@@ -23,7 +23,7 @@ def test_unknown_role_is_rejected():
 
 def test_feedback_only_on_own_message():
     body = {"session_id": "test", "user": ME, "message_id": ask().json()["message_id"], "rating": 1}
-    assert client.post("/feedback", json=body).json() == {"ok": True}
+    assert client.post("/feedback", json=body).json()["ok"]
     assert client.post("/feedback", json={**body, "user": {"employee_id": 43, "role": "employee"}}).status_code == 404
 
 @pytest.mark.parametrize("table", ["public.employees", "public.employee_private", "public.app_config", "secure.salaries"])

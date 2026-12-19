@@ -94,6 +94,9 @@ def _only_reads(tree):
             raise Rejected("Only SELECT is allowed.")
         if isinstance(node, NOW):
             node.replace(exp.cast(exp.Literal.string(TODAY), "date"))
+        elif isinstance(node, exp.Anonymous) and node.name.upper() == "AGE" and len(node.expressions) in (1, 2):
+            if len(node.expressions) == 1:          # AGE(x) counts from the server's clock: use the project's date
+                node.set("expressions", [exp.cast(exp.Literal.string(TODAY), "date"), node.expressions[0]])
         elif isinstance(node, exp.Func) and type(node).__name__ not in FUNCTIONS:
             name = node.name if isinstance(node, exp.Anonymous) else type(node).__name__
             raise Rejected(f"Function not allowed: {name}.")

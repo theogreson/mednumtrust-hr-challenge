@@ -3,7 +3,7 @@
 Privacy: the model receives the question, the schema, the rules and example queries. It never receives database
 values or the employee id. It writes a sentence with a {value} slot, and the values are inserted here.
 """
-import json, re
+import json, logging, os, re
 from functools import lru_cache
 from pathlib import Path
 import psycopg
@@ -11,7 +11,7 @@ from rapidfuzz import fuzz, process, utils
 from api import llm
 from api.database import run_checked
 from guardrails.input import plain
-from nl2sql import rules
+from nl2sql import retrieval, rules
 from nl2sql.validator import SCHEMA, Rejected
 
 SEED = Path(__file__).resolve().parents[2] / "data" / "nl2sql_seed"
@@ -61,22 +61,43 @@ def directory():
     return tuple((i, plain(f"{f} {l}"), plain(f"{l} {f}"), plain(c)) for i, f, l, c in r["rows"])
 
 def similar(question, k=3):
-    """Nearest examples by words. To be replaced by the calibrated Datrics retrieval (task S14)."""
+    """Nearest examples by words: the no-model fallback, and what SQL_RETRIEVAL=words uses."""
     hits = process.extract(question, [e["question"] for e in examples()], scorer=fuzz.token_sort_ratio,
                            processor=utils.default_process, limit=k)
     return [(examples()[i], score) for _, score, i in hits]
+
+def retrieve(question):
+    """(level, examples, tables, notes) for the prompt. Close example: example-driven. Otherwise documentation-driven: column notes are added."""
+    if os.getenv("SQL_RETRIEVAL", "datrics") != "words":
+        try:
+            names = [n[1:] for n in directory()]
+            level, found, _ = retrieval.find_examples(question, names)
+            tables = retrieval.find_tables(question, names, found)
+            return level, found, tables, retrieval.table_notes(tables) if level in ("expanded", "none") else ""
+        except Exception as e:                  # never lose an answer because the search model is missing
+            logging.getLogger("retrieval").warning("word matching used instead (%s)", type(e).__name__)
+    return "words", [e for e, _ in similar(question)], [], ""
 
 EVENTS = r"(embauche|recrut|arrivee|entree|joined|hire|joiner|arriv).*(depart|sorti|quitt|left|leaver|leaving)|(depart|sorti|quitt|left|leaver).*(embauche|recrut|arrivee|entree|joined|hire|joiner|arriv)"
 EVENTS_HELP = """
 Two kinds of events are counted: give each its own condition, COUNT(CASE WHEN hire_date is in the period THEN 1 END) and COUNT(CASE WHEN termination_date is in the period THEN 1 END). Never use COUNT(termination_date) alone: it ignores the period."""
 
-def _messages(question, lang, knowledge):
+PLACES = "|".join([*rules.SITES.values(), *rules.DEPARTMENTS.values(), r"service client|customer service"])      # only when one is named
+PLACES_HELP = """
+To keep one site, filter on sites.city (Paris, Lyon, Tunis); to show a site, use sites.name.
+To show a department, use departments.name; to keep one, filter on departments.code: DG direction générale, RH human resources, FIN finance, ENG software engineering / IT, DATA data and AI, SEC security and compliance, PROD product, SALES sales / commercial, SUP customer support / service client, LEG legal."""
+
+def _messages(question, lang, knowledge, trace=None):
     schema, rules = _context()
     system = PROMPT.format(language="English" if lang == "en" else "French", schema=schema, rules=rules)
     if re.search(PERIOD, question, re.I): system += PERIOD_HELP
     if re.search(EVENTS, plain(question)): system += EVENTS_HELP
+    if re.search(PLACES, plain(question)): system += PLACES_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
-    shots = "\n".join(f"Q: {e['question']}\nSQL: {e['sql']}" for e, _ in similar(question))
+    level, found, tables, notes = retrieve(question)
+    if trace is not None: trace.update({"level": level, "tables": tables})
+    if notes: system += "\nNotes on the columns most likely needed:\n" + notes
+    shots = "\n".join(f"Q: {e['question']}\nSQL: {e['sql']}" for e in found)
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Similar examples:\n{shots}\n\nQuestion: {question}"}]
 
 def _draft(messages):
@@ -91,12 +112,13 @@ def _draft(messages):
 def answer_sql(question, user, lang="fr", knowledge=()):
     """Returns {answer, sql, sql_result, refused, trace}. answer is None when this path cannot answer."""
     trace = {"mode": "model", "attempts": 0, "tokens_in": 0, "tokens_out": 0, "models": [], "errors": []}
-    messages = _messages(question, lang, knowledge)
+    messages = _messages(question, lang, knowledge, trace)
     for _ in range(1 + MAX_CORRECTIONS):
         draft, call = _draft(messages)
         if draft is None: break
         trace["attempts"] += 1
         trace["tokens_in"] += call["tokens_in"]; trace["tokens_out"] += call["tokens_out"]; trace["models"].append(call["model"])
+        trace["cached"] = trace.get("cached", 0) + bool(call.get("cached"))
         sql = draft.get("sql")
         if not sql and "error" not in draft: return _result(None, trace=trace)
         try:

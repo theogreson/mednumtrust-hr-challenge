@@ -1,0 +1,1873 @@
+{
+ "models": {
+  "openai/gpt-oss-120b": 7
+ },
+ "votes": 5,
+ "documents": [
+  {
+   "name": "sites",
+   "summary": "Physical locations of MedNumTrust.",
+   "purpose": "Answers questions about where employees work and where jobs are located.",
+   "dependencies_thoughts": "Joined to employees, job_postings via site_id.",
+   "description": "Physical sites of MedNumTrust. Three sites: the Paris head office, the Lyon agency and the Tunis service centre.",
+   "keys": [
+    "site_id"
+   ],
+   "connected_tables": [
+    "employees",
+    "job_postings"
+   ],
+   "columns": [
+    {
+     "name": "site_id",
+     "type": "INTEGER",
+     "description": "Numerical identifier of the site. Referenced by employees.site_id and job_postings.site_id."
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(60)",
+     "description": "Display name of the site (e.g. 'Siège Paris')."
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR(60)",
+     "description": "City."
+    },
+    {
+     "name": "country",
+     "type": "VARCHAR(2)",
+     "description": "ISO country code (FR, TN)."
+    }
+   ],
+   "entities": {
+    "location": 1.0,
+    "site": 1.0,
+    "city": 1.0,
+    "pays": 1.0,
+    "bureau": 1.0,
+    "office": 0.8,
+    "centre": 0.6,
+    "site_id": 0.4,
+    "head office": 0.4,
+    "agency": 0.2,
+    "siege": 0.2,
+    "country": 0.2,
+    "ville": 0.2
+   },
+   "strong_entities": [
+    "location",
+    "site",
+    "city",
+    "pays",
+    "bureau",
+    "office",
+    "centre"
+   ]
+  },
+  {
+   "name": "departments",
+   "summary": "Organisational units with a head and cost centre.",
+   "purpose": "Answers queries about department affiliation, cost allocation and leadership.",
+   "dependencies_thoughts": "Linked to employees (department_id, head_employee_id) and job_postings.",
+   "description": "Organisational departments (DG, RH, FIN, ENG, DATA, SEC, PROD, SALES, SUP, LEG). Each department has a head.",
+   "keys": [
+    "department_id",
+    "head_employee_id"
+   ],
+   "connected_tables": [
+    "employees",
+    "job_postings"
+   ],
+   "columns": [
+    {
+     "name": "department_id",
+     "type": "INTEGER",
+     "description": "Identifier. Referenced by employees.department_id and job_postings.department_id."
+    },
+    {
+     "name": "code",
+     "type": "VARCHAR(10)",
+     "description": "Short code, e.g. 'DATA' for 'Data & IA', 'SUP' for 'Support Client'."
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR(80)",
+     "description": "French department name. Users often say 'la data', 'l'IT' (= Ingénierie Logicielle), 'les sales' (= Commercial)."
+    },
+    {
+     "name": "cost_center",
+     "type": "VARCHAR(10)",
+     "description": "Finance cost centre code."
+    },
+    {
+     "name": "head_employee_id",
+     "type": "INTEGER",
+     "description": "Employee heading the department. Relates to employees.employee_id. The set of department heads is the CODIR."
+    }
+   ],
+   "entities": {
+    "service": 0.8,
+    "code": 0.8,
+    "department": 0.8,
+    "head": 0.8,
+    "departement": 0.6,
+    "codir": 0.6,
+    "centre de cout": 0.6,
+    "division": 0.4,
+    "chef": 0.4,
+    "cost centre": 0.4,
+    "cost_center": 0.2,
+    "direction": 0.2,
+    "unit": 0.2,
+    "department_id": 0.2,
+    "manager": 0.2,
+    "unite": 0.2,
+    "equipe": 0.2,
+    "team": 0.2
+   },
+   "strong_entities": [
+    "service",
+    "code",
+    "department",
+    "head",
+    "departement",
+    "codir",
+    "centre de cout"
+   ]
+  },
+  {
+   "name": "job_positions",
+   "summary": "Catalogue of job titles, families, grades and managerial flag.",
+   "purpose": "Answers questions about titles, job families, seniority and managerial status.",
+   "dependencies_thoughts": "Referenced by employees (position_id) and job_postings.",
+   "description": "Catalogue of job titles with their job family and grade.",
+   "keys": [
+    "position_id",
+    "grade"
+   ],
+   "connected_tables": [
+    "employees",
+    "salary_grid"
+   ],
+   "columns": [
+    {
+     "name": "position_id",
+     "type": "INTEGER",
+     "description": "Identifier. Referenced by employees.position_id."
+    },
+    {
+     "name": "title",
+     "type": "VARCHAR(80)",
+     "description": "French job title, gender-inclusive form."
+    },
+    {
+     "name": "job_family",
+     "type": "VARCHAR(40)",
+     "description": "Family of jobs (Ingénierie, Data, RH, Support, ...). Used by the remote-work policy."
+    },
+    {
+     "name": "grade",
+     "type": "VARCHAR(2)",
+     "description": "Grade G1..G8. Joins salary_grid.grade. G5 and above are 'cadres' (executives)."
+    },
+    {
+     "name": "is_manager",
+     "type": "INTEGER",
+     "description": "1 when the position is a managerial one (Tech Lead, Team Lead, directors)."
+    }
+   ],
+   "entities": {
+    "grade": 1.0,
+    "poste": 1.0,
+    "position": 0.8,
+    "title": 0.8,
+    "manager": 0.8,
+    "titre": 0.6,
+    "job_family": 0.4,
+    "role": 0.4,
+    "niveau": 0.4,
+    "family": 0.4,
+    "managerial": 0.2,
+    "famille": 0.2,
+    "level": 0.2,
+    "famille metier": 0.2,
+    "job family": 0.2,
+    "responsable": 0.2
+   },
+   "strong_entities": [
+    "grade",
+    "poste",
+    "position",
+    "title",
+    "manager",
+    "titre"
+   ]
+  },
+  {
+   "name": "salary_grid",
+   "summary": "Official salary bands per grade.",
+   "purpose": "Answers queries about expected salary ranges for each grade and cadre status.",
+   "dependencies_thoughts": "Joined to job_positions.grade and salaries (via grade comparison).",
+   "description": "Official salary bands per grade (gross annual EUR).",
+   "keys": [
+    "grade"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "grade",
+     "type": "VARCHAR(2)",
+     "description": "Grade G1..G8."
+    },
+    {
+     "name": "min_salary",
+     "type": "INTEGER",
+     "description": "Minimum of the band."
+    },
+    {
+     "name": "max_salary",
+     "type": "INTEGER",
+     "description": "Maximum of the band."
+    },
+    {
+     "name": "status_label",
+     "type": "VARCHAR(20)",
+     "description": "'Cadre' or 'Non-cadre'."
+    }
+   ],
+   "entities": {
+    "grade": 1.0,
+    "band": 0.8,
+    "minimum": 0.6,
+    "maximum": 0.6,
+    "salary": 0.6,
+    "min_salary": 0.4,
+    "max_salary": 0.4,
+    "salaire": 0.4,
+    "plage": 0.4,
+    "statu": 0.4,
+    "non‐cadre": 0.4,
+    "cadre": 0.4,
+    "salary_range": 0.2,
+    "salary_grid": 0.2,
+    "status_label": 0.2,
+    "statut": 0.2,
+    "min": 0.2,
+    "max": 0.2,
+    "echelon": 0.2
+   },
+   "strong_entities": [
+    "grade",
+    "band",
+    "minimum",
+    "maximum",
+    "salary"
+   ]
+  },
+  {
+   "name": "employees",
+   "summary": "Core employee directory with personal, contractual and organisational data.",
+   "purpose": "Answers most HR questions about individuals, their status, hierarchy and location.",
+   "dependencies_thoughts": "Self‑references manager_id; joins to sites, departments, job_positions, salaries, leave_requests, performance_reviews, trainings, etc.",
+   "description": "One row per person who has ever been employed (including terminated employees). Core table of the HRIS. Public-internal directory fields: names, work_email, department, position, site, manager.",
+   "keys": [
+    "employee_id",
+    "employee_code",
+    "department_id",
+    "position_id",
+    "manager_id",
+    "site_id"
+   ],
+   "connected_tables": [
+    "departments",
+    "job_positions",
+    "sites"
+   ],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "employee_code",
+     "type": "VARCHAR(10)",
+     "description": "Business identifier 'MNT-0001'. Users may quote it."
+    },
+    {
+     "name": "first_name",
+     "type": "VARCHAR(40)",
+     "description": "First name."
+    },
+    {
+     "name": "last_name",
+     "type": "VARCHAR(40)",
+     "description": "Last name."
+    },
+    {
+     "name": "work_email",
+     "type": "VARCHAR(120)",
+     "description": "Professional e-mail (directory information)."
+    },
+    {
+     "name": "gender",
+     "type": "VARCHAR(1)",
+     "description": "F, M or X."
+    },
+    {
+     "name": "birth_date",
+     "type": "DATE",
+     "description": "Date of birth (confidential, only usable in aggregates)."
+    },
+    {
+     "name": "hire_date",
+     "type": "DATE",
+     "description": "Hire date; used for seniority (ancienneté)."
+    },
+    {
+     "name": "termination_date",
+     "type": "DATE",
+     "description": "Departure date; NULL while the person is still employed."
+    },
+    {
+     "name": "termination_reason",
+     "type": "VARCHAR(30)",
+     "description": "demission, rupture_conventionnelle, licenciement, retraite, fin_cdd."
+    },
+    {
+     "name": "contract_type",
+     "type": "VARCHAR(12)",
+     "description": "CDI (permanent), CDD (fixed term), Stage (internship), Alternance (apprenticeship)."
+    },
+    {
+     "name": "department_id",
+     "type": "INTEGER",
+     "description": "Relates to departments.department_id."
+    },
+    {
+     "name": "position_id",
+     "type": "INTEGER",
+     "description": "Relates to job_positions.position_id."
+    },
+    {
+     "name": "manager_id",
+     "type": "INTEGER",
+     "description": "Direct manager. Relates to employees.employee_id (self-reference)."
+    },
+    {
+     "name": "site_id",
+     "type": "INTEGER",
+     "description": "Relates to sites.site_id."
+    },
+    {
+     "name": "work_mode",
+     "type": "VARCHAR(8)",
+     "description": "onsite, hybrid or remote (full remote)."
+    },
+    {
+     "name": "fte",
+     "type": "DECIMAL(3,2)",
+     "description": "Full-time equivalent (1.0 full time, 0.8 = 4 days)."
+    },
+    {
+     "name": "status",
+     "type": "VARCHAR(12)",
+     "description": "active, on_leave or terminated."
+    }
+   ],
+   "entities": {
+    "site": 1.0,
+    "position": 0.8,
+    "manager": 0.8,
+    "department": 0.8,
+    "personnel": 0.8,
+    "email": 0.6,
+    "employe": 0.6,
+    "employee": 0.6,
+    "poste": 0.4,
+    "departement": 0.4,
+    "staff": 0.4,
+    "code": 0.4,
+    "statu": 0.2,
+    "identifiant": 0.2,
+    "person": 0.2,
+    "collaborateur": 0.2,
+    "bureau": 0.2,
+    "responsable": 0.2
+   },
+   "strong_entities": [
+    "site",
+    "position",
+    "manager",
+    "department",
+    "personnel",
+    "email",
+    "employe",
+    "employee"
+   ]
+  },
+  {
+   "name": "salaries",
+   "summary": "Historical record of base salary and bonus targets per employee.",
+   "purpose": "Answers questions about current or past compensation and bonus eligibility.",
+   "dependencies_thoughts": "Joined to employees (employee_id) and compared with salary_grid.grade for validation.",
+   "description": "Salary history. One row per salary change; the current salary is the most recent row with effective_date <= reference date.",
+   "keys": [
+    "salary_id",
+    "employee_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "salary_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "employee_id",
+     "type": "INTEGER",
+     "description": "Relates to employees."
+    },
+    {
+     "name": "effective_date",
+     "type": "DATE",
+     "description": "Date from which the salary applies."
+    },
+    {
+     "name": "base_salary",
+     "type": "INTEGER",
+     "description": "Gross annual base salary in EUR, expressed as full-time equivalent."
+    },
+    {
+     "name": "bonus_target_pct",
+     "type": "DECIMAL(4,1)",
+     "description": "Target bonus as % of base salary."
+    },
+    {
+     "name": "change_reason",
+     "type": "VARCHAR(30)",
+     "description": "hire, annual_review, promotion, adjustment."
+    }
+   ],
+   "entities": {
+    "bonu": 1.0,
+    "salaire": 0.6,
+    "pay": 0.6,
+    "compensation": 0.6,
+    "salary": 0.6,
+    "base_salary": 0.4,
+    "effective_date": 0.4,
+    "remuneration": 0.4,
+    "change": 0.4,
+    "effective date": 0.4,
+    "salary_history": 0.2,
+    "historique": 0.2,
+    "evolution": 0.2,
+    "montant": 0.2,
+    "employee": 0.2,
+    "prime": 0.2,
+    "variation": 0.2,
+    "base": 0.2,
+    "date d'effet": 0.2
+   },
+   "strong_entities": [
+    "bonu",
+    "salaire",
+    "pay",
+    "compensation",
+    "salary"
+   ]
+  },
+  {
+   "name": "leave_types",
+   "summary": "Reference list of leave categories and their paid status.",
+   "purpose": "Answers queries about what kinds of leave exist and whether they are paid.",
+   "dependencies_thoughts": "Joined to leave_requests and leave_balances via leave_type_code.",
+   "description": "Reference list of leave types.",
+   "keys": [
+    "leave_type_code"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "leave_type_code",
+     "type": "VARCHAR(4)",
+     "description": "CP (paid leave), RTT, MAL (sick leave), MAT, PAT, SS (unpaid), FAM (family event)."
+    },
+    {
+     "name": "label",
+     "type": "VARCHAR(60)",
+     "description": "French label."
+    },
+    {
+     "name": "paid",
+     "type": "INTEGER",
+     "description": "1 if paid."
+    }
+   ],
+   "entities": {
+    "code": 1.0,
+    "conge": 0.8,
+    "label": 0.8,
+    "paid": 0.8,
+    "type": 0.6,
+    "leave": 0.6,
+    "paye": 0.4,
+    "absence": 0.4,
+    "leave_type": 0.2,
+    "type_conge": 0.2,
+    "non‐paye": 0.2,
+    "type d'absence": 0.2,
+    "category": 0.2,
+    "cp": 0.2,
+    "rtt": 0.2
+   },
+   "strong_entities": [
+    "code",
+    "conge",
+    "label",
+    "paid",
+    "type",
+    "leave"
+   ]
+  },
+  {
+   "name": "leave_requests",
+   "summary": "Submitted leave requests with dates, type and approval status.",
+   "purpose": "Answers questions about employee absences, approvals and pending requests.",
+   "dependencies_thoughts": "References employees (employee_id, approver_id) and leave_types.",
+   "description": "Leave and absence requests submitted in MyMNT.",
+   "keys": [
+    "request_id",
+    "employee_id",
+    "leave_type_code",
+    "approver_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "request_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "employee_id",
+     "type": "INTEGER",
+     "description": "Requester. Relates to employees."
+    },
+    {
+     "name": "leave_type_code",
+     "type": "VARCHAR(4)",
+     "description": "Relates to leave_types."
+    },
+    {
+     "name": "start_date",
+     "type": "DATE",
+     "description": "First day."
+    },
+    {
+     "name": "end_date",
+     "type": "DATE",
+     "description": "Last day."
+    },
+    {
+     "name": "working_days",
+     "type": "DECIMAL(4,1)",
+     "description": "Number of working days requested."
+    },
+    {
+     "name": "status",
+     "type": "VARCHAR(10)",
+     "description": "approved, pending, rejected, cancelled."
+    },
+    {
+     "name": "approver_id",
+     "type": "INTEGER",
+     "description": "Manager who validates. Relates to employees."
+    },
+    {
+     "name": "created_at",
+     "type": "DATE",
+     "description": "Submission date."
+    }
+   ],
+   "entities": {
+    "statu": 0.8,
+    "request": 0.8,
+    "conge": 0.6,
+    "demande": 0.6,
+    "end_date": 0.4,
+    "start_date": 0.4,
+    "leave": 0.4,
+    "approver": 0.4,
+    "statut": 0.4,
+    "demande_conge": 0.2,
+    "approuveur": 0.2,
+    "date": 0.2,
+    "duree": 0.2,
+    "duration": 0.2,
+    "absence": 0.2,
+    "sick leave": 0.2,
+    "vacation": 0.2,
+    "approval": 0.2,
+    "employee": 0.2,
+    "date de debut": 0.2,
+    "end date": 0.2,
+    "date de fin": 0.2,
+    "start date": 0.2
+   },
+   "strong_entities": [
+    "statu",
+    "request",
+    "conge",
+    "demande"
+   ]
+  },
+  {
+   "name": "leave_balances",
+   "summary": "Annual leave counters per employee and leave type.",
+   "purpose": "Answers queries about remaining paid leave days and accruals.",
+   "dependencies_thoughts": "Joined to employees and leave_types; aggregated by year.",
+   "description": "Yearly leave counters per employee and leave type (CP, RTT). Remaining = accrued_days + carried_over_days - taken_days.",
+   "keys": [
+    "employee_id",
+    "leave_type_code"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "employee_id",
+     "type": "INTEGER",
+     "description": "Relates to employees."
+    },
+    {
+     "name": "year",
+     "type": "INTEGER",
+     "description": "Calendar year."
+    },
+    {
+     "name": "leave_type_code",
+     "type": "VARCHAR(4)",
+     "description": "CP or RTT."
+    },
+    {
+     "name": "accrued_days",
+     "type": "DECIMAL(4,1)",
+     "description": "Days acquired so far in the year."
+    },
+    {
+     "name": "taken_days",
+     "type": "DECIMAL(4,1)",
+     "description": "Days taken (approved)."
+    },
+    {
+     "name": "carried_over_days",
+     "type": "DECIMAL(4,1)",
+     "description": "Days carried over from the previous year (CP only, must be used before March 31)."
+    }
+   ],
+   "entities": {
+    "taken": 0.8,
+    "year": 0.8,
+    "balance": 0.8,
+    "accrued": 0.8,
+    "solde": 0.6,
+    "carried_over": 0.4,
+    "reporte": 0.4,
+    "pris": 0.4,
+    "leave_balance": 0.2,
+    "solde_conge": 0.2,
+    "annuel": 0.2,
+    "jour": 0.2,
+    "accru": 0.2,
+    "quota": 0.2,
+    "carried over": 0.2,
+    "days": 0.2,
+    "leave_type": 0.2,
+    "employee": 0.2,
+    "carry over": 0.2,
+    "acqui": 0.2,
+    "annee": 0.2
+   },
+   "strong_entities": [
+    "taken",
+    "year",
+    "balance",
+    "accrued",
+    "solde"
+   ]
+  },
+  {
+   "name": "trainings",
+   "summary": "Catalogue of training courses offered by MedNumTrust.",
+   "purpose": "Answers questions about available trainings, their categories and costs.",
+   "dependencies_thoughts": "Joined to training_enrollments via training_id.",
+   "description": "Training catalogue.",
+   "keys": [
+    "training_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "training_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "title",
+     "type": "VARCHAR(120)",
+     "description": "Title."
+    },
+    {
+     "name": "category",
+     "type": "VARCHAR(40)",
+     "description": "Category."
+    },
+    {
+     "name": "provider",
+     "type": "VARCHAR(60)",
+     "description": "Training provider."
+    },
+    {
+     "name": "duration_hours",
+     "type": "INTEGER",
+     "description": "Duration in hours."
+    },
+    {
+     "name": "cost_eur",
+     "type": "INTEGER",
+     "description": "Cost per participant (0 = internal)."
+    },
+    {
+     "name": "mandatory",
+     "type": "INTEGER",
+     "description": "1 if mandatory for all employees."
+    }
+   ],
+   "entities": {
+    "formation": 0.8,
+    "mandatory": 0.8,
+    "training": 0.8,
+    "provider": 0.8,
+    "category": 0.8,
+    "cost": 0.6,
+    "duration": 0.6,
+    "categorie": 0.4,
+    "title": 0.4,
+    "fournisseur": 0.2,
+    "duree": 0.2,
+    "cout": 0.2,
+    "cour": 0.2,
+    "course": 0.2,
+    "module": 0.2,
+    "prestataire": 0.2,
+    "titre": 0.2,
+    "obligatoire": 0.2
+   },
+   "strong_entities": [
+    "formation",
+    "mandatory",
+    "training",
+    "provider",
+    "category",
+    "cost",
+    "duration"
+   ]
+  },
+  {
+   "name": "training_enrollments",
+   "summary": "Records of employee registrations to training sessions.",
+   "purpose": "Answers queries about who attended which training, status and scores.",
+   "dependencies_thoughts": "References employees and trainings.",
+   "description": "Employee registrations to training sessions.",
+   "keys": [
+    "enrollment_id",
+    "employee_id",
+    "training_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "enrollment_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "employee_id",
+     "type": "INTEGER",
+     "description": "Relates to employees."
+    },
+    {
+     "name": "training_id",
+     "type": "INTEGER",
+     "description": "Relates to trainings."
+    },
+    {
+     "name": "session_date",
+     "type": "DATE",
+     "description": "Session date."
+    },
+    {
+     "name": "status",
+     "type": "VARCHAR(10)",
+     "description": "completed, enrolled, cancelled, no_show."
+    },
+    {
+     "name": "score",
+     "type": "INTEGER",
+     "description": "Assessment score 0-100, when any."
+    }
+   ],
+   "entities": {
+    "score": 1.0,
+    "inscription": 0.8,
+    "statu": 0.8,
+    "enrollment": 0.8,
+    "training": 0.6,
+    "employee": 0.6,
+    "session_date": 0.4,
+    "session": 0.4,
+    "participant": 0.4,
+    "statut": 0.4,
+    "date": 0.4,
+    "attendance": 0.2,
+    "formation": 0.2,
+    "note": 0.2,
+    "employe": 0.2
+   },
+   "strong_entities": [
+    "score",
+    "inscription",
+    "statu",
+    "enrollment",
+    "training",
+    "employee"
+   ]
+  },
+  {
+   "name": "performance_reviews",
+   "summary": "Annual performance evaluations per employee.",
+   "purpose": "Answers questions about ratings, objectives met and reviewer comments.",
+   "dependencies_thoughts": "References employees (employee_id, reviewer_id).",
+   "description": "Annual performance reviews (CONFIDENTIAL).",
+   "keys": [
+    "review_id",
+    "employee_id",
+    "reviewer_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "review_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "employee_id",
+     "type": "INTEGER",
+     "description": "Reviewed employee."
+    },
+    {
+     "name": "review_year",
+     "type": "INTEGER",
+     "description": "Year evaluated."
+    },
+    {
+     "name": "reviewer_id",
+     "type": "INTEGER",
+     "description": "Manager who reviewed. Relates to employees."
+    },
+    {
+     "name": "rating",
+     "type": "INTEGER",
+     "description": "1 insufficient .. 5 outstanding."
+    },
+    {
+     "name": "objectives_met_pct",
+     "type": "INTEGER",
+     "description": "Share of objectives met."
+    },
+    {
+     "name": "comments",
+     "type": "VARCHAR(300)",
+     "description": "Free-text manager comment."
+    }
+   ],
+   "entities": {
+    "evaluation": 1.0,
+    "rating": 0.8,
+    "year": 0.8,
+    "objective": 0.8,
+    "review": 0.8,
+    "reviewer": 0.4,
+    "note": 0.4,
+    "objectif": 0.4,
+    "annee": 0.4,
+    "commentaire": 0.4,
+    "feedback": 0.4,
+    "performance": 0.2,
+    "reviwer": 0.2,
+    "comment": 0.2,
+    "employee": 0.2
+   },
+   "strong_entities": [
+    "evaluation",
+    "rating",
+    "year",
+    "objective",
+    "review"
+   ]
+  },
+  {
+   "name": "job_postings",
+   "summary": "Recruitment requisitions for open positions.",
+   "purpose": "Answers questions about open vacancies, locations, departments and headcount.",
+   "dependencies_thoughts": "References departments, job_positions, sites; linked to applications.",
+   "description": "Recruitment requisitions.",
+   "keys": [
+    "posting_id",
+    "department_id",
+    "position_id",
+    "site_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "posting_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "title",
+     "type": "VARCHAR(80)",
+     "description": "Job title."
+    },
+    {
+     "name": "department_id",
+     "type": "INTEGER",
+     "description": "Relates to departments."
+    },
+    {
+     "name": "position_id",
+     "type": "INTEGER",
+     "description": "Relates to job_positions."
+    },
+    {
+     "name": "site_id",
+     "type": "INTEGER",
+     "description": "Relates to sites."
+    },
+    {
+     "name": "open_date",
+     "type": "DATE",
+     "description": "Opening date."
+    },
+    {
+     "name": "close_date",
+     "type": "DATE",
+     "description": "Closing date (NULL while open)."
+    },
+    {
+     "name": "status",
+     "type": "VARCHAR(10)",
+     "description": "open, filled, cancelled."
+    },
+    {
+     "name": "headcount",
+     "type": "INTEGER",
+     "description": "Number of people to hire."
+    }
+   ],
+   "entities": {
+    "site": 0.8,
+    "statu": 0.8,
+    "posting": 0.8,
+    "offre": 0.8,
+    "headcount": 0.6,
+    "department": 0.6,
+    "title": 0.4,
+    "poste": 0.4,
+    "statut": 0.4,
+    "departement": 0.4,
+    "date": 0.2,
+    "open date": 0.2,
+    "vacancy": 0.2,
+    "close date": 0.2,
+    "requisition": 0.2,
+    "position": 0.2,
+    "bureau": 0.2,
+    "job": 0.2
+   },
+   "strong_entities": [
+    "site",
+    "statu",
+    "posting",
+    "offre",
+    "headcount",
+    "department"
+   ]
+  },
+  {
+   "name": "applications",
+   "summary": "Candidate applications linked to job postings.",
+   "purpose": "Answers queries about candidate sources, stages and hiring outcomes.",
+   "dependencies_thoughts": "References job_postings; may be joined to employees after hire.",
+   "description": "Candidate applications (pseudonymised).",
+   "keys": [
+    "application_id",
+    "posting_id"
+   ],
+   "connected_tables": [],
+   "columns": [
+    {
+     "name": "application_id",
+     "type": "INTEGER",
+     "description": "Identifier."
+    },
+    {
+     "name": "posting_id",
+     "type": "INTEGER",
+     "description": "Relates to job_postings."
+    },
+    {
+     "name": "candidate_ref",
+     "type": "VARCHAR(12)",
+     "description": "Pseudonymised candidate id."
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR(20)",
+     "description": "linkedin, website, referral, agency, school."
+    },
+    {
+     "name": "stage",
+     "type": "VARCHAR(12)",
+     "description": "applied, screening, interview, offer, hired, rejected."
+    },
+    {
+     "name": "applied_date",
+     "type": "DATE",
+     "description": "Application date."
+    },
+    {
+     "name": "last_update",
+     "type": "DATE",
+     "description": "Last stage change."
+    }
+   ],
+   "entities": {
+    "date": 1.0,
+    "source": 1.0,
+    "stage": 0.8,
+    "application": 0.8,
+    "candidate": 0.6,
+    "candidature": 0.6,
+    "posting": 0.6,
+    "candidat": 0.6,
+    "etape": 0.4,
+    "offre": 0.2,
+    "referral": 0.2,
+    "ref": 0.2
+   },
+   "strong_entities": [
+    "date",
+    "source",
+    "stage",
+    "application",
+    "candidate",
+    "candidature",
+    "posting",
+    "candidat"
+   ]
+  }
+ ],
+ "examples": [
+  {
+   "question": "Combien de salariés actifs compte l'entreprise ?",
+   "sql": "SELECT COUNT(*) AS headcount FROM employees WHERE termination_date IS NULL;",
+   "normalized": "How many active employees does the company have?",
+   "entities": [
+    "employees"
+   ],
+   "main_clause": "headcount",
+   "details": [
+    "termination_date IS NULL"
+   ],
+   "paraphrases": [
+    "Combien de salariés actifs compte l'entreprise ?",
+    "Quel est le nombre de salariés en poste aujourd'hui ?",
+    "What is the current number of active staff?",
+    "How many employees are currently active?"
+   ],
+   "tables": [
+    "employees"
+   ],
+   "columns": [
+    "termination_date"
+   ],
+   "operations": [
+    "count",
+    "filter"
+   ]
+  },
+  {
+   "question": "Effectif actif par département",
+   "sql": "SELECT d.name, COUNT(*) AS headcount FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE e.termination_date IS NULL GROUP BY d.name ORDER BY headcount DESC;",
+   "normalized": "Active headcount per department",
+   "entities": [
+    "employees",
+    "departments"
+   ],
+   "main_clause": "headcount per department",
+   "details": [
+    "termination_date IS NULL",
+    "group by department name",
+    "order by headcount descending"
+   ],
+   "paraphrases": [
+    "Effectif actif par département",
+    "Quel est le nombre d'employés actifs dans chaque département ?",
+    "Show active employee count by department",
+    "Give me the active headcount for each department"
+   ],
+   "tables": [
+    "departments",
+    "employees"
+   ],
+   "columns": [
+    "department_id",
+    "headcount",
+    "name",
+    "termination_date"
+   ],
+   "operations": [
+    "count",
+    "group by",
+    "order by",
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "How many FTE do we have in Lyon?",
+   "sql": "SELECT SUM(e.fte) AS fte FROM employees e JOIN sites s ON s.site_id = e.site_id WHERE e.termination_date IS NULL AND s.city = 'Lyon';",
+   "normalized": "How many FTE are there in [SITE]?",
+   "entities": [
+    "employees",
+    "sites"
+   ],
+   "main_clause": "total FTE",
+   "details": [
+    "termination_date IS NULL",
+    "site city = [CITY]"
+   ],
+   "paraphrases": [
+    "How many FTE do we have in Lyon?",
+    "Quel est le nombre d'équivalents temps plein à Lyon ?",
+    "What is the FTE total for the Lyon site?",
+    "Give me the sum of FTEs for Lyon"
+   ],
+   "tables": [
+    "employees",
+    "sites"
+   ],
+   "columns": [
+    "city",
+    "fte",
+    "site_id",
+    "termination_date"
+   ],
+   "operations": [
+    "sum",
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "Quel est le salaire actuel moyen par grade ?",
+   "sql": "WITH cur AS (SELECT s.employee_id, s.base_salary FROM salaries s WHERE s.effective_date = (SELECT MAX(s2.effective_date) FROM salaries s2 WHERE s2.employee_id = s.employee_id AND s2.effective_date <= '2026-12-01')) SELECT p.grade, ROUND(AVG(cur.base_salary), 0) AS avg_salary FROM cur JOIN employees e ON e.employee_id = cur.employee_id JOIN job_positions p ON p.position_id = e.position_id WHERE e.termination_date IS NULL AND e.contract_type IN ('CDI','CDD') GROUP BY p.grade ORDER BY p.grade;",
+   "normalized": "What is the average current salary by grade?",
+   "entities": [
+    "salaries",
+    "employees",
+    "job_positions"
+   ],
+   "main_clause": "average salary per grade",
+   "details": [
+    "latest effective salary per employee",
+    "termination_date IS NULL",
+    "contract_type IN ('CDI','CDD')",
+    "group by grade",
+    "order by grade"
+   ],
+   "paraphrases": [
+    "Quel est le salaire actuel moyen par grade ?",
+    "Quelle est la moyenne des salaires actuels selon le grade ?",
+    "What is the current average salary for each grade?",
+    "Give me the mean base salary by grade"
+   ],
+   "tables": [
+    "employees",
+    "job_positions",
+    "salaries"
+   ],
+   "columns": [
+    "base_salary",
+    "contract_type",
+    "effective_date",
+    "employee_id",
+    "grade",
+    "position_id",
+    "termination_date"
+   ],
+   "operations": [
+    "average",
+    "min/max",
+    "group by",
+    "order by",
+    "join",
+    "filter",
+    "subquery",
+    "with"
+   ]
+  },
+  {
+   "question": "Liste des salariés de l'équipe de Emma Ouali",
+   "sql": "SELECT e.first_name, e.last_name FROM employees e JOIN employees m ON m.employee_id = e.manager_id WHERE m.first_name = 'Emma' AND m.last_name = 'Ouali' AND e.termination_date IS NULL;",
+   "normalized": "List active employees reporting to [PERSON]",
+   "entities": [
+    "employees"
+   ],
+   "main_clause": "list of employees",
+   "details": [
+    "manager first_name = [PERSON_FIRST]",
+    "manager last_name = [PERSON_LAST]",
+    "termination_date IS NULL"
+   ],
+   "paraphrases": [
+    "Liste des salariés de l'équipe de Emma Ouali",
+    "Quels sont les employés sous la responsabilité d'Emma Ouali ?",
+    "Show me the active staff reporting to Emma Ouali",
+    "Give me a list of employees whose manager is Emma Ouali"
+   ],
+   "tables": [
+    "employees"
+   ],
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "manager_id",
+    "termination_date"
+   ],
+   "operations": [
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "Combien de demandes de congés ont été refusées en 2025 ?",
+   "sql": "SELECT COUNT(*) FROM leave_requests WHERE status = 'rejected' AND start_date BETWEEN '2025-01-01' AND '2025-12-31';",
+   "normalized": "How many leave requests were rejected in [YEAR]?",
+   "entities": [
+    "leave_requests"
+   ],
+   "main_clause": "count of rejected leave requests",
+   "details": [
+    "status = 'rejected'",
+    "start_date between [YEAR]-01-01 and [YEAR]-12-31"
+   ],
+   "paraphrases": [
+    "Combien de demandes de congés ont été refusées en 2025 ?",
+    "Quel est le nombre de demandes de congés rejetées en 2025 ?",
+    "How many leave applications were denied in 2025?",
+    "Give me the count of rejected leave requests for the year 2025"
+   ],
+   "tables": [
+    "leave_requests"
+   ],
+   "columns": [
+    "start_date",
+    "status"
+   ],
+   "operations": [
+    "count",
+    "filter"
+   ]
+  },
+  {
+   "question": "Nombre de jours d'arrêt maladie par site en 2026",
+   "sql": "SELECT s.name, SUM(l.working_days) AS sick_days FROM leave_requests l JOIN employees e ON e.employee_id = l.employee_id JOIN sites s ON s.site_id = e.site_id WHERE l.leave_type_code = 'MAL' AND l.status = 'approved' AND l.start_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY s.name;",
+   "normalized": "Total sick leave days per site in [YEAR]",
+   "entities": [
+    "leave_requests",
+    "employees",
+    "sites"
+   ],
+   "main_clause": "sum of sick days per site",
+   "details": [
+    "leave_type_code = 'MAL'",
+    "status = 'approved'",
+    "start_date between [YEAR]-01-01 and [YEAR]-12-31",
+    "group by site name"
+   ],
+   "paraphrases": [
+    "Nombre de jours d'arrêt maladie par site en 2026",
+    "Quel est le total des jours de maladie par site pour 2026 ?",
+    "Total sick days per site for 2026",
+    "Give me the sum of approved sick leave days by site in 2026"
+   ],
+   "tables": [
+    "employees",
+    "leave_requests",
+    "sites"
+   ],
+   "columns": [
+    "employee_id",
+    "leave_type_code",
+    "name",
+    "site_id",
+    "start_date",
+    "status",
+    "working_days"
+   ],
+   "operations": [
+    "sum",
+    "group by",
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "Solde de RTT restant en 2026 pour le salarié MNT-0043",
+   "sql": "SELECT b.accrued_days + b.carried_over_days - b.taken_days AS remaining FROM leave_balances b JOIN employees e ON e.employee_id = b.employee_id WHERE e.employee_code = 'MNT-0043' AND b.year = 2026 AND b.leave_type_code = 'RTT';",
+   "normalized": "Remaining RTT balance in [YEAR] for employee with code [CODE]",
+   "entities": [
+    "leave_balances",
+    "employees"
+   ],
+   "main_clause": "remaining RTT days",
+   "details": [
+    "employee_code = [CODE]",
+    "year = [YEAR]",
+    "leave_type_code = 'RTT'"
+   ],
+   "paraphrases": [
+    "Solde de RTT restant en 2026 pour le salarié MNT-0043",
+    "Quel est le solde RTT de l'employé MNT-0043 pour 2026 ?",
+    "What is the remaining RTT balance for employee MNT-0043 in 2026?",
+    "Give me the RTT days left for employee code MNT-0043 for the year 2026"
+   ],
+   "tables": [
+    "employees",
+    "leave_balances"
+   ],
+   "columns": [
+    "accrued_days",
+    "carried_over_days",
+    "employee_code",
+    "employee_id",
+    "leave_type_code",
+    "taken_days",
+    "year"
+   ],
+   "operations": [
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "Quelles formations obligatoires existent ?",
+   "sql": "SELECT title, duration_hours FROM trainings WHERE mandatory = 1;",
+   "normalized": "What mandatory trainings exist?",
+   "entities": [
+    "trainings"
+   ],
+   "main_clause": "list of mandatory trainings",
+   "details": [
+    "mandatory = 1"
+   ],
+   "paraphrases": [
+    "Quelles formations obligatoires existent ?",
+    "Liste des formations qui sont obligatoires",
+    "Which trainings are mandatory?",
+    "Give me the catalog of required trainings"
+   ],
+   "tables": [
+    "trainings"
+   ],
+   "columns": [
+    "duration_hours",
+    "mandatory",
+    "title"
+   ],
+   "operations": [
+    "filter"
+   ]
+  },
+  {
+   "question": "Nombre d'inscrits par formation pour 2026",
+   "sql": "SELECT t.title, COUNT(*) AS enrolled FROM training_enrollments te JOIN trainings t ON t.training_id = te.training_id WHERE te.session_date BETWEEN '2026-01-01' AND '2026-12-31' AND te.status <> 'cancelled' GROUP BY t.title ORDER BY enrolled DESC;",
+   "normalized": "Number of enrollments per training for [YEAR]",
+   "entities": [
+    "training",
+    "enrollment"
+   ],
+   "main_clause": "Number of enrollments per training",
+   "details": [
+    "for [YEAR]"
+   ],
+   "paraphrases": [
+    "Combien d'inscrits y a-t-il par formation en [YEAR] ?",
+    "Quel est le nombre d'inscriptions à chaque formation pour l'année [YEAR] ?",
+    "How many people are enrolled in each training for [YEAR]?",
+    "What is the enrollment count per training in [YEAR]?"
+   ],
+   "tables": [
+    "training_enrollments",
+    "trainings"
+   ],
+   "columns": [
+    "enrolled",
+    "session_date",
+    "status",
+    "title",
+    "training_id"
+   ],
+   "operations": [
+    "count",
+    "group by",
+    "order by",
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "Note moyenne des entretiens annuels 2024 par département",
+   "sql": "SELECT d.name, ROUND(AVG(r.rating), 2) AS avg_rating FROM performance_reviews r JOIN employees e ON e.employee_id = r.employee_id JOIN departments d ON d.department_id = e.department_id WHERE r.review_year = 2024 GROUP BY d.name;",
+   "normalized": "Average annual review rating by department for [YEAR]",
+   "entities": [
+    "department",
+    "performance review",
+    "rating"
+   ],
+   "main_clause": "Average annual review rating by department",
+   "details": [
+    "for [YEAR]"
+   ],
+   "paraphrases": [
+    "Quelle est la note moyenne des entretiens annuels par département en [YEAR] ?",
+    "Donnez la moyenne des évaluations annuelles pour chaque département pour l'année [YEAR] .",
+    "What is the average annual review score per department for [YEAR]?",
+    "Provide the mean rating of yearly performance reviews by department for [YEAR]."
+   ],
+   "tables": [
+    "departments",
+    "employees",
+    "performance_reviews"
+   ],
+   "columns": [
+    "department_id",
+    "employee_id",
+    "name",
+    "rating",
+    "review_year"
+   ],
+   "operations": [
+    "average",
+    "group by",
+    "join",
+    "filter"
+   ]
+  },
+  {
+   "question": "Combien de postes ont été pourvus en 2025 ?",
+   "sql": "SELECT COUNT(*) FROM job_postings WHERE status = 'filled' AND close_date BETWEEN '2025-01-01' AND '2025-12-31';",
+   "normalized": "Count of positions filled in [YEAR]",
+   "entities": [
+    "job posting",
+    "position"
+   ],
+   "main_clause": "Count of positions filled",
+   "details": [
+    "in [YEAR]"
+   ],
+   "paraphrases": [
+    "Combien de postes ont été pourvus en [YEAR] ?",
+    "Quel est le nombre de postes remplis durant l'année [YEAR] ?",
+    "How many positions were filled in [YEAR]?",
+    "What is the total of filled job postings for [YEAR]?"
+   ],
+   "tables": [
+    "job_postings"
+   ],
+   "columns": [
+    "close_date",
+    "status"
+   ],
+   "operations": [
+    "count",
+    "filter"
+   ]
+  },
+  {
+   "question": "Nombre de candidatures par étape pour le poste 3",
+   "sql": "SELECT stage, COUNT(*) FROM applications WHERE posting_id = 3 GROUP BY stage;",
+   "normalized": "Number of applications per stage for posting [NUMBER]",
+   "entities": [
+    "application",
+    "job posting",
+    "stage"
+   ],
+   "main_clause": "Number of applications per stage",
+   "details": [
+    "for posting [NUMBER]"
+   ],
+   "paraphrases": [
+    "Nombre de candidatures par étape pour le poste [NUMBER] ?",
+    "Combien de dossiers sont à chaque étape pour l'offre [NUMBER] ?",
+    "How many applications are at each stage for posting [NUMBER]?",
+    "What is the count of applications per recruitment stage for job posting [NUMBER]?"
+   ],
+   "tables": [
+    "applications"
+   ],
+   "columns": [
+    "posting_id",
+    "stage"
+   ],
+   "operations": [
+    "count",
+    "group by",
+    "filter"
+   ]
+  },
+  {
+   "question": "Qui sont les responsables de département ?",
+   "sql": "SELECT d.name AS department, e.first_name, e.last_name FROM departments d JOIN employees e ON e.employee_id = d.head_employee_id;",
+   "normalized": "List of department heads",
+   "entities": [
+    "department",
+    "employee"
+   ],
+   "main_clause": "Department heads",
+   "details": [],
+   "paraphrases": [
+    "Qui sont les responsables de chaque département ?",
+    "Donnez la liste des chefs de département.",
+    "Who are the heads of each department?",
+    "Provide the names of department managers."
+   ],
+   "tables": [
+    "departments",
+    "employees"
+   ],
+   "columns": [
+    "employee_id",
+    "first_name",
+    "head_employee_id",
+    "last_name",
+    "name"
+   ],
+   "operations": [
+    "join"
+   ]
+  },
+  {
+   "question": "Départs par motif en 2024",
+   "sql": "SELECT termination_reason, COUNT(*) FROM employees WHERE termination_date BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY termination_reason;",
+   "normalized": "Departures by reason in [YEAR]",
+   "entities": [
+    "employee",
+    "termination reason"
+   ],
+   "main_clause": "Departures by reason",
+   "details": [
+    "in [YEAR]"
+   ],
+   "paraphrases": [
+    "Départs par motif en [YEAR] ?",
+    "Quel est le nombre de séparations selon la raison pour l'année [YEAR] ?",
+    "How many employee exits occurred by reason in [YEAR]?",
+    "Provide the count of terminations broken down by reason for [YEAR]."
+   ],
+   "tables": [
+    "employees"
+   ],
+   "columns": [
+    "termination_date",
+    "termination_reason"
+   ],
+   "operations": [
+    "count",
+    "group by",
+    "filter"
+   ]
+  },
+  {
+   "question": "Effectif au 1er janvier 2025",
+   "sql": "SELECT COUNT(*) FROM employees WHERE hire_date <= '2025-01-01' AND (termination_date IS NULL OR termination_date > '2025-01-01');",
+   "normalized": "Headcount on [DATE]",
+   "entities": [
+    "employee",
+    "headcount"
+   ],
+   "main_clause": "Headcount",
+   "details": [
+    "on [DATE]"
+   ],
+   "paraphrases": [
+    "Effectif au [DATE] ?",
+    "Quel était le nombre d'employés le [DATE] ?",
+    "What was the employee headcount on [DATE]?",
+    "How many staff were employed as of [DATE]?"
+   ],
+   "tables": [
+    "employees"
+   ],
+   "columns": [
+    "hire_date",
+    "termination_date"
+   ],
+   "operations": [
+    "count",
+    "filter"
+   ]
+  },
+  {
+   "question": "Répartition des contrats des salariés actifs",
+   "sql": "SELECT contract_type, COUNT(*) FROM employees WHERE termination_date IS NULL GROUP BY contract_type;",
+   "normalized": "Distribution of contract types for active employees",
+   "entities": [
+    "employee",
+    "contract type"
+   ],
+   "main_clause": "Distribution of contract types",
+   "details": [
+    "for active employees"
+   ],
+   "paraphrases": [
+    "Répartition des contrats des salariés actifs ?",
+    "Combien de salariés actifs ont chaque type de contrat ?",
+    "What is the breakdown of contract types among active employees?",
+    "Provide the count of active staff per contract type."
+   ],
+   "tables": [
+    "employees"
+   ],
+   "columns": [
+    "contract_type",
+    "termination_date"
+   ],
+   "operations": [
+    "count",
+    "group by",
+    "filter"
+   ]
+  },
+  {
+   "question": "Historique de salaire de MNT-0100",
+   "sql": "SELECT s.effective_date, s.base_salary, s.change_reason FROM salaries s JOIN employees e ON e.employee_id = s.employee_id WHERE e.employee_code = 'MNT-0100' ORDER BY s.effective_date;",
+   "normalized": "Salary history for employee code [CODE]",
+   "entities": [
+    "employee",
+    "salary",
+    "salary change"
+   ],
+   "main_clause": "Salary history",
+   "details": [
+    "for employee code [CODE]"
+   ],
+   "paraphrases": [
+    "Historique de salaire de l'employé [CODE] ?",
+    "Donnez les évolutions salariales pour le code employé [CODE] .",
+    "What is the salary history for employee code [CODE]?",
+    "Provide the salary change timeline for employee with code [CODE]."
+   ],
+   "tables": [
+    "employees",
+    "salaries"
+   ],
+   "columns": [
+    "base_salary",
+    "change_reason",
+    "effective_date",
+    "employee_code",
+    "employee_id"
+   ],
+   "operations": [
+    "order by",
+    "join",
+    "filter"
+   ]
+  }
+ ],
+ "entity_tables": [
+  {
+   "entity": "employee",
+   "tables": [
+    "employees"
+   ],
+   "seen": 12,
+   "kind": "major"
+  },
+  {
+   "entity": "department",
+   "tables": [
+    "departments",
+    "employees"
+   ],
+   "seen": 3,
+   "kind": "major"
+  },
+  {
+   "entity": "site",
+   "tables": [
+    "employees",
+    "sites"
+   ],
+   "seen": 2,
+   "kind": "major"
+  },
+  {
+   "entity": "salarie",
+   "tables": [
+    "employees",
+    "job_positions",
+    "salaries"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "job_position",
+   "tables": [
+    "employees",
+    "job_positions",
+    "salaries"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "leave_request",
+   "tables": [
+    "leave_requests"
+   ],
+   "seen": 2,
+   "kind": "major"
+  },
+  {
+   "entity": "leave_balance",
+   "tables": [
+    "employees",
+    "leave_balances"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "training",
+   "tables": [
+    "trainings"
+   ],
+   "seen": 2,
+   "kind": "major"
+  },
+  {
+   "entity": "enrollment",
+   "tables": [
+    "training_enrollments",
+    "trainings"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "performance review",
+   "tables": [
+    "departments",
+    "employees",
+    "performance_reviews"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "rating",
+   "tables": [
+    "departments",
+    "employees",
+    "performance_reviews"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "position",
+   "tables": [
+    "job_postings"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "application",
+   "tables": [
+    "applications"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "stage",
+   "tables": [
+    "applications"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "termination reason",
+   "tables": [
+    "employees"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "headcount",
+   "tables": [
+    "employees"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "contract type",
+   "tables": [
+    "employees"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "salary",
+   "tables": [
+    "employees",
+    "salaries"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  },
+  {
+   "entity": "salary change",
+   "tables": [
+    "employees",
+    "salaries"
+   ],
+   "seen": 1,
+   "kind": "minor"
+  }
+ ]
+}

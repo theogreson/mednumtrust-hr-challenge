@@ -52,8 +52,9 @@ def _wait_seconds(response):
     try: return min(max(float(response.headers.get("retry-after", "")), 1.0), 3600.0)
     except ValueError: return 30.0
 
-def complete(messages, json=False, max_tokens=1500, timeout=12.0):
-    """`timeout` is the time allowed for the whole call, including the switch to another model."""
+def complete(messages, json=False, max_tokens=1500, timeout=12.0, sample=None):
+    """`timeout` is the time allowed for the whole call, including the switch to another model.
+    `sample` (a number) asks for a varied answer: used to train the knowledge base with several votes, never to answer."""
     if not available(): return None
     provider = _setting("LLM_PROVIDER", "openai").lower()
     if provider not in DEFAULT_URL:
@@ -61,6 +62,7 @@ def complete(messages, json=False, max_tokens=1500, timeout=12.0):
     deadline = time.monotonic() + timeout
     for model in [m.strip() for m in _setting("LLM_MODEL").split(",") if m.strip()]:
         url, headers, body = _request(provider, model, messages, json, max_tokens)
+        if sample is not None: body.update({"temperature": 0.7} if provider == "anthropic" else {"temperature": 0.7, "seed": sample})
         cached = _cache_path(url, body)
         if cached and cached.exists():
             return {**_json_load(cached), "cached": True}

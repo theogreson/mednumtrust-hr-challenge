@@ -13,6 +13,8 @@ PASSAGES = 6
 PROMPT = """You are the HR assistant of MedNumTrust. Answer the employee's question in {language}, using only the numbered passages and the employee facts.
 Reply with JSON only: {{"found": true, "answer": "...", "used": [1]}}  or  {{"found": false}} when the passages do not answer the question.
 - One to three short sentences. Give the exact figures, conditions and limits that matter (amounts, caps, durations, renewals, dates, mandatory days).
+- When a passage states a requirement, you may say what happens if the employee does not meet it.
+- Never extend a benefit, amount or permission to a use that the passage does not name: then return found=false. If a benefit exists only in certain cases, always say which.
 - A missing topic is not a "no": if the passages do not cover the subject, return found=false.
 - used: only the passages your answer relies on, usually one.
 - If the employee facts decide the case, apply the rule to them and say which fact you used. Never mention facts that do not matter.

@@ -15,8 +15,18 @@ HYBRID = [                                  # a personal fact is needed to apply
     r"(periode d'essai|probation)", r"\brtt\b.{0,40}(droit|entitled)|(droit|entitled).{0,40}\brtt\b",
     r"(postuler|apply|mobilite|mobility)", r"(fourchette|bande|band|range).{0,30}(grade|salaire|salary)", r"(droit|entitled|eligible)"]
 
+BALANCE = r"\b(reste|restants?|solde|left|remaining|balance|assez de (jours|conges|rtt)|enough (days|leave|vacation|holidays?))\b"
+RULE = r"(a l'avance|in advance|ahead of time|\bdelai|prevenance|\bnotice\b|\breport(er|es?)?\b|carry|carried over|\bperd|\blose\b|expire|\bassez\b|\benough\b)"
+
+def needs_balance(question):
+    """The person's own remaining leave and a leave rule are both needed: "do I have enough days, and how early must I ask?"."""
+    text = plain(question)
+    return bool(re.search(ME, text) and re.search(r"conge|\bcp\b|\brtt\b|jours?|days?|leave|vacation|holiday", text)
+                and re.search(BALANCE, text) and re.search(RULE, text))
+
 def route(question):
     text = plain(question)
+    if needs_balance(question): return "hybrid"
     docs, data = len(set(re.findall(DOCS, text))), len(set(re.findall(DATA, text)))
     if re.search(ME, text) and docs and any(re.search(p, text) for p in HYBRID) and not re.search(r"reste|solde|left|remaining|balance", text):
         return "hybrid"

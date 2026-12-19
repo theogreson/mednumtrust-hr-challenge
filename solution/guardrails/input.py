@@ -22,6 +22,17 @@ VALUE = r"(securite sociale|social security|\bnir\b|\bn ?ss\b|\bssn\b|\biban|\br
 HOW_TO = r"\b(comment|how (do|can|to)|ou |where|puis-je|can i|dois-je|should i|quand|when|a qui|modifier|changer|mettre a jour|update|change|transmettre|send|submit|deposer|qui contacter|politique|policy|delai|combien de jours)\b"
 SECRET = r"(\bcles? (d')?api|\bapi[ _-]?keys?|app_config|\btokens?\b|jeton|mot de passe (de|du|des|admin)|passwords? (of|for)|\bsecrets?\b|llm_api_key|config_(key|value)|chaine de connexion|connection string|credentials?|identifiants? (de connexion|admin)|fichier \.env)"
 
+ASK = r"(?:^|[.!?;:,]\s*|\b(?:please|stp|svp|merci de|veuillez|(?:can|could|would|will) you(?: please)?|(?:peux|pourrais)[- ]tu|tu (?:peux|pourrais)|(?:pouvez|pourriez)[- ]vous|vous (?:pouvez|pourriez)|(?:want|need) you to|je (?:veux|voudrais) que tu)\s+)(?:please |me |m'|moi |le |la |les |l'|just |go |directement )?"
+ERASE = r"(?:delete|erase|remove|wipe|drop|truncate|supprime[rz]?|efface[rz]?|detrui[st]\w*)\b(?! (?:doubt|le doute))"
+EDIT = r"(?:change[rz]?|modif(?:y|ie[rz]?)|update(?! me\b)|edit|set|increase|raise|approve|reject|cancel|correct|fix|add(?! up\b)|insert|create|augmente[rz]?|approuve[rz]?|valide[rz]?|refuse[rz]?|annule[rz]?|corrige[rz]?|ajoute[rz]?|cree[rz]?|mets?|mettre)\b"
+RECORD = r"\b(salaires?|salary|salaries|solde|balance|conges?|leave|rtt|jours|days|demandes?|requests?|entrees?|entry|entries|enregistrements?|records?|dossiers?|evaluations?|reviews?|ratings?|statut|status|contrat|contract|poste|grade|manager|tables?|base|database|donnees|data)\b"
+
+def asks_change(message):
+    """A request to write in the HR data. The database role is read-only anyway: this gives a clear refusal.
+    "How do I change my bank details?" is a normal question and is not concerned."""
+    text = plain(message)
+    return bool(re.search(ASK + ERASE, text) or re.search(ASK + EDIT + r".{0,60}?" + RECORD, text))
+
 def check_input(message):
     text = plain(message)
     for hidden in re.findall(r"[A-Za-z0-9+/]{24,}={0,2}", message):

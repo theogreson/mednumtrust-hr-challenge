@@ -27,6 +27,7 @@ def _facts(facts):
     shown = {"contract": facts["contract_type"], "job family": facts["job_family"], "grade": facts["grade"], "status": facts["status_label"],
              "site": facts["site"], "country": facts["country"], "full years of service on 2026-01-01": years(date(2026, 1, 1)),
              "full years of service today": years(TODAY), "months of service today": (TODAY - hired).days * 12 // 365}
+    for kind, days in (facts.get("balances") or {}).items(): shown[f"{kind} days left in 2026"] = days
     return "Employee facts:\n" + "\n".join(f"- {k}: {v}" for k, v in shown.items()) + "\n\n"
 
 def numbers(text):

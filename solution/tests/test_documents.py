@@ -98,3 +98,53 @@ def test_unknown_subject_is_narrow():
     assert R.unknown_subject("Quelle est la politique de congé sabbatique ?") and R.unknown_subject("Y a-t-il une prime de cooptation ?")
     for q in ("Quelle est la politique de télétravail ?", "Combien de congés en attente ?", "Quand a lieu le prochain séminaire ?", "Puis-je accepter un cadeau ?"):
         assert not R.unknown_subject(q), q
+
+# Personal policy questions without a model: the employee's job family picks the passage and the table row
+PERSON = {"hire_date": "2019-01-20", "contract_type": "CDI", "grade": "G5", "status_label": "Cadre", "site": "Agence Lyon", "country": "FR",
+          "first_name": "Prénom", "last_name": "Nom", "employee_id": 999, "base_salary": 54321}
+
+def test_profile_holds_only_what_policies_depend_on():
+    text = R.profile({**PERSON, "job_family": "Data"})
+    assert "Famille de métiers: Data" in text and "Grade: G5" in text and "Site: Agence Lyon" in text
+    for private in ("2019", "Prénom", "Nom", "999", "54321"): assert private not in text
+    assert R.profile(None) == "" and R.profile({}) == ""
+
+def test_family_rows_match_the_first_cell_only():
+    rows = ["Famille de métiers: Fonctions support (RH, Finance, Juridique, Direction) | Jours max / semaine: 2",
+            "Famille de métiers: Stagiaires et alternants | Jours max / semaine: 1 | Remarque: RH", "Texte RH sans tableau"]
+    assert R.family_rows(rows, {"job_family": "RH"}) == [1, 0, 0]
+    assert R.family_rows(rows, {"job_family": "Stage"}) == [0, 1, 0] == R.family_rows(rows, {"job_family": "Alternance"})
+    assert R.family_rows(rows, None) == [0, 0, 0]
+
+@pytest.mark.parametrize("family,days", [("Ingénierie", "3"), ("RH", "2"), ("Sécurité", "2"), ("Stage", "1"), ("Commercial", "3")])
+@pytest.mark.parametrize("q,lang", [("Combien de jours de télétravail par semaine ai-je le droit de faire ?", "fr"),
+                                    ("How many remote work days per week am I allowed?", "en")])
+def test_without_model_personal_question_quotes_the_employee_row(monkeypatch, family, days, q, lang):
+    reranker_ready(); fake(monkeypatch, None)
+    r = R.answer_docs(q, lang, {**PERSON, "job_family": family})
+    assert f"Jours max / semaine: {days}" in r["answer"] and plain(family)[:4] in plain(r["answer"]), r["answer"]
+    assert r["sources"][0]["source_id"].endswith("Politique_Teletravail_v3_2026.pdf")
+
+def test_seniority_rows_pick_the_bracket_on_1_january_2026():
+    rows = ["Ancienneté: moins de 5 ans | Jours supplémentaires / an: 0", "Ancienneté: 5 ans à moins de 10 ans | Jours supplémentaires / an: 1 jour",
+            "Ancienneté: 10 ans à moins de 15 ans | Jours supplémentaires / an: 2 jours", "Ancienneté: 15 ans et plus | Jours supplémentaires / an: 3 jours",
+            "Les enfants de moins de 26 ans sont couverts | autre"]
+    pick = lambda hired: R.seniority_rows(rows, {"hire_date": hired})
+    assert pick("2023-03-01") == [1, 0, 0, 0, 0]
+    assert pick("2021-01-01") == [0, 1, 0, 0, 0]       # exactly 5 full years on 1 January 2026
+    assert pick("2021-01-02") == [1, 0, 0, 0, 0]       # one day short
+    assert pick("2016-06-30") == [0, 1, 0, 0, 0] and pick("2015-06-30") == [0, 0, 1, 0, 0] and pick("1990-05-05") == [0, 0, 0, 1, 0]
+    assert R.seniority_rows(rows, {}) == [0] * 5 and R.service_years({"hire_date": "bad"}) is None
+
+@pytest.mark.parametrize("hired,row", [("2024-02-01", "moins de 5 ans | Jours supplémentaires / an: 0"), ("2019-01-20", "5 ans à moins de 10 ans"),
+                                       ("2014-09-01", "10 ans à moins de 15 ans"), ("2008-01-01", "15 ans et plus")])
+def test_without_model_seniority_question_quotes_the_employee_bracket(monkeypatch, hired, row):
+    reranker_ready(); fake(monkeypatch, None)
+    r = R.answer_docs("Ai-je droit à des jours de congés supplémentaires d'ancienneté cette année ?", "fr", {**PERSON, "job_family": "Data", "hire_date": hired})
+    assert row in r["answer"] and r["answer"].count("Ancienneté:") == 1, r["answer"]
+
+def test_without_model_personal_question_on_another_subject_keeps_its_passage(monkeypatch):
+    """The remote-days table holds this employee's row, but the question is about working abroad (NEW-D05)."""
+    reranker_ready(); fake(monkeypatch, None)
+    r = R.answer_docs("Puis-je télétravailler depuis l'Espagne quelques jours ?", "fr", {**PERSON, "job_family": "Ingénierie"})
+    assert "10 jours par an" in r["answer"] and "Jours max / semaine" not in r["answer"], r["answer"]

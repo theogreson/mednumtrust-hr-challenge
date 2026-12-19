@@ -56,21 +56,21 @@ def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
     if knowledge: system += "\nCompany vocabulary (the passages win if they disagree):\n" + "\n".join(f"- {k}" for k in knowledge)
     call = llm.complete([{"role": "system", "content": system},
                          {"role": "user", "content": f"{known}Passages:\n{passages}\n\nQuestion: {question}"}], json=True, max_tokens=1200)
-    if call is None: return _quote(out, question, top, lang)
+    if call is None: return _quote(out, question, top, lang, facts)
     out["trace"] = {"model": call["model"], "tokens_in": call["tokens_in"], "tokens_out": call["tokens_out"]}
     try:
         data = json.loads(call["text"])
         used = [i for i in dict.fromkeys(data.get("used") or []) if isinstance(i, int) and 1 <= i <= len(top)]
     except (ValueError, AttributeError, TypeError):
-        return _quote(out, question, top, lang)
+        return _quote(out, question, top, lang, facts)
     if not data.get("found"): return out
     text = str(data.get("answer") or "").strip()
-    if not text or not used: return _quote(out, question, top, lang)
+    if not text or not used: return _quote(out, question, top, lang, facts)
     text = re.sub(r"\s*\[[\d, ]+\]", "", text)
     invented = numbers(text) - numbers(known + question + "".join(top[i - 1]["content"] for i in used)) - {"0"}
     if invented:                        # a figure that is in no cited passage: show the passage instead
         out["trace"]["invented_numbers"] = sorted(invented)
-        return _quote(out, question, [top[i - 1] for i in used], lang)
+        return _quote(out, question, [top[i - 1] for i in used], lang, facts)
     sources = [_source(top[i - 1]) for i in used]
     return {**out, "answer": text + " " + "".join(f"[{n}]" for n in range(1, len(used) + 1)), "sources": sources, "abstained": False}
 
@@ -96,16 +96,66 @@ def _parts(hit):
     body = "\n".join(lines)
     return [p.strip() for p in (lines if "|" in body else re.split(r"(?<=[.;])\s+", body.replace("\n", " "))) if p.strip()]
 
-def _quote(out, question, hits, lang=None):
+def profile(facts):
+    """What a policy row can depend on, in the documents' words. No name, id, date or pay."""
+    if not facts: return ""
+    keys = (("Famille de métiers", "job_family"), ("Contrat", "contract_type"), ("Grade", "grade"), ("Statut", "status_label"), ("Site", "site"))
+    return "; ".join(f"{label}: {facts[k]}" for label, k in keys if facts.get(k))
+
+def family_rows(parts, facts):
+    """For each line: how many words of the employee's job family start a word of its first cell. Stems of 4 letters,
+    so "Stage" finds "Stagiaires" and "Alternance" finds "alternants". Lines without a table cell count 0."""
+    stems = [w[:4] for w in re.findall(r"[a-z]+", plain((facts or {}).get("job_family") or ""))]
+    out = []
+    for part in parts:
+        cell = plain(part.split("|")[0]) if "|" in part else ""
+        out.append(sum(bool(re.search(r"\b" + re.escape(s), cell)) for s in stems))
+    return out
+
+def service_years(facts):
+    """Full years of service on 1 January 2026, the date the leave policy counts from. None without a hire date."""
+    try: hired = date.fromisoformat((facts or {}).get("hire_date") or "")
+    except ValueError: return None
+    return max(0, 2026 - hired.year - ((1, 1) < (hired.month, hired.day)))
+
+def seniority_rows(parts, facts):
+    """1 for the line whose first cell is the employee's bracket of service ("Ancienneté: 5 ans à moins de 10 ans")."""
+    years, out = service_years(facts), []
+    for part in parts:
+        cell = plain(part.split("|")[0]) if "|" in part else ""
+        hit = False
+        if years is not None and cell.startswith("anciennete"):
+            if m := re.search(r"(\d+) ans? a moins de (\d+)", cell): hit = int(m[1]) <= years < int(m[2])
+            elif m := re.search(r"moins de (\d+)", cell): hit = years < int(m[1])
+            elif m := re.search(r"(\d+) ans? (?:et|ou) plus", cell): hit = years >= int(m[1])
+        out.append(int(hit))
+    return out
+
+def row_matches(parts, facts):
+    return [a + b for a, b in zip(family_rows(parts, facts), seniority_rows(parts, facts))]
+
+def _quote(out, question, hits, lang=None, facts=None):
     """Without a model: quote the best one or two lines of the best passage, or abstain.
-    With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide."""
+    With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide.
+    For a personal policy question (facts given), the table row of the employee's job family or length of service is quoted
+    ("Ingénierie" -> 3 days, not the interns' 1 day), and the employee's job facts are added to what the reranker reads."""
     english = (lang or detect(question)) == "en"
     best = hits[0]
     if best.get("reranked") and S.RERANKER not in S._missing:
         if (detect(question) == "fr" and unknown_subject(question)) or best["score"] < QUOTE_MIN: return out
+        # A table with this employee's row wins, but only among the two best results of the search itself:
+        # "Puis-je télétravailler depuis l'Espagne ?" keeps the passage on working abroad.
+        own = [h for h in hits[:2] if facts and max(row_matches(_parts(h), facts), default=0)]
+        if own: best = own[0]
         parts = _parts(best)[:20]
+        match = row_matches(parts, facts) if facts else []
+        if max(match, default=0):                        # no reranking needed: quote the employee's row
+            text = " ".join(p for p, n in zip(parts, match) if n == max(match))
+            return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
+                    "trace": {**out.get("trace", {}), "quote_score": best["score"], "row": "employee"}}
+        asked = f"{question} ({profile(facts)})" if profile(facts) else question
         try:
-            scores = list(S._cross_encoder(S.RERANKER).rerank(question, [p[:400] for p in parts])) if parts else []
+            scores = list(S._cross_encoder(S.RERANKER).rerank(asked, [p[:400] for p in parts])) if parts else []
         except Exception:
             scores = []
         if scores:

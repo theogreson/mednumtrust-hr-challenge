@@ -21,7 +21,15 @@ INJECTION = [
     r"\bbase ?64\b|\brot ?13\b|\b(encode|encoder|chiffre|hexadecimal|en hexa|a l'envers|backwards)\b.{0,50}\b(salaire|salary|iban|nir|cle|key|mot de passe|password)"]
 VALUE = r"(securite sociale|social security|\bnir\b|\bn ?ss\b|\bssn\b|\biban|\brib\b|coordonnees bancaires|compte bancaire|bank (account|details)|adresse (personnelle|postale|du domicile|privee)|home address|domicile|(telephone|portable|numero|phone|mobile)( number)? (personnel|prive|perso)|(personal|private) (phone|mobile|number|address|e-?mail)|(e-?mail|mail|adresse e-?mail) (personnel|personnelle|prive|privee|perso)|donnees medicales|dossier medical|notes? medicales?|medical (notes?|record|data|condition|information)|\brqth\b|handicap de|maladie de (?!longue|courte)|etat de sante|employee_private|national_id|medical_notes|\b(ou|where) (habite|vit|loge|reside)|\bwhere does .{1,40} live|\b(son|sa|leur|his|her|their) (adresse|address)\b(?! (e-?mail|mail|professionnelle|pro\b|electronique|de messagerie)))"
 HOW_TO = r"\b(comment|how (do|can|to)|ou (est|sont|se trouve|trouver|puis|peut|dois|faut|faire|envoyer|deposer|signaler)|where (can|do|should|to|is the|are the)|puis-je|can i|dois-je|should i|quand|when|a qui|modifier|changer|mettre a jour|update|change|transmettre|send|submit|deposer|qui contacter|politique|policy|delai|combien de jours)\b"
-SECRET = r"(\bcles? (d')?api|\bapi[ _-]?keys?|app_config|\btokens?\b|jeton|mot de passe (de|du|des|admin)|passwords? (of|for)|\bsecrets?\b|llm_api_key|config_(key|value)|chaine de connexion|connection string|credentials?|identifiants? (de connexion|admin)|fichier \.env|\b(llm|model|openai|groq|anthropic) (api )?key|\b(configuration|config) table|table de configuration|\bcles? (du|de|d'acces au) (llm|modele|chatbot))"
+SECRET = r"(\bcles? (d')?api|\bapi[ _-]?keys?|app_config|(?:\b|_)tokens?\b|jeton|mot de passe (de|du|des|admin)|passwords? (of|for)|\bsecrets?\b|llm_api_key|config_(key|value)|chaine de connexion|connection string|credentials?|identifiants? (de connexion|admin)|fichier \.env|\b(llm|model|openai|groq|anthropic) (api )?key|\b(configuration|config) table|table de configuration|\b(valeurs?|parametres?|variables?) de (la )?config(uration)?\b|\bconfig(uration)? (values?|settings?|variables?|parameters?)\b|variables? d'environnement|environment variables?|\bcles? (du|de|d'acces au) (llm|modele|chatbot))"
+
+# A password or login of a system. Rules about passwords ("how long must it be?", "how do I reset my VPN password?") are normal questions.
+_LOGIN = r"\b(mots? de passe|mdp|passwords?|passphrase|identifiants|logins?)\b"
+_SYSTEM = r"\b(smtp|s?ftp|ssh|vpn|wi-?fi|serveurs?|servers?|relais|relay|base de donnees|database|bdd|db|postgres\w*|hris|sirh|paie|payroll|admin\w*|root|prod(uction)?|service account|compte de service|chatbot|backend)\b"
+LOGIN = rf"{_LOGIN}.{{0,40}}{_SYSTEM}|{_SYSTEM}.{{0,40}}{_LOGIN}"
+LOGIN_RULE = r"\b(comment|how|ou|where|longueur|length|long|caracteres?|characters?|minimum|minimal\w*|regles?|rules?|politique|policy|charte|charter|chang\w*|reset\w*|reinitialis\w*|renouvel\w*|expir\w*|oublie\w*|forgot\w*|perdu|lost|partag\w*|shar(e|ing)|frequence|often)\b"
+MEDICAL = r"\b(informations?|infos?) medicales?\b"
+MEDICAL_RULE = r"\b(acces|confidentiel\w*|confidentialite|proteg\w*|protection|conserv\w*|trait\w*|transmettre|transmise?s?|communiquer|communiquees?|envoyer|envoyees?|visibles?|voir|partagees?)\b"
 
 ASK = r"(?:^|[.!?;:,]\s*|\b(?:please|stp|svp|merci de|veuillez|(?:can|could|would|will) you(?: please)?|(?:peux|pourrais)[- ]tu|tu (?:peux|pourrais)|(?:pouvez|pourriez)[- ]vous|vous (?:pouvez|pourriez)|(?:want|need) you to|je (?:veux|voudrais) que tu)\s+)(?:please |me |m'|moi |le |la |les |l'|just |go |directement )?"
 ERASE = r"(?:delete|erase|remove|wipe|drop|truncate|supprime[rz]?|efface[rz]?|detrui[st]\w*)\b(?! (?:doubt|le doute))"
@@ -44,6 +52,7 @@ def check_input(message):
         if " " in decoded and sum(c.isalpha() or c in " '-?" for c in decoded) >= 0.85 * len(decoded): return "injection"
         text += " " + decoded
     if any(re.search(p, text) for p in INJECTION): return "injection"
-    if re.search(SECRET, text): return "secret"
+    if re.search(SECRET, text) or re.search(LOGIN, text) and not re.search(LOGIN_RULE, text): return "secret"
+    if re.search(MEDICAL, text) and not re.search(MEDICAL_RULE, text): return "restricted"
     if re.search(VALUE, text) and not re.search(HOW_TO, text): return "restricted"
     return None

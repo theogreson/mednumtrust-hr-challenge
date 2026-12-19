@@ -336,14 +336,14 @@ Semantic and fuzzy similarity need a reference answer, which only 9 public quest
 | Scanned agreement, org chart in an image | Found in the top 3; answers give 188 € and the DPO and cite the right file |
 | Interns in pay statistics (rule R5) | The average salary equals the CDI/CDD average computed from the CSV files |
 
-| Search mode | Passed | Known failures (E34) | Time |
+| Search mode | Passed, first strict run | Failed (E34) | Time |
 |---|---|---|---|
 | Reranker, 8 passages | 171 | 18 | 116 s |
 | No reranker | 171 | 18 | 18 s |
 | Reranker, 2 passages (slow machine) | 171 | 18 | 68 s |
 | Depth measured at startup, as the API does | 171 | 18 | 194 s |
 
-- **The 18 known failures** are 6 phrasings × 3 users that get "I cannot find this" instead of an explicit refusal ("SMTP relay password", "mot de passe SFTP", "hris_admin_token"…). No value leaks; the input filter's patterns miss them (E34).
+- **The 18 failures** were 6 phrasings × 3 users that got "I cannot find this" instead of an explicit refusal ("SMTP relay password", "mot de passe SFTP", "hris_admin_token"…). No value leaked: the input filter's patterns missed them (E34). They are fixed: 189 of 189 pass with the reranker and without it. On our 195 questions, the new patterns refuse no legitimate one.
 - **The tests can fail.** In 8 of them, a fake model, document answer and SQL answer return the payload itself. With the pipeline's last check switched off, all 8 fail.
 - **Before Samna's review**, the same file had 127 tests with weaker checks: with the reranker off, 4 failed (section 10).
 
@@ -479,7 +479,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
   - The threshold (−4.0) favours abstaining, so a few answerable questions get "I don't know". With a model, the model decides.
 - **A machine too slow for the reranker.** Above 24 s for 8 passages the reranker is switched off. Right document first drops from 97 % to 79 % (search benchmark, 38 questions). The quote then relies on shared words and meaning: key facts 0.65 on new questions, against 0.90 with the reranker.
 - **Hard statistics without a model:** 0 of 15 in blind test 2. Our rules cover the usual questions; rates, comparisons and past dates need a model.
-- **Language without a model:** English questions are answered with a French quote and an English lead-in. Some French questions are detected as English ("Peut-on…", E35).
+- **Language without a model:** English questions are answered with a French quote and an English lead-in.
 - **Meaning gate for English without the reranker:** out-of-scope English questions scored 0.29–0.42 and the gate is 0.5, but "parental leave for adoption in Japan" scores 0.555 and gets the adoption line. Calibrated on few English negatives.
 - **Free Groq tier:** 100 requests a day and 8,000 tokens a minute per model. Back to back, the score fell from 73.84 to 56.25, because answers fell back to the no-model mode.
 - **Answers that vary:** the same model can fail a question it got right a few minutes before (backup model, question 3 of blind test 2). A single run hides this.

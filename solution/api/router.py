@@ -25,9 +25,16 @@ def needs_balance(question):
     return bool(re.search(ME, text) and re.search(r"conge|\bcp\b|\brtt\b|jours?|days?|leave|vacation|holiday", text)
                 and re.search(BALANCE, text) and re.search(RULE, text))
 
+def yearly_right(question):
+    """What the rules give the person in a full year ("how many RTT days do I get per year?"): the policy, not the days accrued so far."""
+    text = plain(question)
+    return bool(re.search(ME, text) and re.search(r"\brtt\b|conges? payes|\bcp\b|paid leave|annual leave|vacation", text)
+                and re.search(r"\b(par an(nee)?|chaque annee|per year|a year|each year|every year|yearly|annuel\w*|droit|entitled)\b", text)
+                and not re.search(BALANCE + r"|\b(pris|prises|taken|used|utilise\w*|pose|posee?s)\b", text))
+
 def route(question):
     text = plain(question)
-    if needs_balance(question): return "hybrid"
+    if needs_balance(question) or yearly_right(question): return "hybrid"
     docs, data = len(set(re.findall(DOCS, text))), len(set(re.findall(DATA, text)))
     if re.search(ME, text) and docs and any(re.search(p, text) for p in HYBRID) and not re.search(r"reste|solde|left|remaining|balance", text):
         return "hybrid"

@@ -124,3 +124,9 @@ def test_lists_name_their_figures():
     from nl2sql.answer import write
     r = {"columns": ["name", "hires", "departures"], "rows": [["Lyon", 9, 1], ["Tunis", 4, 1]]}
     assert "- Lyon : embauches 9, départs 1" in write(r, "Voici :", "fr") and "hires 9, departures 1" in write(r, "Here:", "en")
+
+@pytest.mark.parametrize("question, way", [("Combien de jours de RTT ai-je par an ?", "hybrid"), ("How many RTT days do I get per year?", "hybrid"),
+    ("Combien de RTT me reste-t-il cette année ?", "sql"), ("Combien de RTT ai-je pris cette année ?", "sql"), ("Combien d'embauches par an ?", "sql")])
+def test_yearly_right_comes_from_the_policy(question, way):
+    from api.router import route
+    assert route(question) == way

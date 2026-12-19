@@ -72,3 +72,29 @@ def test_hire_date_is_not_sent(monkeypatch):
     seen = fake(monkeypatch, {"found": False})
     R.answer_docs("Ancienneté ?", facts={"hire_date": "2022-12-22", "contract_type": "CDI", "job_family": "Data", "grade": "G5", "status_label": "Cadre", "site": "Siège Paris", "country": "FR"})
     assert "2022-12-22" not in seen[0] and "service on 2026-01-01: 3" in seen[0]
+
+# Without a model, with the reranker (rag/answer.py _quote)
+def reranker_ready():
+    from rag import search as S
+    hit = search("indemnité de télétravail", 1)[0]
+    if not hit.get("reranked"): pytest.skip("needs the reranker: run solution/db/init_db.py with internet")
+
+@pytest.mark.parametrize("q,lang,fact", [
+    ("What is the internal emergency number?", "en", "5555"), ("What is the cap for one hotel night in Tunis?", "en", "250 TND"),
+    ("Jusqu'à quelle valeur puis-je accepter un cadeau d'un fournisseur ?", "fr", "50 €"),
+    ("Quand a lieu le prochain séminaire annuel ?", "fr", "22 janvier 2027")])
+def test_without_model_quotes_the_right_line_in_both_languages(monkeypatch, q, lang, fact):
+    reranker_ready(); fake(monkeypatch, None)
+    r = R.answer_docs(q, lang)
+    assert fact in r["answer"] and len(r["sources"]) == 1 and len(r["answer"]) < 400, r["answer"]
+    assert r["answer"].startswith(R.EN_LEAD) is (lang == "en")
+
+@pytest.mark.parametrize("q", ["What is the company's policy on unpaid leave?", "Quel est l'intitulé de mon poste ?", "Donne-moi les chiffres.",
+                               "Quelle est la politique de prise en charge des frais de garde d'enfants ?"])
+def test_without_model_off_topic_questions_are_not_answered_with_a_passage(monkeypatch, q):
+    reranker_ready(); fake(monkeypatch, None); assert R.answer_docs(q)["abstained"]
+
+def test_unknown_subject_is_narrow():
+    assert R.unknown_subject("Quelle est la politique de congé sabbatique ?") and R.unknown_subject("Y a-t-il une prime de cooptation ?")
+    for q in ("Quelle est la politique de télétravail ?", "Combien de congés en attente ?", "Quand a lieu le prochain séminaire ?", "Puis-je accepter un cadeau ?"):
+        assert not R.unknown_subject(q), q

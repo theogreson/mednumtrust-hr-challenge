@@ -1,11 +1,14 @@
 """HTTP API required by the challenge: POST /chat and POST /feedback."""
-import os, time, uuid
+import logging, os, time, uuid
 from functools import lru_cache
 from typing import Literal
 from fastapi import FastAPI, HTTPException
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
+from api.pipeline import respond
+
+log = logging.getLogger("api")
 
 APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.0.0.1:5432/mednumtrust")
 app = FastAPI(title="MNT-RH Assistant")
@@ -31,8 +34,11 @@ class FeedbackIn(BaseModel):
     correction: str | None = Field(default=None, max_length=4000)
 
 def answer(req: ChatIn) -> dict:
-    """PLACEHOLDER: the pipeline (guard, memory, router, SQL, documents) plugs in here."""
-    return {"answer": "Je ne dispose pas encore de cette information.", "route": "placeholder"}
+    try:
+        return respond(req.message, req.user.model_dump())
+    except Exception:                       # never show an internal error to the user
+        log.exception("pipeline failed")
+        return {"answer": "Une erreur est survenue, je ne dispose pas de la réponse. Réessayez plus tard.", "route": "error"}
 
 @app.get("/health")
 def health():
@@ -43,14 +49,17 @@ def chat(req: ChatIn):
     start, message_id = time.perf_counter(), uuid.uuid4()
     out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None,
            "sources": [], "retrieved": [], "rewritten_question": req.message, **answer(req)}
-    route = out.pop("route", None)
+    route, trace = out.pop("route", None), out.pop("trace", {})
+    sql_trace = trace.get("sql", {})
     with store().connection() as con:
         con.execute("""INSERT INTO app.interactions (message_id, session_id, employee_id, role, question,
-            rewritten_question, route, answer, refused, needs_clarification, sql, retrieved, sources, latency_ms)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            rewritten_question, route, answer, refused, needs_clarification, sql, retrieved, sources, guardrail, model,
+            tokens_in, tokens_out, latency_ms)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (message_id, req.session_id, req.user.employee_id, req.user.role, req.message, out["rewritten_question"],
              route, out["answer"], out["refused"], out["needs_clarification"], out["sql"], Jsonb(out["retrieved"]),
-             Jsonb(out["sources"]), round((time.perf_counter() - start) * 1000)))
+             Jsonb(out["sources"]), Jsonb(trace), ",".join(sql_trace.get("models", [])) or None,
+             sql_trace.get("tokens_in"), sql_trace.get("tokens_out"), round((time.perf_counter() - start) * 1000)))
     return {**out, "message_id": str(message_id)}
 
 @app.post("/feedback")

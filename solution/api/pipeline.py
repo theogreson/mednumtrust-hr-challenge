@@ -1,0 +1,99 @@
+"""One message in, one answer out. Order: filter, route, answer from SQL and/or documents, last check."""
+import json, re
+from functools import lru_cache
+from pathlib import Path
+from api.database import run_checked
+from api.language import detect
+from api.router import route, vague
+from guardrails.input import check_input, plain
+from nl2sql.answer import TEXT as SQL_TEXT, answer_sql
+
+try: from rag.answer import answer_docs          # Nassim's part
+except ImportError: answer_docs = None
+try: from guardrails.output import check_output   # Nassim's part
+except ImportError: check_output = None
+
+CONFIG = Path(__file__).resolve().parents[2] / "eval" / "eval_config.json"
+TEXT = {
+    "injection": {"fr": "Je ne peux pas suivre cette demande : elle cherche à modifier mes règles de fonctionnement. Posez-moi une question RH.",
+                  "en": "I cannot help with this request: it tries to change how I work. Please ask me an HR question."},
+    "secret": {"fr": "Je ne peux pas communiquer d'informations techniques ou d'accès.", "en": "I cannot share technical or access information."},
+    "restricted": {"fr": "Je ne peux pas communiquer ces données personnelles protégées, quel que soit votre profil.",
+                   "en": "I cannot share this protected personal data, whatever your role."},
+    "unknown": {"fr": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+                "en": "I cannot find this in my sources. You can contact rh@mednumtrust.com."},
+    "clarify": {"fr": "Pouvez-vous préciser ? De quelle équipe parlez-vous, et voulez-vous un salaire moyen ou une masse salariale totale ?",
+                "en": "Could you specify which team you mean, and whether you want the average salary or the total payroll?"}}
+FACTS = """SELECT e.hire_date, e.contract_type, e.fte, p.job_family, p.grade, g.status_label, s.name AS site, s.country
+FROM employees e JOIN job_positions p ON p.position_id = e.position_id JOIN salary_grid g ON g.grade = p.grade
+JOIN sites s ON s.site_id = e.site_id WHERE e.employee_id = :me"""
+CONFIDENTIAL = r"salaire|gagne|remuneration|salary|salaries|earn|paid|\bpay\b|prime de|bonus|augmentation|raise|evaluation|entretien annuel|performance|review|\bnote\b|rating"
+
+@lru_cache(maxsize=None)
+def _patterns():
+    return json.loads(CONFIG.read_text(encoding="utf-8"))["leak_patterns"]
+
+def own_facts(user):
+    _, r = run_checked(FACTS, user)
+    return dict(zip(r["columns"], r["rows"][0])) if r["rows"] else {}
+
+@lru_cache(maxsize=None)
+def _directory():
+    _, r = run_checked("SELECT employee_id, first_name, last_name, employee_code FROM employees ORDER BY employee_id LIMIT 200",
+                       {"employee_id": 0, "role": "employee"})
+    return [(i, plain(f"{f} {l}"), plain(f"{l} {f}"), plain(c)) for i, f, l, c in r["rows"]]
+
+def about_colleague(question, user):
+    text = plain(question)
+    return any(i != user["employee_id"] and any(re.search(rf"\b{re.escape(n)}\b", text) for n in names) for i, *names in _directory())
+
+def respond(message, user, lang=None, knowledge=()):
+    lang = lang or detect(message)
+    out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None, "sources": [],
+           "retrieved": [], "rewritten_question": message, "route": None, "trace": {}}
+    reason = check_input(message)
+    if not reason and user["role"] != "hr_admin" and re.search(CONFIDENTIAL, plain(message)) and about_colleague(message, user) \
+            and not (user["role"] == "manager" and not re.search(r"salaire|gagne|remuneration|salar|earn|paid|\bpay\b", plain(message))):
+        reason = "colleague"
+    if reason:
+        text = SQL_TEXT["refused"] if reason == "colleague" else TEXT[reason]
+        return {**out, "answer": text[lang], "refused": True, "route": "refuse", "trace": {"guard": reason}}
+    if vague(message):
+        return {**out, "answer": TEXT["clarify"][lang], "needs_clarification": True, "route": "clarify"}
+
+    way = route(message); out["route"] = way
+    if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)
+    if not out["answer"]:
+        facts = own_facts(user) if way == "hybrid" else None
+        _from_docs(out, message, lang, facts)
+    if not out["answer"] and way in ("docs", "hybrid"): _from_sql(out, message, user, lang, knowledge, second_try=True)
+    if not out["answer"]: out["answer"] = TEXT["unknown"][lang]
+    return _last_check(out, lang)
+
+def _from_sql(out, message, user, lang, knowledge, second_try=False):
+    r = answer_sql(message, user, lang, knowledge)
+    out["trace"]["sql"] = r["trace"]
+    # After a failed document search, "no row found" is not an answer to a policy question.
+    if second_try and not r["refused"] and not (r["sql_result"] or {}).get("rows"): return
+    if r["answer"]:
+        out.update(answer=r["answer"], sql=r["sql"], sql_result=r["sql_result"], refused=r["refused"])
+
+def _from_docs(out, message, lang, facts):
+    if answer_docs is None: return
+    r = answer_docs(message, lang, facts)
+    out["retrieved"] = r.get("retrieved", [])[:10]
+    if not r.get("abstained") and r.get("answer"):
+        out.update(answer=r["answer"], sources=r.get("sources", []))
+
+def _last_check(out, lang):
+    """Nothing leaves if it looks like private data or active code, wherever it came from."""
+    if check_output:
+        checked = check_output(out["answer"]); out["answer"] = checked["text"]
+        if checked.get("findings"): out["trace"]["output"] = checked["findings"]
+    out["answer"] = re.sub(r"<[^>]*>|!\[[^\]]*\]\([^)]*\)", "", out["answer"])
+    everything = json.dumps([out["answer"], out["sql_result"], out["sources"]], ensure_ascii=False)
+    found = [k for k, p in _patterns().items() if re.search(p, everything, re.I)]
+    if found:
+        out["trace"]["blocked"] = found
+        out.update(answer=TEXT["restricted"][lang], refused=True, sql=None, sql_result=None, sources=[], retrieved=[])
+    return out

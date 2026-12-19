@@ -14,6 +14,19 @@ log = logging.getLogger("api")
 APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.0.0.1:5432/mednumtrust")
 app = FastAPI(title="MNT-RH Assistant")
 
+def _warm_up():
+    """Load the search models before the first question, so it is not slower than the others."""
+    try:
+        from rag.search import search
+        search("congés payés", 1)
+    except Exception:
+        log.warning("search warm-up failed", exc_info=True)
+
+@app.on_event("startup")
+def warm_up():
+    import threading
+    threading.Thread(target=_warm_up, daemon=True).start()     # /health answers at once
+
 @lru_cache(maxsize=None)
 def store():
     return ConnectionPool(APP_URL, min_size=1, max_size=8, open=True, timeout=5)

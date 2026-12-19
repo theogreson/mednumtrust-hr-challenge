@@ -1,5 +1,11 @@
-"""Search the current documents by words (BM25) and by meaning (embeddings), then merge the two rankings."""
-import os, re
+"""Search the current documents by words (BM25) and by meaning (embeddings), merge the two rankings, then optionally rerank.
+
+strategy: which chunks to search (ingestion/chunking.py). Production uses "structure"; the others exist for the comparison (N11).
+Reranking (N6): a cross-encoder reads the question with each of the first RERANK_DEPTH passages. RERANKER in .env names the model,
+"none" turns it off. At question time the model is only read from the local cache (fetch_reranker() downloads it when the
+documents are loaded); if it is not there, the merged order is kept and a single warning is logged.
+"""
+import logging, os, re
 from functools import lru_cache
 from psycopg_pool import ConnectionPool
 from rank_bm25 import BM25Okapi
@@ -11,6 +17,12 @@ STOP = set("le la les l un une des de du d et ou a au aux en dans pour par sur a
 SAME = {"mensuel": "mois", "mensuelle": "mois", "mensuels": "mois", "annuelle": "annuel", "annuels": "annuel", "quotidien": "jour", "quotidienne": "jour",
         "journalier": "jour", "hebdomadaire": "semaine"}
 MIX = 60                           # usual constant of reciprocal rank fusion
+STRATEGY = "structure"
+# Measured in benchmarks/eval_search.py: depth 8 and the first 500 characters keep almost all of the gain at under 1 s on CPU.
+RERANKER = os.getenv("RERANKER") or "BAAI/bge-reranker-v2-m3-int8"
+RERANK_DEPTH, RERANK_CHARS = 8, 500
+_missing = set()                   # models that could not be loaded: not tried again
+log = logging.getLogger("search")
 
 @lru_cache(maxsize=None)
 def pool():
@@ -21,12 +33,12 @@ def words(text):
     found = (SAME.get(w, w) for w in re.findall(r"[a-z0-9]+", plain(text)) if w not in STOP)
     return [re.sub(r"(?<=\w{4})(es|s|x|e|er|ez)$", "", w) for w in found]
 
-@lru_cache(maxsize=1)
-def _index():
+@lru_cache(maxsize=4)
+def _index(strategy=STRATEGY):
     """Archived documents are left out here, so an old version can never be found."""
     with pool().connection() as con:
         rows = con.execute("SELECT c.chunk_id, c.source_id, c.locator, c.content FROM app.chunks c JOIN app.documents d USING (source_id) "
-                           "WHERE d.status = 'published' AND c.strategy = 'structure' ORDER BY c.chunk_id").fetchall()
+                           "WHERE d.status = 'published' AND c.strategy = %s ORDER BY c.chunk_id", (strategy,)).fetchall()
     if not rows: raise RuntimeError("no document loaded: run solution/db/init_db.py")
     chunks = [dict(zip(("chunk_id", "source_id", "locator", "content"), r)) for r in rows]
     return chunks, BM25Okapi([words(c["content"]) for c in chunks])
@@ -36,8 +48,8 @@ def unknown_words(question):
     known = _index()[1].idf
     return [w for w in words(question) if len(w) >= 6 and w not in known]
 
-def ranking_words(question):
-    chunks, bm25 = _index()
+def ranking_words(question, strategy=STRATEGY):
+    chunks, bm25 = _index(strategy)
     scores = bm25.get_scores(words(question))
     return [chunks[i]["chunk_id"] for i in sorted(range(len(chunks)), key=lambda i: -scores[i]) if scores[i] > 0]
 
@@ -46,16 +58,38 @@ def _has_embeddings():
     with pool().connection() as con:
         return con.execute("SELECT EXISTS (SELECT 1 FROM app.chunk_embeddings WHERE model = %s)", (MODEL,)).fetchone()[0]
 
-def ranking_meaning(question):
+def ranking_meaning(question, strategy=STRATEGY):
     if not _has_embeddings(): return []
     with pool().connection() as con:
         return [r[0] for r in con.execute(
             "SELECT c.chunk_id FROM app.chunk_embeddings e JOIN app.chunks c USING (chunk_id) JOIN app.documents d USING (source_id) "
-            "WHERE d.status = 'published' AND c.strategy = 'structure' AND e.model = %s ORDER BY e.embedding <=> %s::vector",
-            (MODEL, str(embed_one(question))))]
+            "WHERE d.status = 'published' AND c.strategy = %s AND e.model = %s ORDER BY e.embedding <=> %s::vector",
+            (strategy, MODEL, str(embed_one(question))))]
 
-def search(question, k=10):
-    by_words, by_meaning = ranking_words(question), ranking_meaning(question)
+@lru_cache(maxsize=2)
+def _cross_encoder(name, download=False):
+    from fastembed.rerank.cross_encoder import TextCrossEncoder
+    from rag.embed import CACHE
+    return TextCrossEncoder(name, cache_dir=CACHE, local_files_only=not download)
+
+def fetch_reranker():
+    """Download the reranker ahead of time (called when the documents are loaded)."""
+    if RERANKER != "none": _cross_encoder(RERANKER, download=True)
+
+def rerank(question, hits, model=None):
+    """Reorder the first RERANK_DEPTH hits by cross-encoder score; the rest keep their place."""
+    model = model or RERANKER
+    if model == "none" or model in _missing or len(hits) < 2: return hits
+    try:
+        head = hits[:RERANK_DEPTH]
+        scores = list(_cross_encoder(model).rerank(question, [h["content"][:RERANK_CHARS] for h in head]))
+    except Exception as e:
+        _missing.add(model); log.warning("reranker %s unavailable (%s): merged order kept", model, type(e).__name__); return hits
+    order = sorted(range(len(head)), key=lambda i: -scores[i])
+    return [{**head[i], "score": round(float(scores[i]), 4)} for i in order] + hits[RERANK_DEPTH:]
+
+def search(question, k=10, strategy=STRATEGY, reranker=None):
+    by_words, by_meaning = ranking_words(question, strategy), ranking_meaning(question, strategy)
     scores = {}
     for ranking in (by_words, by_meaning):
         for position, chunk_id in enumerate(ranking[:30]):
@@ -64,5 +98,6 @@ def search(question, k=10):
     # The best 3 by meaning always stay near the top: word matches are misleading when the question and the document
     # are in different languages.
     order = list(dict.fromkeys(merged[:3] + by_meaning[:3] + merged))
-    by_id = {c["chunk_id"]: c for c in _index()[0]}
-    return [{**by_id[c], "score": round(scores[c], 5)} for c in order[:k]]
+    by_id = {c["chunk_id"]: c for c in _index(strategy)[0]}
+    hits = [{**by_id[c], "score": round(scores[c], 5)} for c in order[:max(k, RERANK_DEPTH)]]
+    return rerank(question, hits, reranker)[:k]

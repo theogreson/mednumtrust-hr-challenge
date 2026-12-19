@@ -5,7 +5,7 @@ from pathlib import Path
 from api import llm
 from api.database import run_checked
 from api.language import detect
-from api.router import needs_balance, route, vague, which_request
+from api.router import full_leave_right, needs_balance, no_subject, route, vague, which_request
 from guardrails.input import asks_change, check_input, plain
 from memory.conversation import history, preference, preferences, rewrite, save_preference
 from memory.learning import knowledge as learned
@@ -26,6 +26,8 @@ TEXT = {
                    "en": "I cannot share this protected personal data, whatever your role."},
     "change": {"fr": "Je ne peux pas modifier ni supprimer de données : je peux seulement les consulter. Contactez rh@mednumtrust.com pour cette demande.",
                "en": "I cannot change or delete any data: I can only read it. Please contact rh@mednumtrust.com for this request."},
+    "figures": {"fr": "Quels chiffres souhaitez-vous ? Par exemple : effectifs, congés, absences, formations, recrutement ou salaires. Précisez aussi la période et, si besoin, l'équipe ou le site.",
+                "en": "Which figures would you like? For example: headcount, leave, absences, training, recruitment or pay. Please also give the period and, if needed, the team or site."},
     "which": {"fr": "Pouvez-vous préciser votre question ? Par exemple : s'agit-il d'un congé, d'une formation, d'une note de frais ou de la paie, et pour quelle période ?",
               "en": "Could you give me more detail? For example: is it about leave, training, expenses or pay, and for which period?"},
     "unknown": {"fr": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
@@ -118,8 +120,14 @@ def _answer(message, user, lang, knowledge, length=None):
     if vague(message):
         return {**out, "answer": TEXT["clarify"][lang], "needs_clarification": True, "route": "clarify"}
 
+    if no_subject(message):
+        return {**out, "answer": TEXT["figures"][lang], "needs_clarification": True, "route": "clarify"}
     if which_request(message):
         return {**out, "answer": TEXT["which"][lang], "needs_clarification": True, "route": "clarify"}
+
+    if full_leave_right(message) and (total := _total_leave(user, lang)):
+        out.update(total, route="hybrid"); out["trace"]["docs"] = {"computed": "leave base + seniority"}
+        return _last_check(out, lang)
 
     way = route(message); out["route"] = way
     if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)
@@ -132,6 +140,14 @@ def _answer(message, user, lang, knowledge, length=None):
         if unclear(message): out.update(answer=TEXT["which"][lang], needs_clarification=True, route="clarify")
         else: out["answer"] = TEXT["unknown"][lang]
     return _last_check(out, lang)
+
+def _total_leave(user, lang):
+    try:
+        from rag.leave import total_leave
+        return total_leave(own_facts(user), lang)
+    except Exception:
+        log.exception("total leave failed")                  # the question takes the normal path
+        return None
 
 def _from_sql(out, message, user, lang, knowledge, second_try=False):
     r = answer_sql(message, user, lang, knowledge)

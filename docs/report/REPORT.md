@@ -468,7 +468,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Abstained, though the document holds the answer:** 2 questions.
   - CPF top-up: the passage scores −4.34, under the quote threshold.
   - Probation period: the right document is ranked 2nd.
-- **Clarification:** "Donne-moi les chiffres." should get a clarifying question; without a model it gets an abstention.
+- **Clarification:** "Donne-moi les chiffres." got an abstention without a model instead of a clarifying question. Fixed after this run by a rule: figures asked for without a subject now get a question back, with or without a model (E37).
 
 ## 15. Limits and next steps
 
@@ -484,7 +484,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Free Groq tier:** 100 requests a day and 8,000 tokens a minute per model. Back to back, the score fell from 73.84 to 56.25, because answers fell back to the no-model mode.
 - **Answers that vary:** the same model can fail a question it got right a few minutes before (backup model, question 3 of blind test 2). A single run hides this.
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
-- **Leave rights:** the yearly number of days is given from the policy, without adding the extra days for seniority.
+- **Leave rights:** our code now adds the base days and the seniority days from the policy (E38; France 25 + 0 to 3, Tunis 18 + 1 per 5 years). The policy gives no figure for part-time staff, so the answer says to confirm it with HR. For Tunis, the date on which seniority counts is not written either: we use 1 January, as in France.
 - **Fairness audit:** 8 to 15 people, one per site × gender cell. A pass means the expected number appears in the answer. It can show a gap, not prove there is none. Name origin is a rough guess from first names.
 - **OCR sample:** 3 pages only. The vision model is more accurate on them, but can replace a word by another (section 1).
 - **Faithfulness:** checked as "every figure in a document answer appears in a cited passage" (0 of 49 failed). It is not a full groundedness judge.

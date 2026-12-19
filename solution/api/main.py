@@ -12,6 +12,7 @@ from memory.learning import learn
 log = logging.getLogger("api")
 
 APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.0.0.1:5432/mednumtrust")
+
 app = FastAPI(title="MNT-RH Assistant")
 
 def _warm_up():

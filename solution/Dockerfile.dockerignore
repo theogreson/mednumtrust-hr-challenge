@@ -1,0 +1,12 @@
+# Only what the image needs. Keys never enter the image.
+*
+!data
+!eval/eval_config.json
+!scripts/load_postgres.py
+!solution
+!.models
+**/.env
+**/.env.*
+**/__pycache__
+solution/tests
+solution/benchmarks

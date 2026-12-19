@@ -65,6 +65,9 @@ def test_without_model(monkeypatch):
     fake(monkeypatch, None); r = R.answer_docs(Q)
     assert "2,80" in r["answer"] and r["sources"][0]["source_id"].endswith("v3_2026.pdf")
 
+def test_without_model_unknown_subject_is_not_answered(monkeypatch):
+    fake(monkeypatch, None); assert R.answer_docs("Quelle est la politique de congé sabbatique chez MedNumTrust ?")["abstained"]
+
 def test_hire_date_is_not_sent(monkeypatch):
     seen = fake(monkeypatch, {"found": False})
     R.answer_docs("Ancienneté ?", facts={"hire_date": "2022-12-22", "contract_type": "CDI", "job_family": "Data", "grade": "G5", "status_label": "Cadre", "site": "Siège Paris", "country": "FR"})

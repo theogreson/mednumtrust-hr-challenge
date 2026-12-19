@@ -56,7 +56,7 @@ def test_empty_sql_result_is_not_a_policy_answer(monkeypatch):
 
 def test_mixed_question_gives_own_facts_to_documents(no_model, monkeypatch):
     got = {}
-    monkeypatch.setattr(pipeline, "answer_docs", lambda q, lang, facts=None: got.update(facts=facts) or {"answer": "ok [1]", "sources": [], "retrieved": [], "abstained": False})
+    monkeypatch.setattr(pipeline, "answer_docs", lambda q, lang, facts=None, *a: got.update(facts=facts) or {"answer": "ok [1]", "sources": [], "retrieved": [], "abstained": False})
     assert pipeline.respond("Combien de jours d'ancienneté ai-je ?", EMP)["answer"] == "ok [1]" and got["facts"]["hire_date"]
 
 @pytest.mark.parametrize("bad", ["NIR 1 72 09 13 461 012 88", "IBAN FR76 1234", "sk-mnt-abc", "javascript:alert(1)"])

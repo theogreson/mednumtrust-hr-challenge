@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 from api.pipeline import respond
+from memory.learning import learn
 
 log = logging.getLogger("api")
 
@@ -35,7 +36,7 @@ class FeedbackIn(BaseModel):
 
 def answer(req: ChatIn) -> dict:
     try:
-        return respond(req.message, req.user.model_dump())
+        return respond(req.message, req.user.model_dump(), req.session_id)
     except Exception:                       # never show an internal error to the user
         log.exception("pipeline failed")
         return {"answer": "Une erreur est survenue, je ne dispose pas de la réponse. Réessayez plus tard.", "route": "error"}
@@ -50,7 +51,7 @@ def chat(req: ChatIn):
     out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None,
            "sources": [], "retrieved": [], "rewritten_question": req.message, **answer(req)}
     route, trace = out.pop("route", None), out.pop("trace", {})
-    calls = [trace.get("sql") or {}, trace.get("docs") or {}]
+    calls = [trace.get("sql") or {}, trace.get("docs") or {}, trace.get("rewrite") or {}]
     models = [m for c in calls for m in c.get("models", [c["model"]] if c.get("model") else [])]
     with store().connection() as con:
         con.execute("""INSERT INTO app.interactions (message_id, session_id, employee_id, role, question,
@@ -66,10 +67,13 @@ def chat(req: ChatIn):
 @app.post("/feedback")
 def feedback(req: FeedbackIn):
     with store().connection() as con:
-        own = con.execute("SELECT 1 FROM app.interactions WHERE message_id=%s AND employee_id=%s",
+        own = con.execute("SELECT question FROM app.interactions WHERE message_id=%s AND employee_id=%s",
                           (req.message_id, req.user.employee_id)).fetchone()
         if not own:
             raise HTTPException(404, "unknown message for this user")
-        con.execute("INSERT INTO app.feedback (message_id, employee_id, role, rating, correction) VALUES (%s,%s,%s,%s,%s)",
-                    (req.message_id, req.user.employee_id, req.user.role, req.rating, req.correction))
-    return {"ok": True}
+        outcome = learn(req.user.model_dump(), own[0], req.correction) if (req.correction or "").strip() else "rating only"
+        # A refused correction is logged without its text: it may contain private data.
+        con.execute("INSERT INTO app.feedback (message_id, employee_id, role, rating, correction, outcome) VALUES (%s,%s,%s,%s,%s,%s)",
+                    (req.message_id, req.user.employee_id, req.user.role, req.rating,
+                     None if outcome.startswith("rejected") else req.correction, outcome))
+    return {"ok": True, "outcome": outcome}

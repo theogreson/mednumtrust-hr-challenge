@@ -9,6 +9,11 @@ client = TestClient(app)
 ME = {"employee_id": 35, "role": "employee"}
 ask = lambda **k: client.post("/chat", json={"session_id": "test", "user": ME, "message": "Bonjour", **k})
 
+def test_service_role_can_use_vectors():
+    """Needs the vector type without access to schema public (error E12)."""
+    with psycopg.connect(APP_URL) as con:
+        assert con.execute("SELECT '[1,0]'::vector <=> '[1,0]'::vector").fetchone()[0] == 0
+
 def test_contract():
     assert set(ask().json()) == {"answer", "refused", "needs_clarification", "sql", "sql_result", "sources",
                                  "retrieved", "rewritten_question", "message_id"}

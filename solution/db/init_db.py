@@ -15,7 +15,11 @@ def main():
         con.execute("DROP SCHEMA IF EXISTS secure CASCADE")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "load_postgres.py"), "--url", ADMIN], check=True)
     with psycopg.connect(ADMIN) as con:
-        con.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        # pgvector gets its own schema: the service role needs the vector type but must not reach schema public
+        con.execute("CREATE SCHEMA IF NOT EXISTS ext")
+        con.execute("CREATE EXTENSION IF NOT EXISTS vector SCHEMA ext")
+        con.execute("ALTER EXTENSION vector SET SCHEMA ext")
+        con.execute("SET LOCAL search_path = public, ext")
         for role, password in (("chatbot_ro", RO_PASSWORD), ("chatbot_app", APP_PASSWORD)):
             if not con.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)).fetchone():
                 con.execute(sql.SQL("CREATE ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE").format(sql.Identifier(role)))

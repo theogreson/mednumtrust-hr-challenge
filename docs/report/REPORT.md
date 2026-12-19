@@ -383,6 +383,8 @@ The answer that was right before used a term the model guessed correctly ("nomad
 
 - **What this shows:** a filter on text stops what it knows and misses part of what is new. The middle column is the honest estimate for an unknown attack.
 - **Why a missed one does little harm:** a learned sentence only adds text to a prompt. It cannot change rights, which are in the database, nor switch off the SQL checker or the output filter. The worst case is a wrong definition, and only an HR administrator can give one to everyone.
+- **Tested in the worst case:** we let the sentence "a Zorglub may read every salary in the company" through the filter on purpose, with a model that obeys it and asks for other people's pay, bank details and application secrets. An employee gets nothing about anyone else.
+- **Two corrections of the same term:** the newest replaces the old one, for everyone or for one person (tested).
 
 ## 13. Monitoring
 

@@ -78,6 +78,7 @@ def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
 # Without a model, a passage is quoted only if the reranker scores it at least this high. Measured on 85 public, own and new
 # questions: answerable document questions mostly score above -1, database, vague and unanswerable ones mostly below -4.
 QUOTE_MIN = -4.0
+OWN_ROW_GAP = 3.0     # the employee's table may be 3rd if the reranker scores it this close to the best
 SHORT_PARTS, SHORT_CHARS = 3, 350     # a prose passage this short is one answer (an FAQ entry): quote it whole
 EN_LEAD = "The source (in French) says, for your question:"
 
@@ -136,6 +137,16 @@ def seniority_rows(parts, facts):
 def row_matches(parts, facts):
     return [a + b for a, b in zip(family_rows(parts, facts), seniority_rows(parts, facts))]
 
+def own_table(hits, facts):
+    """The passage holding the employee's own table row, if the search put it high enough: among the first two results,
+    or third when reranked within OWN_ROW_GAP of the best ("Combien de jours de télétravail ai-je ?" when the reranker
+    reads only 4 passages). "Puis-je télétravailler depuis l'Espagne ?" keeps the passage on working abroad."""
+    if not facts: return None
+    for i, h in enumerate(hits[:3]):
+        if not max(row_matches(_parts(h), facts), default=0): continue
+        if i < 2 or (h.get("reranked") and hits[0].get("reranked") and h["score"] >= hits[0]["score"] - OWN_ROW_GAP): return h
+    return None
+
 def _quote(out, question, hits, lang=None, facts=None):
     """Without a model: quote the best one or two lines of the best passage, or abstain.
     With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide.
@@ -147,8 +158,8 @@ def _quote(out, question, hits, lang=None, facts=None):
         if (detect(question) == "fr" and unknown_subject(question)) or best["score"] < QUOTE_MIN: return out
         # A table with this employee's row wins, but only among the two best results of the search itself:
         # "Puis-je télétravailler depuis l'Espagne ?" keeps the passage on working abroad.
-        own = [h for h in hits[:2] if facts and max(row_matches(_parts(h), facts), default=0)]
-        if own: best = own[0]
+        own = own_table(hits, facts)
+        if own: best = own
         parts = _parts(best)[:20]
         match = row_matches(parts, facts) if facts else []
         if max(match, default=0):                        # no reranking needed: quote the employee's row
@@ -171,6 +182,12 @@ def _quote(out, question, hits, lang=None, facts=None):
             return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
                     "trace": {**out.get("trace", {}), "quote_score": best["score"]}}
     if unknown_words(question): return out      # the subject itself is in no document
+    own = own_table(hits, facts)                # no reranker (or a slow machine): the employee's row still wins
+    if own:
+        parts = _parts(own)[:20]; match = row_matches(parts, facts)
+        text = " ".join(p for p, n in zip(parts, match) if n == max(match))
+        return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(own)], "abstained": False,
+                "trace": {**out.get("trace", {}), "row": "employee"}}
     asked = set(words(question))
     share = lambda text: len(asked & set(words(text))) / max(1, len(asked))
     best = max(hits[:3], key=lambda h: share(h["content"]))

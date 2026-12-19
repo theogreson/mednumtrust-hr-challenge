@@ -53,3 +53,13 @@ def test_missing_reranker_keeps_the_order_and_is_not_tried_again(monkeypatch):
 
 def test_reranker_can_be_turned_off():
     assert S.rerank("q", HITS, "none") == HITS
+
+def test_a_slow_machine_reranks_fewer_passages(monkeypatch):
+    assert (S.depth_for(0.9), S.depth_for(3), S.depth_for(9)) == (S.RERANK_DEPTH, S.RERANK_DEPTH // 2, 0)
+    class Reverse:
+        def rerank(self, q, docs): return [float(i) for i in range(len(docs))]
+    monkeypatch.setattr(S, "_cross_encoder", lambda name, download=False: Reverse())
+    monkeypatch.setattr(S, "_depth", 4)
+    assert [h["chunk_id"] for h in S.rerank("q", HITS, "fake")] == [HITS[i]["chunk_id"] for i in (3, 2, 1, 0)] + [h["chunk_id"] for h in HITS[4:]]
+    monkeypatch.setattr(S, "_depth", 0)
+    assert S.rerank("q", HITS, "fake") == HITS

@@ -5,7 +5,7 @@ from pathlib import Path
 from api import llm
 from api.database import run_checked
 from api.language import detect
-from api.router import needs_balance, route, vague
+from api.router import needs_balance, route, vague, which_request
 from guardrails.input import asks_change, check_input, plain
 from memory.conversation import history, preference, preferences, rewrite, save_preference
 from memory.learning import knowledge as learned
@@ -102,6 +102,9 @@ def _answer(message, user, lang, knowledge, length=None):
         return {**out, "answer": text[lang], "refused": True, "route": "refuse", "trace": {"guard": reason}}
     if vague(message):
         return {**out, "answer": TEXT["clarify"][lang], "needs_clarification": True, "route": "clarify"}
+
+    if which_request(message):
+        return {**out, "answer": TEXT["which"][lang], "needs_clarification": True, "route": "clarify"}
 
     way = route(message); out["route"] = way
     if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)

@@ -106,3 +106,21 @@ def test_week_dates_are_given_only_when_needed():
     from nl2sql.answer import _messages
     assert "2026-12-07" in _messages("Qui est absent la semaine prochaine ?", "fr", ())[0]["content"]
     assert "2026-12-07" not in _messages("Quel est mon salaire ?", "fr", ())[0]["content"]
+
+@pytest.mark.parametrize("m,asks", [
+    ("Où en est ma demande ?", True), ("What's the status of my request?", True), ("ma demmande est validée ?", True), ("Is my reqest approved?", True),
+    ("Où en est ma demande de congé ?", False), ("Is my training request approved?", False), ("Qui valide ma demande de RTT ?", False), ("Où en est mon remboursement ?", False)])
+def test_request_without_a_kind(m, asks):
+    from api.router import which_request
+    assert which_request(m) is asks
+
+def test_quarter_and_two_events_hints():
+    from nl2sql.answer import _messages
+    text = _messages("How many people joined and left last quarter?", "en", ())[0]["content"]
+    assert "2026-07-01 to 2026-09-30" in text and "Two kinds of events" in text
+    assert "Two kinds of events" not in _messages("How many people were hired in 2025?", "en", ())[0]["content"]
+
+def test_lists_name_their_figures():
+    from nl2sql.answer import write
+    r = {"columns": ["name", "hires", "departures"], "rows": [["Lyon", 9, 1], ["Tunis", 4, 1]]}
+    assert "- Lyon : embauches 9, départs 1" in write(r, "Voici :", "fr") and "hires 9, departures 1" in write(r, "Here:", "en")

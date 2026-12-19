@@ -3,6 +3,7 @@
 route(question) -> sql | docs | hybrid | unsure.   unsure = try the database, then the documents.
 """
 import re
+from rapidfuzz import fuzz
 from guardrails.input import plain
 
 ME = r"\b(je|j'ai|ai-je|j|mon|ma|mes|me|moi|puis-je|i|my|me|mine|am i)\b"
@@ -33,6 +34,15 @@ def route(question):
     if docs > data: return "docs"
     if data > docs: return "sql"
     return "sql" if not docs and re.search(GENERAL, text) else "unsure"
+
+KIND = r"conge|\bcp\b|\brtt\b|leave|vacation|holiday|time off|jours?\b|days?\b|formation|training|frais|expense|rembours|reimburs|refund|teletravail|remote|absence|maladie|sick|mobilite|mobility|candidature|application|mutation|transfer|badge|acompte|avance de|advance|augmentation|raise|paie|pay|materiel|equip"
+STATUS = r"(ou|où) en est|en est (ou|rendu)|ou ca en est|\bstatut\b|\bstatus\b|avance|avancement|valide|accepte|approuve|approved|accepted|traite|where is|what.?s happening|any news|nouvelles|going with"
+
+def which_request(question):
+    """Asks about "my request" without saying which one. Accepts small typing errors."""
+    text = plain(question)
+    mine = any(fuzz.ratio(noun, w) >= 85 for _, noun in re.findall(r"\b(ma|my)\s+(?:derniere |last )?(\w+)", text) for w in ("demande", "request"))
+    return bool(mine and re.search(STATUS, text) and not re.search(KIND, text))
 
 def vague(question):
     """A pay question about "the team" without saying whose, or which figure."""

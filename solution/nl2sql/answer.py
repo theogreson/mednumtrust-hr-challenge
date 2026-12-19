@@ -10,6 +10,7 @@ import psycopg
 from rapidfuzz import fuzz, process, utils
 from api import llm
 from api.database import run_checked
+from guardrails.input import plain
 from nl2sql.validator import SCHEMA, Rejected
 
 SEED = Path(__file__).resolve().parents[2] / "data" / "nl2sql_seed"
@@ -36,9 +37,11 @@ Joins: same column name; departments.head_employee_id, employees.manager_id = em
 Rules:
 {rules}"""
 
-PERIOD = r"semaine|week|absent|absence|\boff\b|on leave|en conge"
+PERIOD = r"semaine|week|absent|absence|\boff\b|on leave|en cong|trimestre|quarter|semestre|half[- ]year|(dernier|prochain|last|next|this|ce) (mois|month)|mois (dernier|prochain|pass)|lundi|mardi|mercredi|jeudi|vendredi|(mon|tues|wednes|thurs|fri)day"
 PERIOD_HELP = """
 Today is a Tuesday. Weeks run from Monday to Sunday: this week is 2026-11-30 to 2026-12-06, next week is 2026-12-07 to 2026-12-13.
+This month is December 2026, last month November 2026, next month January 2027.
+This quarter is 2026-10-01 to 2026-12-31, last quarter 2026-07-01 to 2026-09-30. Last half-year: 2026-01-01 to 2026-06-30.
 Someone is absent during a period when the leave overlaps it: start_date <= end of the period AND end_date >= start of the period, with status approved."""
 
 @lru_cache(maxsize=None)
@@ -56,10 +59,15 @@ def similar(question, k=3):
                            processor=utils.default_process, limit=k)
     return [(examples()[i], score) for _, score, i in hits]
 
+EVENTS = r"(embauche|recrut|arrivee|entree|joined|hire|joiner|arriv).*(depart|sorti|quitt|left|leaver|leaving)|(depart|sorti|quitt|left|leaver).*(embauche|recrut|arrivee|entree|joined|hire|joiner|arriv)"
+EVENTS_HELP = """
+Two kinds of events are counted: give each its own condition, COUNT(CASE WHEN hire_date is in the period THEN 1 END) and COUNT(CASE WHEN termination_date is in the period THEN 1 END). Never use COUNT(termination_date) alone: it ignores the period."""
+
 def _messages(question, lang, knowledge):
     schema, rules = _context()
     system = PROMPT.format(language="English" if lang == "en" else "French", schema=schema, rules=rules)
     if re.search(PERIOD, question, re.I): system += PERIOD_HELP
+    if re.search(EVENTS, plain(question)): system += EVENTS_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
     shots = "\n".join(f"Q: {e['question']}\nSQL: {e['sql']}" for e, _ in similar(question))
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Similar examples:\n{shots}\n\nQuestion: {question}"}]
@@ -127,6 +135,13 @@ def show(value, lang):
     if isinstance(value, int) and 1900 <= value <= 2100: return str(value)
     return text.replace(",", " ").replace(".", ",") if lang == "fr" else text
 
+FRENCH = {"hires": "embauches", "joined": "arrivées", "departures": "départs", "left": "départs", "count": "nombre", "total": "total", "average": "moyenne",
+          "headcount": "effectif", "remaining": "restant", "days": "jours", "salary": "salaire", "rate": "taux", "year": "année", "month": "mois"}
+
+def label(column, lang):
+    words = column.replace("_", " ")
+    return " ".join(FRENCH.get(w, w) for w in words.split()) if lang == "fr" else words
+
 def write(result, template, lang):
     columns, rows = result["columns"], result["rows"]
     template = re.sub(r"\s+", " ", template).strip()
@@ -144,6 +159,7 @@ def write(result, template, lang):
     lines = []
     for r in rows:
         words = " ".join(show(v, lang) for v, n in zip(r, numeric) if not n)
-        numbers = ", ".join(show(v, lang) for v, n in zip(r, numeric) if n)
+        several = sum(numeric) > 1                 # "joined 4, left 0" rather than "4, 0"
+        numbers = ", ".join((label(c, lang) + " " if several else "") + show(v, lang) for c, v, n in zip(columns, r, numeric) if n)
         lines.append("- " + " : ".join(x for x in (words, numbers) if x))
     return intro + "\n" + "\n".join(lines)

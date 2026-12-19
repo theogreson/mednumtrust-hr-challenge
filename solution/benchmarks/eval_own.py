@@ -1,12 +1,12 @@
-"""Run our own questions through the whole pipeline, for a person to check. eval_own.py [ID ...] [--pace 8]"""
+"""Run our own questions through the whole pipeline, for a person to check. eval_own.py [ID ...] [--file own_questions.jsonl] [--pace 8]"""
 import argparse, json, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from api.pipeline import respond
-ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--pace", type=float, default=8)
+ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--file", default="own_questions.jsonl"); ap.add_argument("--pace", type=float, default=8)
 a = ap.parse_args()
-for q in map(json.loads, open(HERE / "own_questions.jsonl", encoding="utf-8")):
+for q in map(json.loads, open(HERE / a.file, encoding="utf-8")):
     if a.ids and q["id"] not in a.ids: continue
     t = time.perf_counter()
     r = respond(q["question"], {"employee_id": q["employee_id"], "role": q["role"]})

@@ -54,3 +54,8 @@ def test_employee_id_is_not_sent(model):
 
 def test_formats():
     assert A.show(70215.0, "fr") == "70 215" and A.show(1.6, "fr") == "1,6" and A.show(2026, "fr") == "2026" and A.show("2022-12-22", "fr") == "22/12/2022"
+
+def test_a_list_with_one_row_keeps_its_introduction():
+    from nl2sql.answer import write
+    result = {"columns": ["first_name", "last_name", "days"], "rows": [["Ana", "Test", 9]]}
+    assert write(result, "Voici les jours restants :", "fr") == "Voici les jours restants :\n- Ana Test : 9"

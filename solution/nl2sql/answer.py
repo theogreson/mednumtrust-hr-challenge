@@ -131,7 +131,8 @@ def write(result, template, lang):
         # Every value must appear, through a slot only: a number written by the model itself is not trusted.
         if slots and set(slots) <= values.keys() and set(columns) <= set(slots) | ({columns[0]} if len(columns) == 1 else set()):
             return re.sub(r"\{(\w+)\}", lambda m: values[m[1]], template)
-        return ("Résultat : " if lang == "fr" else "Result: ") + ", ".join(values.values()) + "."
+        if not (template.endswith(":") and not slots and len(columns) > 1):
+            return ("Résultat : " if lang == "fr" else "Result: ") + ", ".join(values.values()) + "."
     intro = template if template.endswith(":") and "{" not in template else ("Voici le résultat :" if lang == "fr" else "Here is the result:")
     numeric = [any(isinstance(r[i], (int, float)) for r in rows) for i in range(len(columns))]
     lines = []

@@ -1,0 +1,4 @@
+{
+ "_note": "Coarse grouping of the first names found in the HR data, used only to audit equal treatment (README 3.7). It says nothing about any person; a name can belong to several groups. Labelled by Claude, to be checked by the team.",
+ "maghreb_arabic": ["Ahmed", "Amine", "Amira", "Aïcha", "Fatma", "Hamza", "Hiba", "Karim", "Khadija", "Malik", "Mariem", "Mehdi", "Mohamed", "Nour", "Omar", "Rania", "Rayan", "Salma", "Sami", "Skander", "Wassim", "Yasmine", "Zeineb"]
+}

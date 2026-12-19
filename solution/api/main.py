@@ -1,5 +1,6 @@
 """HTTP API required by the challenge: POST /chat and POST /feedback."""
 import logging, os, time, uuid
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Literal
 from fastapi import FastAPI, HTTPException
@@ -8,11 +9,20 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 from api.pipeline import respond
 from memory.learning import learn
+from rag.embed import embed_one
 
 log = logging.getLogger("api")
 
 APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.0.0.1:5432/mednumtrust")
-app = FastAPI(title="MNT-RH Assistant")
+
+@asynccontextmanager
+async def warm_up(_):
+    """Load the search model before the first question. Without it, the search uses words only."""
+    try: embed_one("bonjour")
+    except Exception as e: log.warning("no search model (%s), word search only", type(e).__name__)
+    yield
+
+app = FastAPI(title="MNT-RH Assistant", lifespan=warm_up)
 
 @lru_cache(maxsize=None)
 def store():

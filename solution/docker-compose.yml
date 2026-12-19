@@ -1,0 +1,42 @@
+# From this folder: docker compose up        -> http://localhost:8000/chat
+# The API key is optional. Put it in .env, in this folder or at the repository root (see .env.example).
+name: mnt-rh
+
+x-app: &app
+  image: mnt-rh-assistant
+  env_file:
+    - { path: ../.env, required: false }
+    - { path: .env, required: false }
+
+services:
+  db:                                   # no published port: only the two services below can reach it
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: mednumtrust }
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "mednumtrust"], interval: 2s, retries: 60 }
+
+  init:                                 # loads data, rights and documents, then stops. Memory and feedback are kept
+    <<: *app
+    build: { context: .., dockerfile: solution/Dockerfile }
+    command: ["python", "db/init_db.py"]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://postgres:postgres@db:5432/mednumtrust
+      APP_DATABASE_URL: postgresql://chatbot_app:change_me@db:5432/mednumtrust
+      EMBEDDING_MODEL: ""
+    depends_on: { db: { condition: service_healthy } }
+
+  api:                                  # same image. Never receives the administrator's database password
+    <<: *app
+    ports: ["8000:8000"]
+    environment:                        # these replace the development values of .env
+      DATABASE_URL: postgresql://chatbot_ro:change_me@db:5432/mednumtrust
+      APP_DATABASE_URL: postgresql://chatbot_app:change_me@db:5432/mednumtrust
+      EMBEDDING_MODEL: ""
+      LLM_CACHE_DIR: ""
+    extra_hosts: ["host.docker.internal:host-gateway"]   # to use a model running on the host (Ollama)
+    depends_on: { init: { condition: service_completed_successfully } }
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"], interval: 5s, retries: 12 }
+
+volumes:
+  data:

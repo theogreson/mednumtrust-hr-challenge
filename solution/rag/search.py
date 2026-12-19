@@ -79,8 +79,10 @@ def fetch_reranker():
 
 def depth_for(seconds):
     """How many passages to rerank, from the time measured for RERANK_DEPTH of them. 0 = keep the merged order.
-    Without reranking the document score falls by about 10 points, and an answer may take 8 s without losing any: give up only above 6 s for half of them."""
-    return RERANK_DEPTH if seconds <= 1.5 else RERANK_DEPTH // 2 if seconds <= 12 else 0
+    Time grows with the number of passages (benchmarks/eval_rerank_depth.py: 158, 361, 799 ms for 2, 4, 8 here). Depth 2 keeps most
+    of the gain (new questions R@1 0.74 -> 0.91, depth 8: 0.96), and an answer may take 8 s without losing points: read 2 passages
+    as long as they take about 6 s (24 s measured for 8), and give up only above that."""
+    return RERANK_DEPTH if seconds <= 1.5 else RERANK_DEPTH // 2 if seconds <= 12 else RERANK_DEPTH // 4 if seconds <= 24 else 0
 
 def warm_up():
     """Load both models and measure the reranker on this machine: a slow processor gets fewer passages to read."""

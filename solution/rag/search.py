@@ -86,7 +86,7 @@ def rerank(question, hits, model=None):
     except Exception as e:
         _missing.add(model); log.warning("reranker %s unavailable (%s): merged order kept", model, type(e).__name__); return hits
     order = sorted(range(len(head)), key=lambda i: -scores[i])
-    return [{**head[i], "score": round(float(scores[i]), 4)} for i in order] + hits[RERANK_DEPTH:]
+    return [{**head[i], "score": round(float(scores[i]), 4), "reranked": True} for i in order] + hits[RERANK_DEPTH:]
 
 def search(question, k=10, strategy=STRATEGY, reranker=None):
     by_words, by_meaning = ranking_words(question, strategy), ranking_meaning(question, strategy)

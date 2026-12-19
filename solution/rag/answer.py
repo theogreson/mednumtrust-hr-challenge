@@ -78,6 +78,7 @@ def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
 # Without a model, a passage is quoted only if the reranker scores it at least this high. Measured on 85 public, own and new
 # questions: answerable document questions mostly score above -1, database, vague and unanswerable ones mostly below -4.
 QUOTE_MIN = -4.0
+SHORT_PARTS, SHORT_CHARS = 3, 350     # a prose passage this short is one answer (an FAQ entry): quote it whole
 EN_LEAD = "The source (in French) says, for your question:"
 
 POLICY_WORD = re.compile(r"(?=\b(conges?|politique|regime|primes?|indemnites?|allocations?|aides?|prise en charge|remboursements?|avantages?)\b"
@@ -159,6 +160,10 @@ def _quote(out, question, hits, lang=None, facts=None):
             scores = list(S._cross_encoder(S.RERANKER).rerank(asked, [p[:400] for p in parts])) if parts else []
         except Exception:
             scores = []
+        if scores and "|" not in best["content"] and len(parts) <= SHORT_PARTS and len(" ".join(parts)) <= SHORT_CHARS:
+            text = " ".join(parts)
+            return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
+                    "trace": {**out.get("trace", {}), "quote_score": best["score"], "whole": True}}
         if scores:
             first, second = sorted(range(len(parts)), key=lambda i: -scores[i])[:2] + [None] * (len(parts) < 2)
             keep = [first] + ([second] if second is not None and scores[second] > 0 and scores[second] >= scores[first] - 1.5 else [])

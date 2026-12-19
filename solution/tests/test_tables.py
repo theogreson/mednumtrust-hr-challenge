@@ -40,7 +40,7 @@ def test_text_and_scan_tables_match_the_hand_checked_cells(tables_by_source):
     r = E.table_metrics(tables_by_source)["tables"]
     for name in ("Note_Frais_Deplacements_2026.pdf", "Politique_Conges_Absences_2026.pdf", "Accord_Mutuelle_Prevoyance_2025_SCAN.pdf"):
         assert r[name]["cell_accuracy"] == 1.0, (name, r[name])
-    assert r["Organigramme_Gouvernance_2026.pdf"]["cell_accuracy"] >= 0.88          # 4 known OCR errors (E9), do not get worse
+    assert r["Organigramme_Gouvernance_2026.pdf"]["cell_accuracy"] == 1.0           # read by the vision model (E9); Tesseract: 32 of 36 cells
 
 def test_every_table_is_found_and_none_is_invented(tables_by_source):
     import eval_ingestion as E, json

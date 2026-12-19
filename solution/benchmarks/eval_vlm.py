@@ -1,4 +1,4 @@
-"""Vision model against Tesseract on the two documents without a text layer (report, section 1). Measure only: the bot uses Tesseract.
+"""Vision model against Tesseract on the two documents without a text layer (report, section 1). The bot uses Tesseract for the scan, and for the chart the text saved from this comparison.
 
 eval_vlm.py [--runs 2]     3 pages per run, one API request each. Uses LLM_API_KEY and LLM_BASE_URL; VLM_MODEL (default qwen/qwen3.8-27b).
 The pages are sent to the model's API: they are the fictional documents of the challenge, never the restricted tables.
@@ -79,7 +79,8 @@ def main():
     gold = {k: v for k, v in json.loads((HERE / "gold/ocr_gold.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
     report = {"model": MODEL, "tesseract": {}, "runs": []}
     for name, g in gold.items():
-        report["tesseract"][name] = measure(name, g, (parse.OCR / f"{name}.txt").read_text(encoding="utf-8").split("\f")); show("Tesseract", name, report["tesseract"][name])
+        saved = HERE / "tesseract" if name == CHART else parse.OCR       # the bot uses the vision model's reading of the chart
+        report["tesseract"][name] = measure(name, g, (saved / f"{name}.txt").read_text(encoding="utf-8").split("\f")); show("Tesseract", name, report["tesseract"][name])
     if a.rescore:
         for i, old in enumerate(json.loads(Path(a.rescore).read_text(encoding="utf-8"))["runs"], 1):
             report["runs"].append({n: r | measure(n, gold[n], r["text"]) for n, r in old.items()})

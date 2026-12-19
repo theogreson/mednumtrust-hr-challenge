@@ -1,5 +1,8 @@
 """Read the two documents that have no usable text layer. Run once: the result is saved in ingestion/ocr/ and committed,
-so the jury's machine does not need Tesseract."""
+so the jury's machine does not need Tesseract.
+
+The org chart used by the bot was read once by a vision model (benchmarks/eval_vlm.py: 36 of 36 cells, against 32 for Tesseract) and
+compared with the picture. Tesseract's reading is kept in benchmarks/tesseract/ for that comparison: this script writes it there."""
 import io, os, shutil, sys
 from pathlib import Path
 import pymupdf, pytesseract
@@ -47,4 +50,5 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     for name, text in (("Accord_Mutuelle_Prevoyance_2025_SCAN", scan(DOCS / "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf")),
                        ("Organigramme_Gouvernance_2026", chart(DOCS / "Direction/Organigramme_Gouvernance_2026.pdf"))):
-        (OUT / f"{name}.txt").write_text(text, encoding="utf-8"); print(f"== {name}\n{text}")
+        folder = ROOT / "solution/benchmarks/tesseract" if name.startswith("Organigramme") else OUT
+        (folder / f"{name}.txt").write_text(text, encoding="utf-8"); print(f"== {name}\n{text}")

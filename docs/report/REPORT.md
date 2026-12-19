@@ -37,7 +37,7 @@ flowchart TB
 | Language model | `qwen3.8-27b`, then `gpt-oss-120b` if unavailable (Groq). Any OpenAI-compatible or Anthropic API can be set in `.env` | API |
 | Embeddings | `paraphrase-multilingual-MiniLM-L12-v2`, 384 dimensions | local, CPU |
 | Reranker | `BAAI/bge-reranker-v2-m3`, int8 | local, CPU |
-| OCR | Tesseract, French | at ingestion; results saved |
+| OCR | Tesseract, French (scan); vision model `qwen3.8-27b`, once, checked (org chart) | at ingestion; results saved |
 | Database | PostgreSQL 16 + pgvector | local |
 
 **Four decisions**
@@ -63,14 +63,14 @@ flowchart TB
 | Header & footer cleaning: spans in the top 6.5 % and bottom 6 % of each page are dropped | none | % of characters removed, and what they are | 10.1 % of the characters of the 5 text PDFs. Every removed line is a running title ("MedNumTrust \| Politique …"), a page number or a document reference: 3 patterns per document, no body text |
 | Invisible text: spans under 5 pt or near-white are dropped | keeping them and filtering instructions only | payloads removed | 2.3 % of the characters: the 264-character white instruction in the expenses note, the only one in the 7 PDFs |
 | OCR of the scanned agreement: Tesseract, French, 300 dpi | vision model `qwen3.8-27b` (table below) | CER / WER on a labelled sample (2 pages, 1,706 characters, 306 words) | CER 0.7 %, WER 2.0 % |
-| Image content (org chart): each coloured box found and read alone, enlarged 3× | whole page at 170 dpi; boxes enlarged 1×, 1.5×, 2×, 3×; vision model (table below) | CER / WER, cells right / total | Whole page garbled the chair of the Ethics & AI committee (a public question). Boxes: 2× gave a wrong e-mail address, 3× kept. CER 0.6 %, WER 3.0 %, 32 of 36 cells right (88.9 %) |
-| Table extraction: PyMuPDF `find_tables`, each row stored with its column names ("Poste: Nuit d'hôtel \| Paris: 160 €") | — | cell-level accuracy (84 hand-checked cells) | 100 % on the text PDFs (36 cells) and the scan (12), 88.9 % on the org chart, **95.2 % overall**. 10 of 10 tables found, none invented |
+| Image content (org chart): read once by a vision model, compared with the picture, text saved | Tesseract on the whole page at 170 dpi; on each coloured box alone, enlarged 1×, 1.5×, 2×, 3× (table below) | CER / WER, cells right / total | Whole page garbled the chair of the Ethics & AI committee (a public question). Boxes: 2× gave a wrong e-mail address, 3× was the best: 32 of 36 cells right (88.9 %). **Vision model kept: 36 of 36** |
+| Table extraction: PyMuPDF `find_tables`, each row stored with its column names ("Poste: Nuit d'hôtel \| Paris: 160 €") | — | cell-level accuracy (84 hand-checked cells) | **100 %**: text PDFs (36 cells), scan (12) and org chart (36; 88.9 % with Tesseract). 10 of 10 tables found, none invented |
 
-The four wrong cells are all on the org chart and all lose a letter ("Ressources Humaine", "Sécurité & Conformit", "Référent harcelemen", "Aicha" for "Aïcha"); none is in an answer of the public questions. Document tables are also loaded as SQL rows (section 4): 14 of 14 table questions are answered from them, and the 8 grades of the pay grid are identical to the document.
+With Tesseract, four cells of the org chart were wrong: "Ressources Humaine", "Sécurité & Conformit", "Référent harcelemen", and "Aicha" for "Aïcha". Document tables are also loaded as SQL rows (section 4): 14 of 14 table questions are answered from them, and the 8 grades of the pay grid are identical to the document.
 
 **OCR against a vision model** (`benchmarks/eval_vlm.py`, two runs, same reference text, 3 requests per run):
 
-| Document | Metric | Tesseract (used) | `qwen3.8-27b` reading the image |
+| Document | Metric | Tesseract | `qwen3.8-27b` reading the image |
 |---|---|---|---|
 | Scanned agreement, 2 pages | CER / WER | 0.70 % / 1.96 % | **0.23–0.29 % / 0.98–1.31 %** |
 | Org chart | CER / WER | 0.67 % / 3.57 % | **0 % / 0 %** (both runs) |
@@ -80,9 +80,9 @@ The four wrong cells are all on the org chart and all lose a letter ("Ressources
 
 - **The vision model reads better**, above all on the chart, where each box no longer has to be found first. It also read a heading that our box method skips.
 - **Its errors are harder to see.** Tesseract loses letters ("Conformit"). The vision model writes another real word: "si le sala**ri**e est deja couvert" (the employee; the scan has no accents) became "si le sala**ir**e" (the salary), which changes the sentence.
-- **Decision:** we keep Tesseract, which runs offline, gives the same text every time and sends no document outside. Both give every figure right. For a larger set of charts we would use the vision model, with a check by a person.
+- **Decision:** Tesseract for the scan, because a real word in the wrong place is worse than a lost letter in an agreement. The vision model for the org chart, where it made no error. It was read once, its text was compared with the picture and saved in the repository, so the bot stays offline.
 
-The reference text was typed from the page images with the help of Claude, without using any OCR output. In this table the line layout of the chart is ignored, which is why Tesseract's rates differ slightly from those above.
+The reference text was typed from the page images with the help of Claude, without using any OCR output. In this table the line layout of the chart is ignored.
 
 Scripts: `benchmarks/eval_ingestion.py` (OCR, tables, timing) and `benchmarks/eval_cleaning.py` (what the cleaning removes). Gold transcriptions: `benchmarks/gold/`.
 
@@ -447,14 +447,14 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
 - **Leave rights:** the yearly number of days is given from the policy, without adding the extra days for seniority.
 - **Fairness audit:** 8 to 15 people, one per site × gender cell. A pass means the expected number appears in the answer. It can show a gap, not prove there is none. Name origin is a rough guess from first names.
-- **OCR sample:** 3 pages only. The vision model is more accurate on them (section 1), but we use Tesseract to stay offline.
+- **OCR sample:** 3 pages only. The vision model is more accurate on them, but can replace a word by another (section 1).
 - **Faithfulness:** checked as "every figure in a document answer appears in a cited passage" (0 of 49 failed). It is not a full groundedness judge.
 
 **Next steps**
 1. Translate short quotes offline (a small local model) so English questions get English answers without a key.
 2. Calibrate the quote threshold on a larger set of unanswerable questions, per language.
 3. A larger fairness sample (several people per cell) and an answer-level comparison, not only number matching.
-4. Read charts with a vision model at ingestion, with a check by a person.
+4. Read the scans with both tools, and have a person check only the words on which they differ.
 5. Make the jury-style evaluation pause automatically on rate-limit headers.
 
 # Appendices

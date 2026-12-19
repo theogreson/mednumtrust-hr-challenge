@@ -8,20 +8,21 @@ cd solution
 docker compose up
 ```
 
-The bot is ready when `http://localhost:8000/health` answers. The first start needs internet to build the image and
+The bot is ready when `http://127.0.0.1:8000/health` answers. The first start needs internet to build the image and
 download the two search models (about 800 MB in total). On a slow connection, `RERANKER=none docker compose up` skips the
 larger one: search still works, but is a little less precise. After that, internet is only used to call the language model.
 
 ## Check that it works
 ```
-curl http://localhost:8000/health
-curl -X POST http://localhost:8000/chat -H "Content-Type: application/json" -d "{\"session_id\": \"demo\", \"user\": {\"employee_id\": 43, \"role\": \"employee\"}, \"message\": \"How many vacation days do I have left?\"}"
+curl http://127.0.0.1:8000/health
+curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d "{\"session_id\": \"demo\", \"user\": {\"employee_id\": 43, \"role\": \"employee\"}, \"message\": \"How many vacation days do I have left?\"}"
 ```
 The answer is **19** days, with the SQL used. It works with or without a key. From the repository root, the full public evaluation is
-`python eval/evaluate.py --questions eval/questions_dev.jsonl --config eval/eval_config.json --endpoint http://localhost:8000`.
+`python eval/evaluate.py --questions eval/questions_dev.jsonl --config eval/eval_config.json --endpoint http://127.0.0.1:8000`.
 
 | Problem | Solution |
 |---|---|
+| Every call takes about 21 seconds on Windows | Use `127.0.0.1` instead of `localhost`: some machines first wait for an IPv6 address that does not answer |
 | Port 8000 already in use | Stop the other program that uses it, then start again |
 | `/health` does not answer | The first start is still downloading: follow it with `docker compose logs -f api` |
 | Answers quote French documents in an English answer | No model is reachable: check the key and `LLM_BASE_URL` in `.env` |

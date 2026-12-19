@@ -140,3 +140,10 @@ def test_without_a_model_a_statistic_is_not_answered_by_a_policy(no_model):
 def test_one_more_figure_is_not_a_change(message, change):
     from guardrails.input import asks_change
     assert asks_change(message) is change
+
+# --- E35: short French questions ---
+@pytest.mark.parametrize("m, lang", [("Peut-on télétravailler ?", "fr"), ("Peut-on télétravailler depuis l'étranger ?", "fr"), ("Peut-on poser un RTT le lundi ?", "fr"),
+    ("How many days does Mélanie have left?", "en"), ("Who is Aïcha Bertrand's manager?", "en"), ("Don't I get seniority days?", "en"), ("Is there a sign-on bonus?", "en")])
+def test_language_of_short_questions(m, lang):
+    from api.language import detect
+    assert detect(m) == lang

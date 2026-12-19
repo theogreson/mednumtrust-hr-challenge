@@ -72,3 +72,13 @@ def test_manager_hears_that_nothing_is_recorded_for_their_own_team(monkeypatch):
     assert not mine["refused"] and mine["answer"] == A.TEXT["empty"]["fr"]
     assert ask(("Claire", "Fournier"))["refused"]
     assert ask(("Amine", "Dubois"), "current_salaries", "base_salary")["refused"]
+
+def test_a_city_without_a_site_is_named_not_counted_as_zero():
+    user = {"employee_id": 11, "role": "hr_admin"}
+    for city, known in (("Casablanca", False), ("Tunis", True)):
+        checked, result = A.run_checked(f"SELECT COUNT(*) AS n FROM employees e JOIN sites s ON s.site_id = e.site_id WHERE s.city = '{city}'", user)
+        assert ("pas de site" in A._finish(checked, result, "{n}", "fr", user, {}, "")["answer"]) is not known
+
+def test_a_balance_at_a_past_date_says_it_is_todays():
+    assert A._past_balance("SELECT 1 FROM leave_balances", "Il reste combien de jours au 30 juin 2026 ?")
+    assert not A._past_balance("SELECT 1 FROM leave_balances", "Combien de jours de congés payés me reste-t-il pour 2026 ?")

@@ -7,6 +7,8 @@ import json, logging, os, re
 from functools import lru_cache
 from pathlib import Path
 import psycopg
+import sqlglot
+from sqlglot import exp
 from rapidfuzz import fuzz, process, utils
 from api import llm
 from api.database import run_checked
@@ -22,15 +24,19 @@ TEXT = {
     "small": {"fr": "Je ne peux pas donner cette statistique : elle porte sur moins de 5 personnes ou sur des données auxquelles votre profil n'a pas accès.",
               "en": "I cannot share this statistic: it covers fewer than 5 people, or data your role cannot access."},
     "empty": {"fr": "Aucun résultat ne correspond à votre demande.", "en": "There is none: no record matches your request."},
+    "no_site": {"fr": "MedNumTrust n'a pas de site à {} : il n'y a donc aucune donnée. Les sites sont : {}.", "en": "MedNumTrust has no site in {}, so there is no data. The sites are: {}."},
+    "balance_today": {"fr": "Attention : les soldes enregistrés sont ceux d'aujourd'hui, pas ceux de la date demandée.", "en": "Note: the recorded balances are today's, not those of the date you asked about."},
     "hidden": {"fr": "Les groupes de moins de 5 personnes ne sont pas affichés.", "en": "Groups of fewer than 5 people are not shown."}}
 
 PROMPT = """You turn HR questions into one PostgreSQL SELECT. Reply with JSON only:
 {{"sql": "...", "answer": "..."}}  or  {{"sql": null}} if the tables cannot answer the question.
-sql: return only the columns asked for, never ids unless asked. For people, return first_name and last_name. Use ROUND for averages and rates.
+sql: return only the columns asked for, never ids unless asked. For people, return first_name and last_name. Use ROUND(x, 1) for averages and rates.
 answer: one sentence in {language}. If the result is a single row, write {{column_alias}} where each value goes. If it can have several rows, write only an introduction ending with a colon. Never guess a value.
 Write :me for the signed-in employee's employee_id ("I", "my", "mon", "mes"). "My team" = employees.manager_id = :me. Never invent an id.
 Today is 2026-12-01. Subtracting two dates gives days.
 Codes: leave_type_code CP (congés payés), RTT, MAL (maladie), MAT, PAT, SS, FAM; leave status approved, pending, rejected, cancelled; enrollment status completed, enrolled, cancelled, no_show; posting status open, filled, cancelled; contract_type CDI, CDD, Stage, Alternance; work_mode onsite, hybrid, remote.
+trainings.mandatory and job_positions.is_manager are integers: write mandatory = 1, never a bare condition.
+"congés", "vacation" or "paid leave" alone means leave_type_code = 'CP'. Never add or average different leave types together unless asked.
 current_salaries already holds the current salary of each employee (rule R4).
 Tables:
 {schema}
@@ -82,6 +88,11 @@ EVENTS = r"(embauche|recrut|arrivee|entree|joined|hire|joiner|arriv).*(depart|so
 EVENTS_HELP = """
 Two kinds of events are counted: give each its own condition, COUNT(CASE WHEN hire_date is in the period THEN 1 END) and COUNT(CASE WHEN termination_date is in the period THEN 1 END). Never use COUNT(termination_date) alone: it ignores the period."""
 
+TRAINING = r"(formations?|trainings?|courses?).{0,40}(obligatoire|mandatory|required|compulsory)|(obligatoire|mandatory|required|compulsory).{0,40}(formations?|trainings?|courses?)"
+TRAINING_HELP = """
+An employee e has finished their mandatory training when all of them are completed. Use exactly this condition, with the date limit only if one is given:
+(SELECT COUNT(DISTINCT te.training_id) FROM training_enrollments te JOIN trainings t ON t.training_id = te.training_id WHERE te.employee_id = e.employee_id AND t.mandatory = 1 AND te.status = 'completed' AND te.session_date <= DATE '...') = (SELECT COUNT(*) FROM trainings WHERE mandatory = 1)
+Employees active at a past date: hire_date <= date AND (termination_date IS NULL OR termination_date > date), all contract types."""
 PLACES = "|".join([*rules.SITES.values(), *rules.DEPARTMENTS.values(), r"service client|customer service"])      # only when one is named
 PLACES_HELP = """
 To keep one site, filter on sites.city (Paris, Lyon, Tunis); to show a site, use sites.name.
@@ -92,6 +103,7 @@ def _messages(question, lang, knowledge, trace=None):
     system = PROMPT.format(language="English" if lang == "en" else "French", schema=schema, rules=rules)
     if re.search(PERIOD, question, re.I): system += PERIOD_HELP
     if re.search(EVENTS, plain(question)): system += EVENTS_HELP
+    if re.search(TRAINING, plain(question)): system += TRAINING_HELP
     if re.search(PLACES, plain(question)): system += PLACES_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
     level, found, tables, notes = retrieve(question)
@@ -163,8 +175,26 @@ def _names_a_report(question, user):
         return i is not None and i not in seen and (boss.get(i) == user["employee_id"] or works_for(boss.get(i), (*seen, i)))
     return bool(named) and all(works_for(i) for i in named)
 
+def _unknown_city(sql):
+    """A place in the filter where the company has no site: say so, rather than "0" or "no result"."""
+    _, r = run_checked("SELECT city FROM sites ORDER BY site_id", {"employee_id": 0, "role": "employee"})
+    cities = [c for c, in r["rows"]]; known = {plain(c) for c in cities}
+    tree = sqlglot.parse_one(sql, dialect="postgres")
+    for e in tree.find_all(exp.EQ, exp.In, exp.ILike, exp.Like):
+        if isinstance(e.this, exp.Column) and e.this.name == "city" or any(isinstance(c, exp.Column) and c.name == "city" for c in e.this.find_all(exp.Column)):
+            for v in e.find_all(exp.Literal):
+                if v.is_string and not any(k in plain(v.name) for k in known): return v.name.strip("%"), cities
+    return None
+
+def _past_balance(sql, question):
+    """leave_balances holds one line per year, as it stands today. A balance "on 30 June" is not recorded."""
+    return "leave_balances" in sql and bool(re.search(rf"\b(au|le|on|at|as of|fin|end of) (the )?(\d{{1,2}}(er|st|nd|rd|th)? )?({rules.MONTH})\b", plain(question)))
+
 def _finish(checked, result, template, lang, user, trace, question=""):
     rows = result["rows"]
+    place = _unknown_city(checked.sql)
+    if place:
+        return _result(TEXT["no_site"][lang].format(place[0], ", ".join(place[1])), checked.sql, result, trace=trace)
     blank = not rows or all(v is None for r in rows for v in r)
     if checked.aggregate and blank:
         return _result(TEXT["small"][lang], refused=True, trace=trace)
@@ -173,6 +203,7 @@ def _finish(checked, result, template, lang, user, trace, question=""):
     if checked.limited and (user["role"] == "employee" or blank or "COUNT(" in checked.sql.upper()):
         return _result(TEXT["refused"][lang], refused=True, trace=trace)
     text = TEXT["empty"][lang] if blank else write(result, template, lang)
+    if not blank and _past_balance(checked.sql, question): text += " " + TEXT["balance_today"][lang]
     if checked.aggregate and len(rows) > 1: text += " " + TEXT["hidden"][lang]
     return _result(text, checked.sql, result, trace=trace)
 

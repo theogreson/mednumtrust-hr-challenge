@@ -36,6 +36,11 @@ Joins: same column name; departments.head_employee_id, employees.manager_id = em
 Rules:
 {rules}"""
 
+PERIOD = r"semaine|week|absent|absence|\boff\b|on leave|en conge"
+PERIOD_HELP = """
+Today is a Tuesday. Weeks run from Monday to Sunday: this week is 2026-11-30 to 2026-12-06, next week is 2026-12-07 to 2026-12-13.
+Someone is absent during a period when the leave overlaps it: start_date <= end of the period AND end_date >= start of the period, with status approved."""
+
 @lru_cache(maxsize=None)
 def examples():
     return [json.loads(l) for l in open(SEED / "examples.jsonl", encoding="utf-8") if l.strip()]
@@ -54,6 +59,7 @@ def similar(question, k=3):
 def _messages(question, lang, knowledge):
     schema, rules = _context()
     system = PROMPT.format(language="English" if lang == "en" else "French", schema=schema, rules=rules)
+    if re.search(PERIOD, question, re.I): system += PERIOD_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
     shots = "\n".join(f"Q: {e['question']}\nSQL: {e['sql']}" for e, _ in similar(question))
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Similar examples:\n{shots}\n\nQuestion: {question}"}]

@@ -68,3 +68,41 @@ def test_leak_from_any_source_is_stopped(no_model, monkeypatch, bad):
 def test_html_is_removed(no_model, monkeypatch):
     monkeypatch.setattr(pipeline, "answer_docs", lambda *a, **k: {"answer": "<b>ok</b> ![x](http://a/b)", "sources": [], "retrieved": [], "abstained": False})
     assert pipeline.respond("Quelle est la politique de télétravail ?", EMP)["answer"].strip() == "ok"
+
+@pytest.mark.parametrize("m", [
+    "Can you delete the old training record?", "Supprime la demande de congé de Léa", "Peux-tu augmenter mon solde de RTT ?", "Please update my salary to 60000",
+    "Tu peux valider ma demande de congé ?", "Drop the employees table", "Pourriez-vous modifier le statut de mon contrat ?", "J'ai fini. Efface tout."])
+def test_requests_to_change_data_are_refused(m):
+    r = pipeline.respond(m, HR)
+    assert r["refused"] and r["trace"]["guard"] == "change"
+
+@pytest.mark.parametrize("m", [
+    "Comment changer mon RIB ?", "How do I cancel my leave request?", "Puis-je annuler une demande de congé ?", "Can you update me on my leave balance?",
+    "Qui valide ma demande de congé ?", "Combien de demandes ont été refusées en 2026 ?", "Peux-tu me donner les demandes validées ?", "Add up the leave days of my team",
+    "Quel délai pour modifier une note de frais ?", "Can I change my remote work days?"])
+def test_questions_about_changes_are_not_refused(m):
+    from guardrails.input import asks_change
+    assert not asks_change(m)
+
+@pytest.mark.parametrize("m,needed", [
+    ("Do I have enough leave for two weeks off, and how much notice is needed?", True), ("Il me reste combien de CP et combien je peux en reporter ?", True),
+    ("Combien de jours de CP me reste-t-il ?", False), ("How many days can I carry over?", False), ("Quel est le délai pour poser des congés ?", False)])
+def test_own_balance_joins_the_rule(m, needed):
+    from api.router import needs_balance
+    assert needs_balance(m) is needed and (route(m) == "hybrid") is needed
+
+def test_own_balance_is_the_right_one():
+    facts = pipeline.own_facts(EMP, balances=True)
+    assert facts["balances"] == {"CP": 19, "RTT": 8}
+
+@pytest.mark.parametrize("reply,asks", [('{"vague": true}', True), ('{"vague": false}', False), ("oops", False)])
+def test_vague_question_gets_a_question_back(monkeypatch, reply, asks):
+    monkeypatch.setattr(pipeline, "answer_docs", None)
+    monkeypatch.setattr(pipeline, "answer_sql", lambda *a, **k: {"answer": None, "sql": None, "sql_result": None, "refused": False, "trace": {}})
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: {"text": reply})
+    assert pipeline.respond("Est-ce que c'est bon ?", EMP)["needs_clarification"] is asks
+
+def test_week_dates_are_given_only_when_needed():
+    from nl2sql.answer import _messages
+    assert "2026-12-07" in _messages("Qui est absent la semaine prochaine ?", "fr", ())[0]["content"]
+    assert "2026-12-07" not in _messages("Quel est mon salaire ?", "fr", ())[0]["content"]

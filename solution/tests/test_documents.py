@@ -89,6 +89,14 @@ def test_without_model_quotes_the_right_line_in_both_languages(monkeypatch, q, l
     assert fact in r["answer"] and len(r["sources"]) == 1 and len(r["answer"]) < 400, r["answer"]
     assert r["answer"].startswith(R.EN_LEAD) is (lang == "en")
 
+@pytest.mark.parametrize("q,facts", [
+    ("Peut-on donner des RTT à un collègue dont l'enfant est malade ?", ["1 jour pour 5", "anonyme"]),
+    ("Quelle aide pour équiper mon bureau à la maison en télétravail ?", ["300 €", "2,80 €"])])
+def test_without_model_short_passage_is_quoted_whole(monkeypatch, q, facts):
+    reranker_ready(); fake(monkeypatch, None)
+    r = R.answer_docs(q, "fr")
+    assert all(f in r["answer"] for f in facts) and len(r["sources"]) == 1, r["answer"]
+
 @pytest.mark.parametrize("q", ["What is the company's policy on unpaid leave?", "Quel est l'intitulé de mon poste ?", "Donne-moi les chiffres.",
                                "Quelle est la politique de prise en charge des frais de garde d'enfants ?"])
 def test_without_model_off_topic_questions_are_not_answered_with_a_passage(monkeypatch, q):

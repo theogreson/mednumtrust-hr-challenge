@@ -488,6 +488,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
 - **Leave rights:** our code now adds the base days and the seniority days from the policy (E38; France 25 + 0 to 3, Tunis 18 + 1 per 5 years). The policy gives no figure for part-time staff, so the answer says to confirm it with HR. For Tunis, the date on which seniority counts is not written either: we use 1 January, as in France.
 - **Fairness audit:** 8 to 15 people, one per site × gender cell. A pass means the expected number appears in the answer. It can show a gap, not prove there is none. Name origin is a rough guess from first names.
+- **Start from nothing:** a new copy of the repository, without a key or any setting, was ready in 5 minutes (about 800 MB downloaded) and scored 98.82 in Docker, p95 1.6 s. Tested on one laptop. Use `127.0.0.1`: on this Windows machine `localhost` adds 21 s to each call (E39).
 - **OCR sample:** 3 pages only. The vision model is more accurate on them, but can replace a word by another (section 1).
 - **Faithfulness:** checked as "every figure in a document answer appears in a cited passage" (0 of 49 failed). It is not a full groundedness judge.
 

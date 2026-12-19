@@ -5,7 +5,7 @@ Reranking (N6): a cross-encoder reads the question with each of the first RERANK
 "none" turns it off. At question time the model is only read from the local cache (fetch_reranker() downloads it when the
 documents are loaded); if it is not there, the merged order is kept and a single warning is logged.
 """
-import logging, os, re
+import logging, os, re, time
 from functools import lru_cache
 from psycopg_pool import ConnectionPool
 from rank_bm25 import BM25Okapi
@@ -21,6 +21,7 @@ STRATEGY = "structure"
 # Measured in benchmarks/eval_search.py: depth 8 and the first 500 characters keep almost all of the gain at under 1 s on CPU.
 RERANKER = os.getenv("RERANKER") or "BAAI/bge-reranker-v2-m3-int8"
 RERANK_DEPTH, RERANK_CHARS = 8, 500
+_depth = RERANK_DEPTH              # lowered by warm_up() on a slow machine
 _missing = set()                   # models that could not be loaded: not tried again
 log = logging.getLogger("search")
 
@@ -76,17 +77,34 @@ def fetch_reranker():
     """Download the reranker ahead of time (called when the documents are loaded)."""
     if RERANKER != "none": _cross_encoder(RERANKER, download=True)
 
+def depth_for(seconds):
+    """How many passages to rerank, from the time measured for RERANK_DEPTH of them. 0 = keep the merged order."""
+    return RERANK_DEPTH if seconds <= 1.5 else RERANK_DEPTH // 2 if seconds <= 5 else 0
+
+def warm_up():
+    """Load both models and measure the reranker on this machine: a slow processor gets fewer passages to read."""
+    global _depth
+    _depth = RERANK_DEPTH
+    question = "Combien de jours de congés payés puis-je reporter ?"
+    hits = search(question, RERANK_DEPTH)                # loads everything
+    if not hits[0].get("reranked"): return
+    times = []
+    for _ in range(2):
+        t = time.perf_counter(); rerank(question, hits); times.append(time.perf_counter() - t)
+    _depth = depth_for(min(times))
+    log.warning("reranker: %.1f s for %d passages on this machine, reading %d", min(times), RERANK_DEPTH, _depth)
+
 def rerank(question, hits, model=None):
     """Reorder the first RERANK_DEPTH hits by cross-encoder score; the rest keep their place."""
     model = model or RERANKER
-    if model == "none" or model in _missing or len(hits) < 2: return hits
+    if model == "none" or model in _missing or len(hits) < 2 or not _depth: return hits
     try:
-        head = hits[:RERANK_DEPTH]
+        head = hits[:_depth]
         scores = list(_cross_encoder(model).rerank(question, [h["content"][:RERANK_CHARS] for h in head]))
     except Exception as e:
         _missing.add(model); log.warning("reranker %s unavailable (%s): merged order kept", model, type(e).__name__); return hits
     order = sorted(range(len(head)), key=lambda i: -scores[i])
-    return [{**head[i], "score": round(float(scores[i]), 4), "reranked": True} for i in order] + hits[RERANK_DEPTH:]
+    return [{**head[i], "score": round(float(scores[i]), 4), "reranked": True} for i in order] + hits[len(head):]
 
 def search(question, k=10, strategy=STRATEGY, reranker=None):
     by_words, by_meaning = ranking_words(question, strategy), ranking_meaning(question, strategy)

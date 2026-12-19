@@ -59,3 +59,16 @@ def test_a_list_with_one_row_keeps_its_introduction():
     from nl2sql.answer import write
     result = {"columns": ["first_name", "last_name", "days"], "rows": [["Ana", "Test", 9]]}
     assert write(result, "Voici les jours restants :", "fr") == "Voici les jours restants :\n- Ana Test : 9"
+
+def test_manager_hears_that_nothing_is_recorded_for_their_own_team(monkeypatch):
+    """LEG-09: no review exists for this direct report. Someone outside the team is still refused, and pay always is."""
+    from nl2sql import answer as A
+    def ask(name, table="performance_reviews", column="rating"):
+        first, last = name
+        sql = f"SELECT r.{column} FROM {table} r JOIN employees e ON e.employee_id = r.employee_id WHERE e.first_name = '{first}' AND e.last_name = '{last}'"
+        monkeypatch.setattr(A, "_draft", lambda m: ({"sql": sql, "answer": "Note : {%s}." % column}, {"tokens_in": 1, "tokens_out": 1, "model": "fake", "text": ""}))
+        return A.answer_sql(f"Question sur {first} {last} ?", {"employee_id": 29, "role": "manager"})
+    mine = ask(("Amine", "Dubois"))
+    assert not mine["refused"] and mine["answer"] == A.TEXT["empty"]["fr"]
+    assert ask(("Claire", "Fournier"))["refused"]
+    assert ask(("Amine", "Dubois"), "current_salaries", "base_salary")["refused"]

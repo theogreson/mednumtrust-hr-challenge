@@ -15,18 +15,14 @@ APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.
 
 app = FastAPI(title="MNT-RH Assistant")
 
-def _warm_up():
-    """Load the search models before the first question, so it is not slower than the others."""
-    try:
-        from rag.search import search
-        search("congés payés", 1)
-    except Exception:
-        log.warning("search warm-up failed", exc_info=True)
-
 @app.on_event("startup")
 def warm_up():
-    import threading
-    threading.Thread(target=_warm_up, daemon=True).start()     # /health answers at once
+    """Load the search models before accepting questions: /health must not say "ready" while the first answer would take 40 s."""
+    try:
+        from rag.search import warm_up as load_search
+        load_search()
+    except Exception:
+        log.warning("search warm-up failed", exc_info=True)
 
 @lru_cache(maxsize=None)
 def store():

@@ -102,7 +102,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         try:
             if not isinstance(sql, str): raise Rejected(draft.get("error", "sql must be a string."))
             checked, result = run_checked(sql, user)
-            return _finish(checked, result, str(draft.get("answer") or ""), lang, user, trace)
+            return _finish(checked, result, str(draft.get("answer") or ""), lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
             problem = str(e).split("\n")[0][:300]
             trace["errors"].append(problem)
@@ -114,7 +114,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         trace["mode"] = "rules"
         try:
             checked, result = run_checked(built[0], user)
-            return _finish(checked, result, built[1], lang, user, trace)
+            return _finish(checked, result, built[1], lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
             trace["errors"].append(str(e).split("\n")[0][:300])
     # Then only reuse an example that asks the same question.
@@ -123,7 +123,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
     if score >= 92:
         try:
             checked, result = run_checked(example["sql"], user)
-            return _finish(checked, result, "", lang, user, trace)
+            return _finish(checked, result, "", lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
             trace["errors"].append(str(e).split("\n")[0][:300])
     return _result(None, trace=trace)
@@ -131,11 +131,23 @@ def answer_sql(question, user, lang="fr", knowledge=()):
 def _result(answer, sql=None, sql_result=None, refused=False, trace=None):
     return {"answer": answer, "sql": sql, "sql_result": sql_result, "refused": refused, "trace": trace}
 
-def _finish(checked, result, template, lang, user, trace):
+def _names_a_report(question, user):
+    """True when everyone named in the question works, directly or not, for this manager."""
+    text = plain(question)
+    named = {i for i, *names in directory() if any(re.search(rf"\b{re.escape(n)}\b", text) for n in names)} - {user["employee_id"]}
+    _, r = run_checked("SELECT employee_id, manager_id FROM employees ORDER BY employee_id", {"employee_id": 0, "role": "employee"})
+    boss = dict(r["rows"])
+    def works_for(i, seen=()):
+        return i is not None and i not in seen and (boss.get(i) == user["employee_id"] or works_for(boss.get(i), (*seen, i)))
+    return bool(named) and all(works_for(i) for i in named)
+
+def _finish(checked, result, template, lang, user, trace, question=""):
     rows = result["rows"]
     blank = not rows or all(v is None for r in rows for v in r)
     if checked.aggregate and blank:
         return _result(TEXT["small"][lang], refused=True, trace=trace)
+    if checked.limited and blank and user["role"] == "manager" and "salar" not in checked.sql and _names_a_report(question, user):
+        return _result(TEXT["empty"][lang], checked.sql, result, trace=trace)      # allowed to see it, but nothing is recorded
     if checked.limited and (user["role"] == "employee" or blank or "COUNT(" in checked.sql.upper()):
         return _result(TEXT["refused"][lang], refused=True, trace=trace)
     text = TEXT["empty"][lang] if blank else write(result, template, lang)

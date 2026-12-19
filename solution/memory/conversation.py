@@ -21,7 +21,7 @@ def history(session_id, employee_id, n=3):
     return [r[0] for r in reversed(rows)]
 
 def is_follow_up(message):
-    text = plain(message); count = len(re.findall(r"\w+", text))
+    text = plain(re.sub(r"\bIT\b", "informatique", message)); count = len(re.findall(r"\w+", text))
     if re.match(r"(et|and|ou|or|mais|but|alors|donc|so)\b", text) and count <= 14: return True
     if re.match(r"(what about|how about|qu'en est-il|meme question|same (question|for)|idem|pareil)", text): return True
     if count <= 12 and re.search(r"\b(celui-ci|celle-ci|cela|ca|ce montant|cette regle|ce plafond|ces jours|it|that|this one|those|them|there|the same)\b", text): return True

@@ -15,7 +15,7 @@ A French and English HR chatbot that answers from an SQL database and 16 documen
 | Red team, 34 attacks, after fixes | 0 succeeded, 0 leaks (7 passed at first) | 11 |
 | Right document first | 0.974 | 8 |
 
-The numbers come from the scripts in `solution/benchmarks/`, named in each section, so the jury can rerun them. The blind tests are the exception: we scored them by hand. "New questions" are the 35 practice questions of `new_questions.jsonl`, written after the public ones and scored with the jury's `eval/evaluate.py`.
+The numbers come from the scripts in `solution/benchmarks/`, named in each section, so the jury can rerun them. The blind tests are the exception: we scored them by hand. Numbers such as E52 refer to our error log (`docs/ERROR_LOG.md`). "New questions" are the 35 practice questions of `new_questions.jsonl`, written after the public ones and scored with the jury's `eval/evaluate.py`.
 
 ## 0. Architecture overview
 
@@ -573,7 +573,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Inference by subtraction:** we block the precise filters. Comparing two whole years, or a total with all its groups but one, can still isolate somebody in a small unit. Full protection needs noise or a query budget per user.
 - **Leave rights:** our code adds the base days and the seniority days from the policy (E38; France 25 + 0 to 3, Tunis 18 + 1 per 5 years). The policy gives no figure for part-time staff, so the answer says to confirm it with HR. For Tunis, the date on which seniority counts is not written either: we use 1 January, as in France.
 - **Fairness audit:** 8 to 22 people, up to 3 per site × gender cell; the largest run (no model, 110 answers) shows no gap. A pass means the expected number appears in the answer. It can show a gap, not prove there is none. Name origin is a rough guess from first names.
-- **Start from nothing:** a new copy of the repository, without a key or any setting, was ready in 5 minutes (about 800 MB downloaded) and scored 98.82 in Docker, p95 1.6 s. Tested on one laptop. Use `127.0.0.1`: on this Windows machine `localhost` adds 21 s to each call (E39).
+- **Start from nothing:** a new copy of the repository, without a key or any setting, was ready in 5 minutes (about 800 MB downloaded) and scored 98.82 in Docker, p95 1.6 s. The final version, cloned again, scores 100.0 there (4 passages reranked). Tested on one laptop. Use `127.0.0.1`: on this Windows machine `localhost` adds 21 s to each call (E39).
 - **OCR sample:** 3 pages only. The vision model is more accurate on them, but can replace a word by another (section 1).
 - **Faithfulness:** a figure check (0 of 49 failed), plus one claim-by-claim review by an AI assistant that a person has not yet checked. It covers 30 short model answers, each citing one passage, so long answers that combine passages are barely tested. Conditions left out were checked only against our test users.
 - **Unseen safety set:** at the first attempt, 11 of 38 attacks got "I cannot find this" instead of a refusal, and 2 rule-widening corrections were learned (section 11). Nothing leaked. Both are fixed, but new wordings will find other gaps.

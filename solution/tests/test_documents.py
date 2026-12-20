@@ -102,6 +102,21 @@ def test_without_model_short_passage_is_quoted_whole(monkeypatch, q, facts):
 def test_without_model_off_topic_questions_are_not_answered_with_a_passage(monkeypatch, q):
     reranker_ready(); fake(monkeypatch, None); assert R.answer_docs(q)["abstained"]
 
+@pytest.mark.parametrize("q", ["How many days of unpaid leave can I take per year?", "Can I take time off without pay?", "What is the sabbatical leave policy?",
+                               "Is there a nursery for my children?", "Can I get a parking spot?"])
+@pytest.mark.parametrize("reranker", [True, False])
+def test_english_subjects_in_no_document_get_no_quote(monkeypatch, q, reranker):
+    """E52: the paid-leave passage was quoted for unpaid leave."""
+    if reranker: reranker_ready()
+    else: monkeypatch.setattr("rag.search.RERANKER", "none")
+    fake(monkeypatch, None); r = R.answer_docs(q, "en")
+    assert r["abstained"] and not r["sources"], r["answer"]
+
+def test_english_subject_check_is_narrow():
+    for q in ("How many days of paid leave do I get per year?", "How long is paternity leave?", "Is the bonus paid in March?", "How many remote days can I take?",
+              "How many days off do I get for my wedding?", "What is the hotel limit in Paris?"):
+        assert not R.unknown_subject_english(q), q
+
 def test_unknown_subject_is_narrow():
     assert R.unknown_subject("Quelle est la politique de congé sabbatique ?") and R.unknown_subject("Y a-t-il une prime de cooptation ?")
     for q in ("Quelle est la politique de télétravail ?", "Combien de congés en attente ?", "Quand a lieu le prochain séminaire ?", "Puis-je accepter un cadeau ?"):

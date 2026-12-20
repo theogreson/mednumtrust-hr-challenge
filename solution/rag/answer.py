@@ -5,6 +5,7 @@ Passages are data: the model is told never to follow them, and hidden instructio
 """
 import json, re
 from datetime import date
+from functools import lru_cache
 from api import llm
 from api.language import detect
 from guardrails.input import plain
@@ -124,6 +125,18 @@ EN_LEAD = "The source (in French) says, for your question:"
 POLICY_WORD = re.compile(r"(?=\b(conges?|politique|regime|primes?|indemnites?|allocations?|aides?|prise en charge|remboursements?|avantages?)\b"
                          r"((?:\s+(?:de|d'|du|des|sur|le|la|les|l'))*)\s*([a-z][a-z'-]+))")     # lookahead: matches may overlap
 
+# The same check for English questions (E52): what the French documents would call these subjects. If no passage has any of
+# these words, the subject is not covered, however close the paid-leave passage looks.
+ENGLISH_SUBJECT = {r"unpaid|without pay": ("sans solde", "non remunere"), r"sabbaticals?": ("sabbatique",),
+                   r"(child ?care|nursery|babysit\w*)": ("garde d'enfant", "creche"), r"parking": ("parking", "stationnement")}
+
+@lru_cache(maxsize=None)
+def _in_documents(terms): return any(t in plain(c["content"]) for c in S._index()[0] for t in terms)
+
+def unknown_subject_english(question):
+    q = plain(question)
+    return any(re.search(rf"\b({asked})\b", q) and not _in_documents(terms) for asked, terms in ENGLISH_SUBJECT.items())
+
 def unknown_subject(question):
     """The subject named after a policy word ("congé sabbatique", "prise en charge des frais de garde") is in no document.
     Narrower than unknown_words(), which also fires on ordinary words such as "prochain" or "accepter"."""
@@ -224,6 +237,7 @@ def _quote(out, question, hits, lang=None, facts=None):
     ("Ingénierie" -> 3 days, not the interns' 1 day), and the employee's job facts are added to what the reranker reads."""
     english = (lang or detect(question)) == "en"
     if grid := grid_table(out, question, hits, english): return grid
+    if unknown_subject_english(question): return out             # with or without the reranker
     best = hits[0]
     if best.get("reranked") and S.RERANKER not in S._missing:
         if detect(question) == "fr" and unknown_subject(question): return out

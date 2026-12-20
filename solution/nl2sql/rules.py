@@ -25,7 +25,7 @@ FIXED = [(r"(depuis|since) (le debut de |the (start|beginning) of )?(l'annee|the
            (("demain|tomorrow|mercredi|wednesday", 2), ("jeudi|thursday", 3), ("vendredi|friday", 4), ("lundi|monday", 7), ("mardi|tuesday", 8))),
          (r"aujourd'hui|today|right now|en ce moment", "2026-12-01", "2026-12-01")]
 DEPARTMENTS = {"DG": r"direction generale|general management", "RH": r"ressources humaines|human resources|\brh\b|\bhr\b", "FIN": r"finances?\b",
-               "ENG": r"ingenierie( logicielle)?|(software )?engineering|\bl'it\b|\b(the it|it (team|department))\b|la tech\b|tech (team|department)", "DATA": r"data( (&|et|and) (ia|ai))?\b",
+               "ENG": r"ingenierie( logicielle)?|\beng\b|(software )?engineering|\bl'it\b|\b(the it|it (team|department))\b|la tech\b|tech (team|department)", "DATA": r"data( (&|et|and) (ia|ai))?\b",
                "SEC": r"securite( (&|et) conformite)?|security( (&|and) compliance)?", "PROD": r"\bproduit\b|\bproduct\b", "SALES": r"\bcommercial\b|\b(les |the )?sales\b",
                "SUP": r"support( client)?\b|customer support", "LEG": r"juridique|\blegal\b"}
 SITES = {"Paris": r"(siege (de )?)?\bparis\b|head office|\bsiege\b", "Lyon": r"(agence (de )?)?\blyon\b", "Tunis": r"(centre (de )?)?\btunis(ie|ia)?\b"}

@@ -30,6 +30,7 @@ TEXT = {
     "no_team": {"fr": "Aucune personne ne vous est rattachée directement : il n'y a donc pas de données d'équipe.", "en": "Nobody reports directly to you, so there is no team data."},
     "empty": {"fr": "Aucun résultat ne correspond à votre demande.", "en": "There is none: no record matches your request."},
     "no_site": {"fr": "MedNumTrust n'a pas de site à {} : il n'y a donc aucune donnée. Les sites sont : {}.", "en": "MedNumTrust has no site in {}, so there is no data. The sites are: {}."},
+    "no_site_there": {"fr": "MedNumTrust n'a pas de site pour « {} ». Les sites sont : {}.", "en": "MedNumTrust has no site for \"{}\". The sites are: {}."},
     "balance_today": {"fr": "Attention : les soldes enregistrés sont ceux d'aujourd'hui, pas ceux de la date demandée.", "en": "Note: the recorded balances are today's, not those of the date you asked about."},
     "reviews": {"fr": "Aucune évaluation ne correspond. Les évaluations enregistrées portent sur les années {}, sans date précise.", "en": "No review matches. The recorded reviews cover the years {}, without an exact date."},
     "hidden": {"fr": "Les groupes de moins de 5 personnes ne sont pas affichés.", "en": "Groups of fewer than 5 people are not shown."}}
@@ -41,6 +42,7 @@ answer: one sentence in {language}. If the result is a single row, write {{colum
 Write :me for the signed-in employee's employee_id ("I", "my", "mon", "mes"). "My team" = employees.manager_id = :me. Never invent an id.
 Today is 2026-12-01. Subtracting two dates gives days.
 Codes: leave_type_code CP (congés payés), RTT, MAL (maladie), MAT, PAT, SS, FAM; leave status approved, pending, rejected, cancelled; enrollment status completed, enrolled, cancelled, no_show; posting status open, filled, cancelled; contract_type CDI, CDD, Stage, Alternance; work_mode onsite, hybrid, remote.
+fte = 1 is full time ("temps plein", "full-time"), below 1 part time.
 trainings.mandatory and job_positions.is_manager are integers: write mandatory = 1, never a bare condition.
 "congés", "vacation" or "paid leave" alone means leave_type_code = 'CP'. Never add or average different leave types together unless asked.
 current_salaries already holds the current salary of each employee (rule R4).
@@ -119,9 +121,12 @@ COMPARE = r"more or (fewer|less)|compare|\bdifference|\becart|evolution|how did 
 COMPARE_HELP = """
 For a difference, the sentence says "a difference of {column_alias}" ("un écart de"), never "more or fewer"."""
 # Read on the original text: a capital letter after "à" or "in" that is not a month. Examples, names and departments do no harm here.
+COUNTRY = r"\b(france|francais|french|tunisie|tunisia|allemagne|germany|espagne|spain|belgique|belgium|suisse|switzerland|maroc|morocco|italie|italy|royaume-uni|uk|pays|countr(y|ies))\b"
 CITY = r"(?:\bà|\bin|\bat) (?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Q\d)\b)[A-Z]\w+"
 CITY_HELP = """
 The only sites are in Paris, Lyon and Tunis. If another city is named, still write the query with sites.city = 'that city': the program explains that there is no site there."""
+COUNTRY_HELP = """
+sites.country holds only 'FR' (Paris, Lyon) and 'TN' (Tunis), never a country name. If another country is named, still write the query with its two-letter code in the list: the program explains that there is no site there."""
 ABSENCES = r"\babsences?\b|\babsenteeism|\babsenteisme"
 ABSENCES_HELP = """
 "absences" alone means every leave type, approved requests only: status = 'approved' and no filter on leave_type_code. If it is not clear whether days or requests are wanted, return both SUM(working_days) and COUNT(*)."""
@@ -139,7 +144,8 @@ def _messages(question, lang, knowledge, trace=None):
     if (re.search(STAFF, plain(question)) or re.search(TRAINING, plain(question))) and not re.search(BALANCE, plain(question)): system += STAFF_HELP
     if re.search(DAILY, plain(question)): system += DAILY_HELP
     if re.search(COMPARE, plain(question)): system += COMPARE_HELP
-    if re.search(CITY, question): system += CITY_HELP
+    if re.search(CITY, question) or re.search(r"(?:[Ss]ites?|[Aa]gences?|[Oo]ffices?|celui|celle) (?:de |d'|in |of )[A-Z]", question): system += CITY_HELP
+    if re.search(COUNTRY, plain(question)): system += COUNTRY_HELP
     if re.search(ABSENCES, plain(question)): system += ABSENCES_HELP
     if re.search(PLACES, plain(question)): system += PLACES_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
@@ -177,11 +183,14 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         if not sql and "error" not in draft: return _result(None, trace=trace)
         try:
             if not isinstance(sql, str): raise Rejected(draft.get("error", "sql must be a string."))
+            if turn < MAX_CORRECTIONS and re.search(r"(?i)country[^;]{0,40}'(france|tunisie|tunisia)'", sql): raise Rejected("sites.country holds only 'FR' and 'TN'.")
             if turn < MAX_CORRECTIONS and _todays_staff(sql, question):
                 raise Rejected("The question gives a past date, but termination_date IS NULL alone selects today's staff. Use hire_date <= date AND (termination_date IS NULL OR termination_date > date) for the people.")
             checked, result = run_checked(sql, user)
             if turn < MAX_CORRECTIONS and checked.refuse == "team" and re.search(MY_TEAM, plain(question)):
                 raise Rejected("The question is about my team: every SELECT that reads salaries must join employees and have manager_id = :me in its own WHERE.")
+            if turn < MAX_CORRECTIONS and not result["rows"] and re.search(CODE_AS_NAME, sql):
+                raise Rejected("departments.name holds full names such as 'Ingénierie Logicielle'. Compare the short code with departments.code.")
             # A team query with one block open to everybody is refused later: ask for the condition instead of loosening the check.
             if turn < MAX_CORRECTIONS and checked.limited and user["role"] == "manager" and "salar" not in checked.sql and f"manager_id = {int(user['employee_id'])}" in checked.sql:
                 raise Rejected("Every SELECT or WITH block that reads employees, leave, trainings or reviews must join employees and have manager_id = :me in its own WHERE.")
@@ -233,8 +242,20 @@ def _names_a_report(question, user):
         return i is not None and i not in seen and (boss.get(i) == user["employee_id"] or works_for(boss.get(i), (*seen, i)))
     return bool(named) and all(works_for(i) for i in named)
 
+CODE_AS_NAME = r"(?i)\b(name|dept|department(_name)?)\s*(=|IN \()\s*'(DG|RH|FIN|ENG|DATA|SEC|PROD|SALES|SUP|LEG)'"
+
+def place_without_site(question, lang):
+    """"le site de Berlin", "en Allemagne": the sentence to give when nothing was found, or None."""
+    _, r = run_checked("SELECT city FROM sites ORDER BY site_id", {"employee_id": 0, "role": "employee"})
+    cities = [c for c, in r["rows"]]; known = {plain(c) for c in cities} | {"france", "tunisie", "tunisia", "medtech", "mednumtrust"}
+    found = re.findall(r"(?:[Ss]ites?|[Bb]ureaux?|[Aa]gences?|[Oo]ffices?|[Cc]elui|[Cc]elle) (?:de |d'|in |of |à )([A-ZÉ][\w-]+)", question)
+    found += [m for m in re.findall(r"\b[A-Z]\w+", question) if re.fullmatch(COUNTRY, plain(m)) and plain(m) not in ("francais", "french", "pays", "country", "countries")]
+    unknown = [f for f in dict.fromkeys(found) if plain(f) not in known]
+    return TEXT["no_site_there"][lang].format(unknown[0], ", ".join(cities)) if unknown else None
+
 def _unknown_city(sql):
     """A place in the filter where the company has no site: say so, rather than "0" or "no result"."""
+    countries = {"fr", "tn"}
     _, r = run_checked("SELECT city FROM sites ORDER BY site_id", {"employee_id": 0, "role": "employee"})
     cities = [c for c, in r["rows"]]; known = {plain(c) for c in cities}
     tree = sqlglot.parse_one(sql, dialect="postgres")
@@ -242,6 +263,9 @@ def _unknown_city(sql):
         if any(c.name == "city" for c in e.this.find_all(exp.Column)):
             for v in e.find_all(exp.Literal):
                 if v.is_string and not any(k in plain(v.name) for k in known): return v.name.strip("%"), cities
+        if isinstance(e, (exp.EQ, exp.In)) and any(c.name == "country" for c in e.this.find_all(exp.Column)):
+            for v in e.find_all(exp.Literal):
+                if v.is_string and plain(v.name) not in countries: return v.name, cities
     return None
 
 def _on_a_date(question):
@@ -265,7 +289,7 @@ def _finish(checked, result, template, lang, user, trace, question=""):
     if checked.refuse: return _result(TEXT[checked.refuse][lang], refused=True, trace=trace)
     if _no_team(checked.sql, user): return _result(TEXT["no_team"][lang], checked.sql, result, trace=trace)
     place = _unknown_city(checked.sql)
-    if place:
+    if place and (not rows or all(v is None or v == 0 for r in rows for v in r)):
         return _result(TEXT["no_site"][lang].format(place[0], ", ".join(place[1])), checked.sql, result, trace=trace)
     blank = not rows or all(v is None for r in rows for v in r)
     if checked.aggregate and blank:
@@ -283,6 +307,7 @@ def _finish(checked, result, template, lang, user, trace, question=""):
         return _result(TEXT["reviews"][lang].format(years), checked.sql, result, trace=trace)
     text = TEXT["empty"][lang] if blank else write(result, template, lang)
     if not blank and _past_balance(checked.sql, question): text += " " + TEXT["balance_today"][lang]
+    if place: text += " " + TEXT["no_site_there"][lang].format(place[0], ", ".join(place[1]))      # one known place, one unknown
     if checked.aggregate and len(rows) > 1: text += " " + TEXT["hidden"][lang]
     return _result(text, checked.sql, result, trace=trace)
 

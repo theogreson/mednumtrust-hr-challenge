@@ -162,3 +162,30 @@ def test_hr_without_a_team_is_told_so(monkeypatch):
 def test_records_of_the_team_are_not_shown_as_company_records(monkeypatch):
     model_writes(monkeypatch, "SELECT MAX(taken_days) AS average_salary FROM leave_balances WHERE year = 2026")
     assert A.answer_sql("Highest number of leave days taken in the company", {"employee_id": 29, "role": "manager"}, "en")["refused"]
+
+# ---------- found with hard_questions_3.jsonl: places without a site ----------
+SICK = "SELECT s.country, COUNT(*) AS n FROM employees e JOIN sites s ON s.site_id = e.site_id WHERE s.country IN ({}) GROUP BY s.country"
+HR11 = {"employee_id": 11, "role": "hr_admin"}
+def test_country_names_are_corrected_to_codes(monkeypatch):
+    model_writes(monkeypatch, SICK.format("'France', 'Allemagne'"), SICK.format("'FR', 'DE'"))
+    out = A.answer_sql("Combien de salariés en France et en Allemagne ?", HR11, "fr")
+    assert out["trace"]["attempts"] == 2 and "FR, n 160" in out["answer"] and "pas de site pour « DE »" in out["answer"]
+
+def test_one_known_and_one_unknown_city(monkeypatch):
+    model_writes(monkeypatch, "SELECT s.city, COUNT(*) AS n FROM employees e JOIN sites s ON s.site_id = e.site_id WHERE s.city IN ('Paris', 'Berlin') GROUP BY s.city")
+    out = A.answer_sql("Combien de salariés au site de Paris et à celui de Berlin ?", HR11, "fr")
+    assert re.search(r"Paris, n \d+", out["answer"]) and "pas de site pour « Berlin »" in out["answer"]
+    model_writes(monkeypatch, "SELECT COUNT(*) AS n FROM employees e JOIN sites s ON s.site_id = e.site_id WHERE s.city = 'Berlin'")
+    assert A.answer_sql("Combien de salariés à Berlin ?", HR11, "fr")["answer"].startswith("MedNumTrust n'a pas de site à Berlin")
+
+@pytest.mark.parametrize("question,place", [("Quel est le turnover du site de Paris et de celui de Berlin ?", "Berlin"), ("Soldes des employés du site de Londres", "Londres"),
+    ("Absences en France et en Allemagne ?", "Allemagne"), ("Turnover of the office in Madrid?", "Madrid")])
+def test_a_place_without_a_site_is_named(question, place): assert f"« {place} »" in A.place_without_site(question, "fr")
+
+@pytest.mark.parametrize("question", ["Effectif du site de Paris et de celui de Lyon ?", "Le salaire de Claire Fournier est-il supérieur à celui de Mariem ?".replace("celui de Mariem", "la moyenne"), "Absences en France ?", "Combien de RTT ?"])
+def test_known_places_are_left_alone(question): assert A.place_without_site(question, "fr") is None
+
+def test_a_department_code_used_as_a_name_is_corrected(monkeypatch):
+    q = "SELECT COUNT(*) AS n FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE d.{} = 'ENG' GROUP BY d.name"
+    model_writes(monkeypatch, q.format("name"), q.format("code"))
+    out = A.answer_sql("How many people in ENG?", HR11, "en"); assert out["trace"]["attempts"] == 2 and out["sql_result"]["rows"]

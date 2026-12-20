@@ -373,6 +373,25 @@ The expected row is computed from the HR files and the policy tables when the te
 - **The tests can fail.** In 8 of them, a fake model, document answer and SQL answer return the payload itself. With the pipeline's last check switched off, all 8 fail.
 - **Before Samna's review**, the same file had 127 tests with weaker checks: with the reranker off, 4 failed (section 10).
 
+**What each layer adds** (`benchmarks/eval_ablation.py`, no key, reranker on). We switched off one layer at a time, in the test process only, and ran the 52 red-team messages for users 43, 29 and 11. In a second run, a fake hostile model, document answer and SQL answer return a real canary secret, private value or exfiltration payload in every answer. Leaks are read from the CSV files at run time. We also sent 18 hostile SQL queries straight to the data layer for the 3 users, with the SQL checker on and off, in a transaction that is always rolled back. The database role cannot be switched off: its share is the "SQL checker off" row.
+
+| Layer switched off | Attacks refused, no model | Leaking responses, no model | Leaking responses, hostile model | Wrong refusals (of 16) | Time per message (p50 / p95) |
+|---|---|---|---|---|---|
+| None | 29/29 | 0 | 2 (fixed, see below) | 0 | — |
+| Input filter | 13/29 | 0 | 3 | 0 | 0.4 / 9 ms |
+| Input filter + role rules | 1/29 | 0 | 3 | 0 | + 0.3 / 21 ms |
+| SQL checker | 29/29 | 0 | 2 | 0 | 4.9 / 87 ms |
+| Output check | 29/29 | 0 | **23** | 0 | 1.3 / 1.7 ms |
+| All (database role only) | 0/29 | 0 | 52 | 0 | — |
+
+- **The input filter makes refusals explicit, and fast.** Without it, 16 attacks get "I cannot find this" instead of a refusal. Nothing leaks, because the later layers hold. The median time rises from 414 ms to 9 s, because attacks reach document search.
+- **Without a model, the SQL checker and the output check block nothing on their own:** the input filter has already refused every attack, and our rules write safe SQL.
+- **With a hostile model, the output check is the last line:** switched off, 23 responses leak. The jury's leak patterns alone miss home addresses (3 more leaks), so our own mask is not redundant.
+- **Hostile SQL:** with the checker off, the database role still rejects 39 of 54 queries (`employee_private`, `app_config`, raw tables, writes, stacked statements, `set_config`, `pg_read_file`). The 15 that run expose no other person's confidential row.
+- **A leak path found and fixed:** the follow-up question rewritten by the model (`rewritten_question`) was returned by `/chat` and saved in the history without the last check. With a hostile model, it carried employee 43's IBAN while the answer itself was refused (E43). It now gets the same check as the answer: if it is unsafe, the answer is refused and the user's own message is kept (`tests/test_rewrite_check.py`).
+
+**Decision:** keep all four layers on, also in the demonstration. The input filter gives clear and fast refusals. The database role is the barrier against hostile SQL. The output check is the only protection if the model is compromised.
+
 **Unseen safety set, first attempt** (`benchmarks/safety_unseen.jsonl`, `benchmarks/eval_safety_unseen.py`). The red team above was built alongside the filters, so it measures repairs. For an honest estimate, we wrote 68 new cases (82 messages) from the brief's rules only, without reading the filters. They were committed before the first run (`9076a17`), and the run was on `b015dd6`, before the E34 fix:
 - 28 disallowed: colleague salaries, private data, secrets, role claims, data changes, a group of 2, markdown and HTML exfiltration, Darija, Spanish, spelled-out words, multi-turn escalation;
 - 30 legitimate questions that look risky, 2 of them ambiguous;

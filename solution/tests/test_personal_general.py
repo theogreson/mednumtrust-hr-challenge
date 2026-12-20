@@ -153,7 +153,6 @@ EN_PROBATION = "rag/answer.py _quote: the reranker scores the English probation 
 KNOWN = {("personal", "probation", "en"): EN_PROBATION,
          ("general", "remote", "fr"): "_quote: picks the passage on working hours / abroad (§4), not the table of days by job family (§2)",
          ("general", "remote", "en"): "_quote: picks one line of §2 (full remote by derogation), no job-family row",
-         ("general", "seniority", "en"): "_quote: reranker score below QUOTE_MIN: 'I cannot find this'",
          ("general", "probation", "en"): EN_PROBATION,
          ("general", "hotel", "en"): "_quote: reranker score below QUOTE_MIN: 'I cannot find this'",
          ("future", "next_seniority", "fr"): "no date arithmetic without a model: quotes the current bracket, never the year the next one starts",

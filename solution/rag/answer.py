@@ -105,10 +105,13 @@ def grid_ask(question):
     return bool(re.search(GRID_ASK, q)) and not re.search(ONE_GRADE, q)
 
 def grid_table(out, question, hits, english):
-    """The pay grid asked for itself: quote the whole grid section, if one of the 3 best passages is it (rows starting with
-    "Grade:"). Checked before the reranker's threshold, which scores "What is the public salary grid?" at -7.8 on the French table."""
+    """The pay grid asked for itself: quote the whole grid section (rows starting with "Grade:") of a document the search put
+    among the 3 best. Checked before the reranker's threshold, which scores "What is the public salary grid?" at -7.8 on the
+    French table. The table is taken from that document, not from the ranking: in English the word search (E51) ranks the
+    grid PDF's prose sections first and its table 11th."""
     if not grid_ask(question): return None
-    for h in hits[:3]:
+    sources = {h["source_id"] for h in hits[:3]}
+    for h in [h for h in S._index()[0] if h["source_id"] in sources]:
         parts = _parts(h)[:20]
         if "|" in h["content"] and len(parts) <= GRID_PARTS and sum(plain(p).startswith("grade") for p in parts) >= 3:
             text = " ".join(parts)

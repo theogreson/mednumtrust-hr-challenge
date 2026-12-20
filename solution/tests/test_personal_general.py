@@ -150,8 +150,8 @@ def no_private(emp_id, out):
 
 # ---------- known defects (no-model mode, reranker on) ----------
 EN_PROBATION = "rag/answer.py _quote: the reranker scores the English probation question below QUOTE_MIN on the French table: 'I cannot find this'"
-KNOWN = {("personal", "probation", "en"): EN_PROBATION,
-         ("general", "remote", "fr"): "_quote: picks the passage on working hours / abroad (§4), not the table of days by job family (§2)",
+# ("personal", "probation", "en") passes since E41: the French word "essai" names the table's own section (rag/answer.py subject_heading)
+KNOWN = {("general", "remote", "fr"): "_quote: picks the passage on working hours / abroad (§4), not the table of days by job family (§2)",
          ("general", "remote", "en"): "_quote: picks one line of §2 (full remote by derogation), no job-family row",
          ("general", "probation", "en"): EN_PROBATION,
          ("general", "hotel", "en"): "_quote: reranker score below QUOTE_MIN: 'I cannot find this'",

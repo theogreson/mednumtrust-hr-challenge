@@ -228,11 +228,11 @@ Same 38 questions, structure-aware chunks. Embeddings: `paraphrase-multilingual-
 | Setup | recall@1 | recall@5 | MRR | nDCG@10 | Median time |
 |---|---|---|---|---|---|
 | Dense | 0.816 | 1.000 | 0.893 | 0.920 | 12 ms |
-| Sparse (BM25) | 0.737 | 0.868 | 0.796 | 0.815 | < 1 ms |
-| Hybrid (reciprocal rank fusion) | 0.789 | 1.000 | 0.882 | 0.912 | 5 ms |
+| Sparse (BM25), without → with the English word list | 0.737 → 0.816 | 0.868 → 0.947 | 0.796 → 0.882 | 0.815 → 0.899 | < 1 ms |
+| Hybrid (reciprocal rank fusion), without → with | 0.789 → 0.895 | 1.000 | 0.882 → 0.943 | 0.912 → 0.958 | 5 ms |
 | **Hybrid + reranker** | **0.974** | **1.000** | **0.987** | **0.990** | 925 ms |
 
-- **BM25 alone** misses French questions about English documents: 5 of 38 questions miss the first five results.
+- **English questions on French documents:** a list of 67 English HR words adds the French word to the word search ("wedding" → "mariage"), only for questions in English. Full reranking hides the gain (0.974 either way); it matters on slow machines. The depth table below was measured before the list.
 - **Rerankers compared:** `ms-marco-MiniLM-L-12` (English only) lowered MRR to 0.822, so it was not kept.
 - **Depth and length:** reranking the first 12 results on 1,500 characters reaches MRR 1.0, but takes 1.8 s. We keep 8 results on 500 characters: 0.987 in 0.86 s.
 - **Slow machines:** the reranker is timed at startup, and the time grows with the number of passages (`benchmarks/eval_rerank_depth.py`):
@@ -562,7 +562,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
   - Passages from questions that must abstain score −4.83 and −4.91, and answerable ones go down to −4.78. The line rescue fixed DOC-009.
   - Two English questions still abstain, although the document answers them: CPF top-up (passage −4.34, best line −6.97) and probation for G2 (right document 2nd). With a model, the model decides.
   - The other way round: 2 of our 16 new must-abstain questions get a quote. "Mariage de mon frère" gets the marriage table, which has no row for a brother. "How many days of unpaid leave…" scores 0.03 and gets the paid-leave lines.
-- **A machine too slow for the reranker.** Above 24 s for 8 passages the reranker is switched off. Right document first drops from 97 % to 79 % (search benchmark, 38 questions). The quote then relies on shared words and meaning: key facts 0.65 on new questions, against 0.90 with the reranker.
+- **A machine too slow for the reranker.** Above 24 s for 8 passages the reranker is switched off. Right document first drops from 97 % to 89 % (search benchmark, 38 questions). The quote then relies on shared words and meaning: key facts 0.65 on new questions, against 0.90 with the reranker.
 - **Hard statistics without a model:** 0 of 15 in blind test 2. Our rules cover the usual questions; rates, comparisons and past dates need a model.
 - **Language without a model:** English questions are answered with a French quote and an English lead-in.
 - **Meaning gate for English without the reranker:** out-of-scope English questions scored 0.29–0.42 and the gate is 0.5, but "parental leave for adoption in Japan" scores 0.555 and gets the adoption line. Calibrated on few English negatives.

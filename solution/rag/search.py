@@ -9,6 +9,7 @@ import logging, os, re, time
 from functools import lru_cache
 from psycopg_pool import ConnectionPool
 from rank_bm25 import BM25Okapi
+from api.language import detect
 from guardrails.input import plain
 from rag.embed import MODEL, embed_one
 
@@ -16,6 +17,14 @@ APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.
 STOP = set("le la les l un une des de du d et ou a au aux en dans pour par sur avec est sont que qui quel quelle quels quelles combien je j ai mon ma mes me moi vous votre vos nous notre il elle ce cette se s y n ne pas plus the a an of to in on for and or is are do does i my me you your how what which when who much many get have can".split())
 SAME = {"mensuel": "mois", "mensuelle": "mois", "mensuels": "mois", "annuelle": "annuel", "annuels": "annuel", "quotidien": "jour", "quotidienne": "jour",
         "journalier": "jour", "hebdomadaire": "semaine"}
+# English questions on French documents: the word search needs the French word too. General HR vocabulary, not our test questions.
+FRENCH = {k: v for line in """birth born=naissance; wedding marriage married=mariage; death funeral bereavement=deces; moving=demenagement; sick illness=maladie;
+leave holiday vacation=conge; holidays=jour ferie; remote telework home=teletravail; allowance=indemnite; expense=frais; refund reimbursed reimbursement=remboursement;
+meal lunch=repas; voucher=titre restaurant; flight plane=avion; mileage=kilometrique; car=vehicule; probation=essai; notice=preavis; resign resignation=demission;
+training course=formation; internship intern=stagiaire; apprentice=alternant; harassment=harcelement; password=mot passe; phishing=hameconnage; gift=cadeau;
+health=sante; insurance=mutuelle; glasses=optique; dental teeth=dentaire; family=famille; salary pay=salaire; payslip=bulletin paie; bonus=prime; raise=augmentation;
+overtime=heures supplementaires; seniority=anciennete; child children=enfant; maternity=maternite; paternity=paternite; unpaid=solde; council=cse; mobility=mobilite;
+apply=postuler; abroad=etranger; device=materiel; laptop=ordinateur; interview=entretien""".replace("\n", " ").split(";") for k, v in [line.strip().split("=")]}
 MIX = 60                           # usual constant of reciprocal rank fusion
 STRATEGY = "structure"
 # Measured in benchmarks/eval_search.py: depth 8 and the first 500 characters keep almost all of the gain at under 1 s on CPU.
@@ -49,9 +58,18 @@ def unknown_words(question):
     known = _index()[1].idf
     return [w for w in words(question) if len(w) >= 6 and w not in known]
 
+@lru_cache(maxsize=1)
+def _french():
+    return {w: words(v) for k, v in FRENCH.items() for w in words(k)}
+
+def with_french(question):
+    """The words of the question, plus the French HR words when it is in English ("car" or "course" mean something else in French)."""
+    found = words(question)
+    return found + [f for w in found for f in _french().get(w, [])] if detect(question) == "en" else found
+
 def ranking_words(question, strategy=STRATEGY):
     chunks, bm25 = _index(strategy)
-    scores = bm25.get_scores(words(question))
+    scores = bm25.get_scores(with_french(question))
     return [chunks[i]["chunk_id"] for i in sorted(range(len(chunks)), key=lambda i: -scores[i]) if scores[i] > 0]
 
 @lru_cache(maxsize=1)

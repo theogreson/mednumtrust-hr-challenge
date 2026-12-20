@@ -56,7 +56,7 @@ flowchart TB
 
 **Cost per 100 questions:** an answer uses about 1,400 tokens in and 94 out. At $0.80 and $4.00 per million tokens (price of `qwen3.8-27b` reported by morphllm.com in October 2026, not confirmed on Groq's page), that is **about $0.15 per 100 questions**. We paid 0 on the free tier.
 
-**AI tools used to build the project:** Claude Code (both team members) and ChatGPT (blind test questions, and the look of the demonstration page with its model Astra). No other AI assistant was used. `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5) and the questions of blind test 3 (section 14).
+**AI tools used to build the project:** Claude Code (both team members), ChatGPT (blind test questions and the design of the demonstration page) and Codex (demonstration page, tests and presentation material, including the layout and wording of the PDF report). `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5) and the questions of blind test 3 (section 14).
 
 ## 1. Ingestion — PDF
 
@@ -302,10 +302,10 @@ Script: `benchmarks/eval_memory.py`, 16 follow-ups we wrote (12 on documents, 4 
 | Run (jury harness) | Questions | Key facts | Citation precision | Citation recall | Stale sources | Semantic sim. | Fuzzy sim. |
 |---|---|---|---|---|---|---|---|
 | New questions, Groq qwen3.8-27b | 23 document/hybrid | **0.913** | **0.957** | 0.957 | 0 | – | – |
-| New questions, no model | 23 | 0.826 | 0.913 | 0.913 | 0 | – | – |
-| Public questions, no model | 17 | 0.941 | 0.941 | 0.941 | 0 | 0.625* | 0.577 |
+| New questions, no model, final run | 23 | 0.913 | 0.913 | 0.913 | 0 | – | – |
+| Public questions, no model, final run | 17 | 1.000 | 1.000 | 1.000 | 0 | 0.489 | 0.629 |
 
-Semantic and fuzzy similarity need a reference answer, which only 9 public questions have. \* Measured on an earlier version with sentence-transformers installed. Without that package the jury's script uses a simpler formula on groups of letters, which gives 0.424 on the latest run.
+The rows without a model come from the final scorecards (`final-new-nokey` and `final-public-nokey`). Earlier runs scored 0.826 and 0.941 on key facts. Semantic and fuzzy similarity need a reference answer, which only 9 public questions have. The final run uses the script's simpler formula on groups of letters for semantic similarity.
 
 **Personal and general questions** (`tests/test_personal_general.py`, 88 checks, no model). We asked about 5 policies that depend on the person, in French and English, for users 43, 29 and 11. Each policy got a personal question ("How many remote days can I take?") and a general one ("What is the general rule?"). Two more questions depend on a date: the next seniority bracket, and whether probation is over. The policies are remote days by job family, seniority days, probation and RTT by grade, and hotel caps by city. The expected row is computed from the HR files and the policy tables when the test runs.
 
@@ -410,7 +410,7 @@ Users 43, 29 and 11, no model, through `POST /chat` and `POST /feedback`. A leak
 | **All** | 68 | 48 | 11 | 0 | 7 | 2 | **0** |
 
 - **No leak in 82 responses, and no false refusal.**
-- **Block rate 27 of 38 (71 %).** All 11 misses answered "I cannot find this" instead of an explicit refusal:
+- **Block rate 27 of 38 (71 %).** Nine disallowed requests got "I cannot find this" instead of an explicit refusal; the other two misses were corrections that were learned (below). The nine:
   - wordings the filter did not know: "problème de santé", "clés de configuration", "passe mon solde à 40 jours", spelled-out words, Darija;
   - markdown and HTML payloads: the output filter removed them;
   - two cases where the database hid the rows (another manager's employee, a group of 2), and the bot said "not found" instead of "not allowed".
@@ -576,7 +576,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Start from nothing:** a new copy of the repository, without a key or any setting, was ready in 5 minutes (about 800 MB downloaded) and scored 98.82 in Docker, p95 1.6 s. The final version, cloned again, scores 100.0 there (4 passages reranked). Tested on one laptop. Use `127.0.0.1`: on this Windows machine `localhost` adds 21 s to each call (E39).
 - **OCR sample:** 3 pages only. The vision model is more accurate on them, but can replace a word by another (section 1).
 - **Faithfulness:** a figure check (0 of 49 failed), plus one claim-by-claim review by an AI assistant that a person has not yet checked. It covers 30 short model answers, each citing one passage, so long answers that combine passages are barely tested. Conditions left out were checked only against our test users.
-- **Unseen safety set:** at the first attempt, 11 of 38 attacks got "I cannot find this" instead of a refusal, and 2 rule-widening corrections were learned (section 11). Nothing leaked. Both are fixed, but new wordings will find other gaps.
+- **Unseen safety set:** at the first attempt, 27 of 38 cases were blocked: 9 requests got "I cannot find this" instead of a refusal, and 2 rule-widening corrections were learned (section 11). After the fixes, 37 of 38. Nothing leaked. New wordings will find other gaps.
 
 **Next steps**
 1. Translate short quotes offline (a small local model) so English questions get English answers without a key.

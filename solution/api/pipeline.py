@@ -104,7 +104,17 @@ def respond(message, user, session_id=None):
     out = _answer(question, user, lang, learned(question, user), likes.get("length"))
     out["rewritten_question"] = question
     if follow: out["trace"]["rewrite"] = follow
+    # The rewrite comes from a model, is returned by /chat and saved in the history: it gets the same last check as the answer.
+    bad = _unsafe(question) if question != message else []
+    if bad:
+        out["trace"]["blocked"] = out["trace"].get("blocked", []) + [f"rewrite:{b}" for b in bad]
+        out.update(answer=TEXT["restricted"][lang], refused=True, sql=None, sql_result=None, sources=[], retrieved=[], rewritten_question=message)
     return out
+
+def _unsafe(text):
+    """Why this text must not leave: private data, a secret, active code, a tag or an outside link, or a leak pattern."""
+    found = sorted({f["type"] for f in check_output(text).get("findings") or []}) if check_output else []
+    return found + [k for k, p in _patterns().items() if re.search(p, text, re.I)]
 
 def _answer(message, user, lang, knowledge, length=None):
     out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None, "sources": [],

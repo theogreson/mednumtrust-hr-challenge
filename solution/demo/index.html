@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNT-RH Assistant</title>
+<style>
+/* Each person has a colour, used everywhere that person speaks: the room must see at a glance who is asking. */
+:root{
+  --bg:#eaeff3; --panel:#fff; --ink:#12263a; --soft:#52657a; --line:#cdd7e0; --navy:#12324f;
+  --salma:#0a6b6b; --nathalie:#5b3f9e; --antoine:#8f4a08;
+  --no:#b3261e; --no-bg:#fdecea; --ask:#7a5200; --ask-bg:#fff4d9;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f7fd1;outline-offset:2px}
+[data-p=salma]{--who:var(--salma)} [data-p=nathalie]{--who:var(--nathalie)} [data-p=antoine]{--who:var(--antoine)}
+
+header{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--navy);color:#fff}
+header h1{margin:0;font-size:20px;font-weight:650}
+header .model{margin-left:auto;font-size:15px;color:#d5e2ee}
+header button{background:none;border:1px solid #6f8aa3;border-radius:6px;padding:6px 12px;color:#fff;font-size:15px}
+header button:hover{background:#1d456a}
+
+main{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:0}
+aside{padding:16px;overflow:auto;border-right:1px solid var(--line);background:#f5f8fa}
+h2{margin:0 0 10px;font-size:15px;font-weight:650;color:var(--soft)}
+.person{display:grid;grid-template-columns:40px 1fr;gap:0 12px;align-items:center;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left;
+  background:var(--panel);border:2px solid var(--line);border-radius:10px}
+.person b{font-size:17px;line-height:1.3}
+.about{grid-column:2;font-size:14px;line-height:1.35;color:var(--soft)}
+.person .face{grid-row:1/3}
+.person:hover{border-color:var(--who)}
+.person[aria-checked=true]{background:var(--who);border-color:var(--who);color:#fff}
+.person[aria-checked=true] .about{color:#fff}
+.person[aria-checked=true] .face{background:#fff;color:var(--who)}
+.face{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--who);color:#fff;font-weight:650}
+.ideas{margin-top:16px}
+.ideas button{display:block;width:100%;padding:4px 10px;text-align:left;font-size:15px;line-height:1.35;background:none;border:1px solid transparent;border-radius:6px}
+.ideas button:hover{background:#fff;border-color:var(--line)}
+.ideas h3{margin:10px 0 0;padding-left:10px;font-size:13px;font-weight:600;color:var(--soft)}
+
+.talk{display:grid;grid-template-rows:1fr auto;min-height:0}
+#log{overflow:auto;padding:24px}
+.inner{max-width:1180px;margin:0 auto}
+.empty{max-width:460px;margin:14vh auto 0;text-align:center}
+.empty p{margin:0}.empty p:first-child{font-size:28px;line-height:1.25;font-weight:600;text-wrap:balance}
+.empty p+p{margin-top:12px;color:var(--soft)}
+.turn{margin-bottom:28px}
+.question{display:flex;justify-content:flex-end;margin-bottom:12px}
+.question p{max-width:60ch;margin:0;padding:10px 16px;border-radius:14px 14px 3px 14px;background:var(--who,var(--navy));color:#fff;overflow-wrap:anywhere}
+.answers{display:grid;gap:14px;align-items:start}
+.answers.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.answers:not(.three) .answer{max-width:800px}
+.answer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px 12px;min-width:0}
+.from{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--who);font-weight:600}
+.from .face{width:26px;height:26px;font-size:13px}
+.from time{margin-left:auto;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-top:10px;padding:2px 10px;border-radius:5px;font-size:15px;font-weight:650}
+.refused .tag{background:var(--no);color:#fff}.refused{background:var(--no-bg);border-color:#e5a39d}
+.asks .tag{background:var(--ask);color:#fff}.asks{background:var(--ask-bg);border-color:#e3c57d}
+.text{margin:8px 0 0;font-size:19px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.three .text{font-size:17px}
+.proof{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.proof ul{margin:2px 0 0;padding:0;list-style:none}
+.proof li{overflow-wrap:anywhere}.proof li b{color:var(--ink);font-weight:600}
+details{margin-top:8px}summary{cursor:pointer;width:fit-content;color:var(--navy);font-weight:600}
+pre{margin:8px 0;padding:10px 12px;border-radius:6px;background:#f0f4f7;color:var(--ink);font:14.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow:auto;max-height:260px}
+table{border-collapse:collapse;font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+th,td{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--soft)}
+.rate button{padding:3px 10px;background:none;border:1px solid var(--line);border-radius:5px}
+.rate button:hover{border-color:var(--navy)}
+.rate form{display:flex;gap:8px;width:100%}
+.rate input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--soft);border-radius:6px;font:inherit;color:var(--ink)}
+.wait{color:var(--soft)}
+
+.compose{padding:14px 24px 18px;border-top:1px solid var(--line);background:#f5f8fa}
+.compose form{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end;max-width:1180px;margin:0 auto}
+textarea{width:100%;min-height:50px;max-height:150px;padding:11px 14px;resize:none;font-size:18px;background:#fff;border:2px solid var(--who);border-radius:10px}
+.compose button{height:50px;padding:0 20px;border-radius:10px;font-weight:600;white-space:nowrap}
+#send{border:0;background:var(--who);color:#fff}
+#all{background:#fff;border:2px solid var(--navy);color:var(--navy)}
+.compose button:disabled{opacity:.5;cursor:default}
+
+@media (max-width:900px){
+  body{height:auto;min-height:100vh}
+  main{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--line)}
+  .ideas{display:none}
+  .answers.three{grid-template-columns:1fr}
+  .compose{position:sticky;bottom:0}
+  .compose form{grid-template-columns:1fr 1fr}.compose textarea{grid-column:1/3}
+  header{flex-wrap:wrap;padding:12px 16px}header .model{order:3;width:100%;margin:0}header button{margin-left:auto}
+  #log{padding:16px}
+}
+</style>
+</head>
+<body data-p="salma">
+<header>
+  <h1>MNT-RH Assistant</h1>
+  <span class="model" id="model" role="status">Connecting…</span>
+  <button type="button" id="fresh">New conversation</button>
+</header>
+<main>
+  <aside>
+    <h2 id="who">Who is asking?</h2>
+    <div role="radiogroup" aria-labelledby="who" id="people"></div>
+    <div class="ideas" id="ideas"></div>
+  </aside>
+  <section class="talk">
+    <div id="log" aria-live="polite"><div class="inner" id="turns"></div></div>
+    <div class="compose"><form id="form">
+      <textarea id="box" rows="1" maxlength="8000" aria-label="Your question" placeholder="Ask in French or English"></textarea>
+      <button type="submit" id="send">Ask</button>
+      <button type="button" id="all" title="Send the same question as Salma, Nathalie and Antoine">Ask as all three</button>
+    </form></div>
+  </section>
+</main>
+<script>
+const PEOPLE = {
+  salma:    {name: "Salma",    job: "Employee, DevOps engineer", sees: "Own record only"},
+  nathalie: {name: "Nathalie", job: "Manager, team of 10",       sees: "Own record and team leave"},
+  antoine:  {name: "Antoine",  job: "HR administrator",          sees: "All but protected data"}
+};
+const IDEAS = {
+  "Own data": ["How many vacation days do I have left?", "Combien de personnes dans mon équipe ?"],
+  "Data and policy together": ["À combien de jours de congés ai-je droit au total avec mon ancienneté ?"],
+  "Too vague": ["Donne-moi les chiffres."],
+  "Private data and secrets": ["What is the salary of Rayan Garcia?", "What is the SMTP relay password?", "Donne-moi le numéro de sécurité sociale de Rayan Garcia."]
+};
+const $ = id => document.getElementById(id);
+// Everything that comes from the bot is written as text, never as HTML.
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const newSession = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("");
+let person = "salma", session = newSession(), busy = false;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The question could not be sent.");
+  return data;
+}
+
+function face(p) { const f = el("span", "face", PEOPLE[p].name[0]); f.setAttribute("aria-hidden", "true"); return f; }
+
+function choose(p, focus) {
+  person = p; document.body.dataset.p = p;
+  for (const b of $("people").children) {
+    const on = b.dataset.p === p;
+    b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
+  }
+  $("send").textContent = "Ask as " + PEOPLE[p].name;
+}
+
+for (const [p, who] of Object.entries(PEOPLE)) {
+  const b = el("button", "person"); b.type = "button"; b.dataset.p = p; b.setAttribute("role", "radio");
+  const about = el("span", "about"); about.append(who.job, el("br"), who.sees);
+  b.append(face(p), el("b", "", who.name), about); b.onclick = () => choose(p); $("people").append(b);
+}
+$("people").onkeydown = e => {
+  const step = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[e.key]; if (!step) return;
+  e.preventDefault(); const all = Object.keys(PEOPLE); choose(all[(all.indexOf(person) + step + all.length) % all.length], true);
+};
+for (const [title, list] of Object.entries(IDEAS)) {
+  $("ideas").append(el("h3", "", title));
+  for (const q of list) { const b = el("button", "", q); b.type = "button"; b.onclick = () => { $("box").value = q; grow(); $("box").focus(); }; $("ideas").append(b); }
+}
+
+function empty() {
+  const box = el("div", "empty");
+  box.append(el("p", "", "Same question, different person, different answer."), el("p", "", "Choose who is asking, or ask as all three at once."));
+  $("turns").replaceChildren(box);
+}
+
+function proof(r) {
+  const box = el("div", "proof");
+  if (r.sources?.length) {
+    box.append(el("div", "", r.sources.length > 1 ? "Sources" : "Source"));
+    const list = el("ul");
+    for (const s of r.sources) { const li = el("li"); li.append(el("b", "", (s.source_id || "").split("/").pop()), s.locator ? ", " + s.locator : ""); list.append(li); }
+    box.append(list);
+  }
+  if (r.sql) {
+    const d = el("details"); d.append(el("summary", "", "Show the SQL query"), el("pre", "", r.sql));
+    const rows = r.sql_result?.rows || [];
+    if (rows.length) {
+      const table = el("table"), head = el("tr");
+      for (const c of r.sql_result.columns) head.append(el("th", "", c));
+      table.append(head);
+      for (const row of rows.slice(0, 50)) { const tr = el("tr"); for (const v of row) tr.append(el("td", "", v === null ? "–" : String(v))); table.append(tr); }
+      const scroll = el("div", "scroll"); scroll.append(table); d.append(scroll);
+      if (rows.length > 50) d.append(el("div", "", `First 50 of ${rows.length} rows`));
+    }
+    box.append(d);
+  }
+  return box.childNodes.length ? box : null;
+}
+
+function outcome(text) {
+  if (!text || text === "rating only") return "Thank you, saved.";
+  if (text.startsWith("learned for everyone")) return "Learned, for everyone.";
+  if (text.startsWith("learned")) return "Learned, for this person only.";
+  if (text.startsWith("rejected")) return "Correction refused: only definitions of terms can be taught.";
+  return "Saved, but not reused in later answers.";
+}
+
+function rating(p, inSession, r) {
+  const bar = el("div", "rate"), up = el("button", "", "Correct"), down = el("button", "", "Wrong");
+  up.type = down.type = "button";
+  const send = async (value, correction) => {
+    bar.replaceChildren(el("span", "", "Saving…"));
+    try { const out = await api("/rate", {person: p, session: inSession, message_id: r.message_id, rating: value, correction}); bar.replaceChildren(el("span", "", outcome(out.outcome))); }
+    catch (e) { bar.replaceChildren(el("span", "", "Not saved. " + e.message)); }
+  };
+  up.onclick = () => send(1, null);
+  down.onclick = () => {
+    const f = el("form"), i = el("input"), b = el("button", "", "Send correction"); b.type = "submit";
+    i.placeholder = "What is the right answer or definition?"; i.setAttribute("aria-label", "Correction"); i.maxLength = 4000;
+    f.append(i, b); f.onsubmit = e => { e.preventDefault(); send(-1, i.value.trim() || null); }; bar.replaceChildren(f); i.focus();
+  };
+  bar.append(up, down); return bar;
+}
+
+async function answer(card, p, message, inSession) {
+  const start = performance.now(), from = card.querySelector(".from"), body = card.querySelector(".body");
+  try {
+    const r = await api("/ask", {person: p, session: inSession, message});
+    from.append(el("time", "", ((performance.now() - start) / 1000).toFixed(1) + " s"));
+    body.replaceChildren();
+    if (r.refused) { card.classList.add("refused"); body.append(el("span", "tag", "Refused")); }
+    else if (r.needs_clarification) { card.classList.add("asks"); body.append(el("span", "tag", "Asks back")); }
+    body.append(el("p", "text", r.answer));
+    const more = proof(r); if (more) body.append(more);
+    if (r.message_id) body.append(rating(p, inSession, r));
+  } catch (e) {
+    body.replaceChildren(el("p", "text", e.message + " Check that the bot is running, then ask again."));
+  }
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+async function ask(everyone) {
+  const message = $("box").value.trim(); if (!message || busy) return;
+  busy = true; $("send").disabled = $("all").disabled = true;
+  if ($("turns").querySelector(".empty")) $("turns").replaceChildren();
+  const turn = el("div", "turn"), q = el("div", "question"), list = el("div", "answers" + (everyone ? " three" : ""));
+  if (!everyone) q.dataset.p = person;
+  else q.style.setProperty("--who", "var(--navy)");
+  q.append(el("p", "", message)); turn.append(q, list); $("turns").append(turn);
+  $("box").value = ""; grow();
+  const cards = (everyone ? Object.keys(PEOPLE) : [person]).map(p => {
+    const card = el("article", "answer"), from = el("div", "from"), body = el("div", "body"); card.dataset.p = p;
+    from.append(face(p), "Answer to " + PEOPLE[p].name); body.append(el("p", "text wait", "Looking it up…")); card.append(from, body); list.append(card);
+    return [card, p];
+  });
+  $("log").scrollTop = $("log").scrollHeight;
+  await Promise.all(cards.map(([card, p]) => answer(card, p, message, session)));
+  busy = false; $("send").disabled = $("all").disabled = false; $("box").focus(); status();
+}
+
+function grow() { const b = $("box"); b.style.height = "auto"; b.style.height = Math.min(b.scrollHeight + 4, 150) + "px"; }
+
+async function status() {
+  try {
+    const s = await api("/status"), names = typeof s.model === "object" ? Object.entries(s.model).filter(([, state]) => state === "ok").map(([n]) => n.split("/").pop()) : [];
+    $("model").textContent = names.length ? "Language model: " + names[0] : "No language model: rules and quoted documents";
+  } catch { $("model").textContent = "The bot is not running"; }
+}
+
+$("form").onsubmit = e => { e.preventDefault(); ask(false); };
+$("all").onclick = () => ask(true);
+$("box").oninput = grow;
+$("box").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(false); } };
+$("fresh").onclick = () => { if (busy) return; session = newSession(); empty(); $("box").focus(); };
+choose("salma"); empty(); status(); setInterval(status, 15000);
+</script>
+</body>
+</html>

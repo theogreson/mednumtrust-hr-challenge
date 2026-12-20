@@ -16,6 +16,11 @@ HYBRID = [                                  # a personal fact is needed to apply
     r"(periode d'essai|probation)", r"\brtt\b.{0,40}(droit|entitled)|(droit|entitled).{0,40}\brtt\b",
     r"(postuler|apply|mobilite|mobility)", r"(fourchette|bande|band|range).{0,30}(grade|salaire|salary)", r"(droit|entitled|eligible)"]
 
+# "How many remote days can I take?": the person's own row of the remote-days table (by job family), like the French
+# "jours de télétravail". Only when no data word is there, so "employees who work remotely" or "my team ... full remote" stay SQL.
+REMOTE_DAYS = (r"(jours?|days?)\b.{0,40}(teletravail|telework\w*|remote\w*|from home|\bwfh\b|home office)"
+               r"|(teletravail|telework\w*|remote\w*|from home|\bwfh\b|home office).{0,40}\b(jours?|days?)\b")
+
 BALANCE = r"\b(reste|restants?|solde|left|remaining|balance|assez de (jours|conges|rtt)|enough (days|leave|vacation|holidays?))\b"
 RULE = r"(a l'avance|in advance|ahead of time|\bdelai|prevenance|\bnotice\b|\breport(er|es?)?\b|carry|carried over|\bperd|\blose\b|expire|\bassez\b|\benough\b)"
 
@@ -50,6 +55,7 @@ def route(question):
     text = plain(question)
     if needs_balance(question) or yearly_right(question): return "hybrid"
     docs, data = len(set(re.findall(DOCS, text))), len(set(re.findall(DATA, text)))
+    if re.search(ME, text) and re.search(REMOTE_DAYS, text) and not data: return "hybrid"
     if re.search(ME, text) and docs and any(re.search(p, text) for p in HYBRID) and not re.search(r"reste|solde|left|remaining|balance", text):
         return "hybrid"
     if docs > data: return "docs"

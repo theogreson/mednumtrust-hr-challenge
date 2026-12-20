@@ -77,7 +77,7 @@ def health(response: Response):
         return {"ok": False, "database": False}
     return {"ok": True, "database": True, "passages": passages, "model": llm.status(),
             "reranker": "none" if search.RERANKER == "none" or search.RERANKER in search._missing else search.RERANKER,
-            "passages_reranked": search._depth}
+            "passages_reranked": search._depth, "reranker_depth": search._depth, "depth_source": search._depth_source}
 
 @app.post("/chat")
 def chat(req: ChatIn):

@@ -51,3 +51,10 @@ def test_health_says_what_works(monkeypatch):
     assert r.status_code == 200 and body["ok"] and body["passages"] > 100 and {"model", "reranker", "passages_reranked"} <= body.keys()
     def broken(): raise psycopg.OperationalError("down")
     monkeypatch.setattr(main, "store", broken); r = client.get("/health"); assert r.status_code == 503 and not r.json()["ok"]
+
+@pytest.mark.parametrize("depth,source", [(8, "setting"), (0, "timed")])
+def test_health_shows_reranker_depth_and_its_source(monkeypatch, depth, source):
+    from rag import search
+    monkeypatch.setattr(search, "_depth", depth); monkeypatch.setattr(search, "_depth_source", source)
+    body = client.get("/health").json()
+    assert body["ok"] is True and (body["reranker_depth"], body["depth_source"], body["passages_reranked"]) == (depth, source, depth)

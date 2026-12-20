@@ -72,3 +72,40 @@ def test_english_questions_also_search_french_words():
     french = "Les frais de course en taxi, car il est tard"  # "course" and "car" are French words here: nothing added
     assert with_french(french) == words(french)
     assert any(h["chunk_id"].endswith("Politique_Conges_Absences_2026.pdf#4") for h in search("How many days off do I get for my wedding?", 6))
+
+# R14: RERANK_DEPTH in .env fixes the depth, so a machine busy at startup cannot choose 0.
+def _counting(monkeypatch, seconds):
+    timed = []
+    monkeypatch.setattr(S, "_depth", S._depth); monkeypatch.setattr(S, "_depth_source", S._depth_source)   # restored after the test
+    def fake_rerank(question, hits, model=None):
+        timed.append(1); clock.append(clock[-1] + seconds); return hits
+    clock = [0.0]
+    monkeypatch.setattr(S, "search", lambda q, k=10, *a, **kw: [{**HITS[0], "reranked": True}] + HITS[1:k])
+    monkeypatch.setattr(S, "rerank", fake_rerank)
+    monkeypatch.setattr(S.time, "perf_counter", lambda: clock[-1])
+    return timed
+
+def test_rerank_depth_setting_skips_the_timing(monkeypatch):
+    timed = _counting(monkeypatch, 58.6)                    # the busy startup of R14 would choose 0
+    monkeypatch.setenv("RERANK_DEPTH", "4")
+    S.warm_up()
+    assert (S._depth, S._depth_source, timed) == (4, "setting", [])
+
+@pytest.mark.parametrize("value", ["", "  ", "5", "huit"])
+def test_empty_or_wrong_rerank_depth_keeps_the_timing(monkeypatch, value):
+    timed = _counting(monkeypatch, 58.6)
+    monkeypatch.setenv("RERANK_DEPTH", value)
+    S.warm_up()
+    assert (S._depth, S._depth_source, len(timed)) == (0, "timed", 2)
+
+def test_rerank_depth_zero_is_a_valid_setting(monkeypatch):
+    timed = _counting(monkeypatch, 0.5)
+    monkeypatch.setenv("RERANK_DEPTH", "0")
+    S.warm_up()
+    assert (S._depth, S._depth_source, timed) == (0, "setting", [])
+
+def test_no_setting_and_fast_machine_reads_8(monkeypatch):
+    timed = _counting(monkeypatch, 0.5)
+    monkeypatch.delenv("RERANK_DEPTH", raising=False)
+    S.warm_up()
+    assert (S._depth, S._depth_source, len(timed)) == (8, "timed", 2)

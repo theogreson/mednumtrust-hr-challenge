@@ -6,7 +6,7 @@
 The page offers three fictional employees of the challenge data in place of a login. The browser sends a name from this list, never
 an employee number or a role. A real company would put its own single sign-on here. The page listens on this computer only.
 """
-import os
+import os, time
 from pathlib import Path
 from typing import Literal
 import httpx
@@ -51,7 +51,9 @@ def page():
     return HTMLResponse(Path(__file__).with_name("index.html").read_text(encoding="utf-8"), headers=HEADERS)
 
 @app.post("/ask")
-def ask(q: Ask): return call("POST", "/chat", {**identity(q), "message": q.message})
+def ask(q: Ask):
+    start = time.perf_counter()
+    return {**call("POST", "/chat", {**identity(q), "message": q.message}), "seconds": round(time.perf_counter() - start, 2)}
 
 @app.post("/rate")
 def rate(q: Rate):

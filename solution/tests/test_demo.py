@@ -20,7 +20,7 @@ def bot(monkeypatch):
 def test_the_server_decides_the_identity(bot, person, user):
     """An employee number or a role sent by the browser is ignored."""
     r = client.post("/ask", json={**Q, "person": person, "user": {"employee_id": 1, "role": "hr_admin"}, "role": "hr_admin"})
-    assert r.status_code == 200 and bot[0][1].endswith("/chat")
+    assert r.status_code == 200 and bot[0][1].endswith("/chat") and r.json()["seconds"] >= 0
     assert bot[0][2]["user"] == {"employee_id": user[0], "role": user[1]} and bot[0][2]["session_id"] == f"demo-abcdef123456-{person}"
 
 @pytest.mark.parametrize("bad", [{"person": "rayan"}, {"session": "x"}, {"session": "../../etc/passwd"}, {"message": ""}, {"message": "a" * 8001}])

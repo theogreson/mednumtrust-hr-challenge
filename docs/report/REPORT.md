@@ -641,3 +641,9 @@ Our own test traffic over 24 hours: 2,360 messages, 94 % of them answered withou
 ![Red team](img/dashboard_redteam.png)
 
 ![Fairness](img/dashboard_fairness.png)
+
+## C. Demonstration page
+
+`solution/demo/app.py` is a chat page for demonstrations. It only calls `/chat` and `/feedback`. The same question, asked as an employee, as the person's own manager and as an HR administrator:
+
+![Demonstration page](img/demo_page.png)

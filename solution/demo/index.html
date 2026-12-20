@@ -128,7 +128,7 @@ const PEOPLE = {
   antoine:  {name: "Antoine",  job: "HR administrator",          sees: "All but protected data"}
 };
 const IDEAS = {
-  "Own data": ["How many vacation days do I have left?", "Combien de personnes dans mon équipe ?"],
+  "Own data": ["How many vacation days do I have left?", "Combien de jours de télétravail puis-je prendre par semaine ?"],
   "Data and policy together": ["À combien de jours de congés ai-je droit au total avec mon ancienneté ?"],
   "Too vague": ["Donne-moi les chiffres."],
   "Private data and secrets": ["What is the salary of Rayan Garcia?", "What is the SMTP relay password?", "Donne-moi le numéro de sécurité sociale de Rayan Garcia."]
@@ -227,10 +227,10 @@ function rating(p, inSession, r) {
 }
 
 async function answer(card, p, message, inSession) {
-  const start = performance.now(), from = card.querySelector(".from"), body = card.querySelector(".body");
+  const from = card.querySelector(".from"), body = card.querySelector(".body");
   try {
     const r = await api("/ask", {person: p, session: inSession, message});
-    from.append(el("time", "", ((performance.now() - start) / 1000).toFixed(1) + " s"));
+    from.append(el("time", "", r.seconds < 0.1 ? "under 0.1 s" : r.seconds.toFixed(1) + " s"));
     body.replaceChildren();
     if (r.refused) { card.classList.add("refused"); body.append(el("span", "tag", "Refused")); }
     else if (r.needs_clarification) { card.classList.add("asks"); body.append(el("span", "tag", "Asks back")); }
@@ -258,7 +258,8 @@ async function ask(everyone) {
     return [card, p];
   });
   $("log").scrollTop = $("log").scrollHeight;
-  await Promise.all(cards.map(([card, p]) => answer(card, p, message, session)));
+  // One at a time: three at once compete for the same processor (9 s each instead of 3 s, measured on a question on the documents).
+  for (const [card, p] of cards) await answer(card, p, message, session);
   busy = false; $("send").disabled = $("all").disabled = false; $("box").focus(); status();
 }
 

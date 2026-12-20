@@ -131,6 +131,18 @@ def test_yearly_right_comes_from_the_policy(question, way):
     from api.router import route
     assert route(question) == way
 
+@pytest.mark.parametrize("question, way", [   # R8 / E42: one's own remote days need the job family (hybrid), in English as in French
+    ("How many remote days can I take?", "hybrid"), ("Remote days: how many can I take per week?", "hybrid"),
+    ("How many days can I work remotely per week?", "hybrid"), ("How many WFH days do I get?", "hybrid"),
+    ("How many home office days can I take?", "hybrid"), ("How many days of telework am I entitled to?", "hybrid"),
+    ("Combien de jours de télétravail puis-je prendre ?", "hybrid"),
+    ("How many employees work remotely?", "sql"), ("list my team members who are full remote", "sql"),
+    ("How many employees are full remote by site?", "sql"), ("Who in my team works remotely?", "sql"),
+    ("What is the remote work policy?", "docs")])
+def test_own_remote_days_need_the_job_family(question, way):
+    from api.router import route
+    assert route(question) == way
+
 def test_without_a_model_a_statistic_is_not_answered_by_a_policy(no_model):
     r = pipeline.respond("What percentage of active employees in each department had completed their mandatory training by June 30, 2026?", {"employee_id": 11, "role": "hr_admin"})
     assert r["sources"] == [] and "cannot find" in r["answer"]

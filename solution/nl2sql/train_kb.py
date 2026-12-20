@@ -36,8 +36,9 @@ def ask(system, user, sample=None, max_tokens=4000):
         out = llm.complete([{"role": "system", "content": system}, {"role": "user", "content": user}], json=True, max_tokens=max_tokens, timeout=60, sample=sample)
         if out:
             if not out["cached"]: time.sleep(max(0, (out["tokens_in"] + out["tokens_out"]) / 8000 * 60 - (time.time() - start) + 2))
-            try: return json.loads(out["text"]), out
-            except ValueError: print("unreadable answer, asking again"); sample = (sample or 0) + 100; continue
+            data = llm.read_json(out["text"])
+            if data is not None: return data, out
+            print("unreadable answer, asking again"); sample = (sample or 0) + 100; continue
         print("no model, waiting"); time.sleep(20)
     sys.exit("no usable answer")
 

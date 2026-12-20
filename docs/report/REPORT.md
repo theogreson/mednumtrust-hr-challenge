@@ -561,6 +561,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Language without a model:** English questions are answered with a French quote and an English lead-in.
 - **Meaning gate for English without the reranker:** out-of-scope English questions scored 0.29–0.42 and the gate is 0.5, but "parental leave for adoption in Japan" scores 0.555 and gets the adoption line. Calibrated on few English negatives.
 - **Free Groq tier:** 100 requests a day and 8,000 tokens a minute per model. Back to back, the score fell from 73.84 to 56.25, because answers fell back to the no-model mode.
+- **Other model providers:** tested with a simulated API only (refused options, wrong key, unknown model). `/health` shows which model answers (E46).
 - **Answers that vary:** the same model can fail a question it got right a few minutes before (backup model, question 3 of blind test 2). A single run hides this.
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
 - **Inference by subtraction:** we block the precise filters. Comparing two whole years, or a total with all its groups but one, can still isolate somebody in a small unit. Full protection needs noise or a query budget per user.

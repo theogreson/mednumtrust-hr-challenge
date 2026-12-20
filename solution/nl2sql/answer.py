@@ -149,14 +149,19 @@ def _messages(question, lang, knowledge, trace=None):
     shots = "\n".join(f"Q: {e['question']}\nSQL: {e['sql']}" for e in found)
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Similar examples:\n{shots}\n\nQuestion: {question}"}]
 
+def _problem(error):
+    """What the model is told. A database message can quote a value ('invalid input syntax for integer: "..."'), so only
+    errors about the query itself (SQLSTATE class 42: unknown column, syntax, types) keep their text."""
+    if isinstance(error, Rejected): return str(error).split("\n")[0][:300]
+    code = getattr(error, "sqlstate", None) or "unknown"
+    if code.startswith("42"): return str(error).split("\n")[0][:300]
+    return {"57014": "the query is too slow: make it simpler.", "22012": "division by zero: use NULLIF.",
+            "21000": "a subquery returns several rows: use IN or an aggregate."}.get(code, f"the database refused the query (code {code}). Check types, casts and dates.")
+
 def _draft(messages):
     out = llm.complete(messages, json=True, max_tokens=1500)
     if out is None: return None, None
-    try:
-        data = json.loads(re.sub(r"^```(?:json)?|```$", "", out["text"].strip()).strip())
-        return (data if isinstance(data, dict) else {"error": "Reply with a JSON object."}), out
-    except ValueError:
-        return {"error": "Reply with valid JSON."}, out
+    return llm.read_json(out["text"]) or {"error": "Reply with a JSON object."}, out
 
 def answer_sql(question, user, lang="fr", knowledge=()):
     """Returns {answer, sql, sql_result, refused, trace}. answer is None when this path cannot answer."""
@@ -182,7 +187,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
                 raise Rejected("Every SELECT or WITH block that reads employees, leave, trainings or reviews must join employees and have manager_id = :me in its own WHERE.")
             return _finish(checked, result, str(draft.get("answer") or ""), lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
-            problem = str(e).split("\n")[0][:300]
+            problem = _problem(e)
             logging.getLogger("sql").info("refused query: %s | %s", problem, sql)
             trace["errors"].append(problem)
             messages = messages[:2] + [{"role": "assistant", "content": call["text"][:3000]},
@@ -195,7 +200,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
             checked, result = run_checked(built[0], user)
             return _finish(checked, result, built[1], lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
-            trace["errors"].append(str(e).split("\n")[0][:300])
+            trace["errors"].append(_problem(e))
     # Then only reuse an example that asks the same question.
     trace["mode"] = "example"
     example, score = similar(question, 1)[0]
@@ -204,7 +209,7 @@ def answer_sql(question, user, lang="fr", knowledge=()):
             checked, result = run_checked(example["sql"], user)
             return _finish(checked, result, "", lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
-            trace["errors"].append(str(e).split("\n")[0][:300])
+            trace["errors"].append(_problem(e))
     return _result(None, trace=trace)
 
 MY_TEAM = r"\b(mon|my) (equipe|team)\b|\bmes (n-1|subordonne|collaborat)|\bmy (direct )?reports\b"

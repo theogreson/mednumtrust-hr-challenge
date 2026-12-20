@@ -25,17 +25,22 @@ The answer is **19** days, with the SQL used. It works with or without a key. Fr
 | Every call takes about 21 seconds on Windows | Use `127.0.0.1` instead of `localhost`: some machines first wait for an IPv6 address that does not answer |
 | Port 8000 already in use | Stop the other program that uses it, then start again |
 | `/health` does not answer | The first start is still downloading: follow it with `docker compose logs -f api` |
-| Answers quote French documents in an English answer | No model is reachable: check the key and `LLM_BASE_URL` in `.env` |
+| Answers quote French documents in an English answer | No model is reachable. `/health` says why (`key refused`, `model or address unknown`, `rate limit`...) |
 
 ## Language model (recommended)
 Before starting, copy `.env.example` (repository root) to `.env`, at the root or in this folder, and fill in:
 
-| Setting | Example |
-|---|---|
-| `LLM_API_KEY` | your key |
-| `LLM_PROVIDER` | `openai` (any OpenAI-compatible API) or `anthropic` |
-| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` |
-| `LLM_MODEL` | `qwen/qwen3.8-27b,openai/gpt-oss-120b` |
+| Setting | Groq (what we tested with) | OpenAI | Anthropic |
+|---|---|---|---|
+| `LLM_API_KEY` | your key | your key | your key |
+| `LLM_PROVIDER` | `openai` | `openai` | `anthropic` |
+| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` | `https://api.openai.com/v1` | `https://api.anthropic.com/v1` |
+| `LLM_MODEL` | `qwen/qwen3.8-27b,openai/gpt-oss-120b` | a chat model of your account | `claude-opus-5-5` |
+
+Change the address and the model together with the key: a model name only exists at its own provider. Several models can be given,
+separated by commas: the next one answers when the first cannot. One small call at the start tests them, and
+`http://127.0.0.1:8000/health` then shows `"ok"` or the problem for each model.
+All model calls of one question share 15 seconds (`LLM_TIME_BUDGET`). After that, the bot answers without a model.
 
 For a model running on your own machine with Ollama: `LLM_BASE_URL=http://host.docker.internal:11434/v1` and any text as the key.
 

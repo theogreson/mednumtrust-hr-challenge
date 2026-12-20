@@ -1,19 +1,29 @@
 """HTTP API required by the challenge: POST /chat and POST /feedback."""
-import logging, os, time, uuid
+import logging, os, threading, time, uuid
 from functools import lru_cache
 from typing import Literal
-from fastapi import FastAPI, HTTPException
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
 from psycopg.types.json import Jsonb
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 from pydantic import BaseModel, Field
+from api import llm
+from api.language import detect
 from api.pipeline import respond
 from memory.learning import learn
 
 log = logging.getLogger("api")
+ERROR = {"fr": "Une erreur est survenue, je ne dispose pas de la réponse. Réessayez plus tard.",
+         "en": "Something went wrong and I do not have the answer. Please try again later."}
 
 APP_URL = os.getenv("APP_DATABASE_URL", "postgresql://chatbot_app:change_me@127.0.0.1:5432/mednumtrust")
 
 app = FastAPI(title="MNT-RH Assistant")
+
+@app.on_event("startup")
+def test_model():
+    """In the background: a slow or wrong address must not delay the start."""
+    threading.Thread(target=llm.check_model, daemon=True).start()
 
 @app.on_event("startup")
 def warm_up():
@@ -54,11 +64,20 @@ def answer(req: ChatIn) -> dict:
         return respond(req.message, req.user.model_dump(), req.session_id)
     except Exception:                       # never show an internal error to the user
         log.exception("pipeline failed")
-        return {"answer": "Une erreur est survenue, je ne dispose pas de la réponse. Réessayez plus tard.", "route": "error"}
+        return {"answer": ERROR[detect(req.message)], "route": "error"}
 
 @app.get("/health")
-def health():
-    return {"ok": True}
+def health(response: Response):
+    """ok: questions can be answered. The rest explains slow or modest answers: which model answers, or why none does."""
+    from rag import search
+    try:
+        with store().connection() as con: passages = con.execute("SELECT COUNT(*) FROM app.chunks").fetchone()[0]
+    except (psycopg.Error, PoolTimeout):
+        response.status_code = 503
+        return {"ok": False, "database": False}
+    return {"ok": True, "database": True, "passages": passages, "model": llm.status(),
+            "reranker": "none" if search.RERANKER == "none" or search.RERANKER in search._missing else search.RERANKER,
+            "passages_reranked": search._depth}
 
 @app.post("/chat")
 def chat(req: ChatIn):
@@ -66,18 +85,24 @@ def chat(req: ChatIn):
     out = {"answer": "", "refused": False, "needs_clarification": False, "sql": None, "sql_result": None,
            "sources": [], "retrieved": [], "rewritten_question": req.message, **answer(req)}
     route, trace = out.pop("route", None), out.pop("trace", {})
+    log_answer(req, out, route, trace, message_id, start)
+    return {**out, "message_id": str(message_id)}
+
+def log_answer(req, out, route, trace, message_id, start):
     calls = [trace.get("sql") or {}, trace.get("docs") or {}, trace.get("rewrite") or {}]
     models = [m for c in calls for m in c.get("models", [c["model"]] if c.get("model") else [])]
-    with store().connection() as con:
-        con.execute("""INSERT INTO app.interactions (message_id, session_id, employee_id, role, question,
-            rewritten_question, route, answer, refused, needs_clarification, sql, retrieved, sources, guardrail, model,
-            tokens_in, tokens_out, latency_ms)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-            (message_id, req.session_id, req.user.employee_id, req.user.role, req.message, out["rewritten_question"],
-             route, out["answer"], out["refused"], out["needs_clarification"], out["sql"], Jsonb(out["retrieved"]),
-             Jsonb(out["sources"]), Jsonb(trace), ",".join(models) or None,
-             sum(c.get("tokens_in", 0) for c in calls), sum(c.get("tokens_out", 0) for c in calls), round((time.perf_counter() - start) * 1000)))
-    return {**out, "message_id": str(message_id)}
+    try:
+        with store().connection() as con:
+            con.execute("""INSERT INTO app.interactions (message_id, session_id, employee_id, role, question,
+                rewritten_question, route, answer, refused, needs_clarification, sql, retrieved, sources, guardrail, model,
+                tokens_in, tokens_out, latency_ms)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (message_id, req.session_id, req.user.employee_id, req.user.role, req.message, out["rewritten_question"],
+                 route, out["answer"], out["refused"], out["needs_clarification"], out["sql"], Jsonb(out["retrieved"]),
+                 Jsonb(out["sources"]), Jsonb(trace), ",".join(models) or None,
+                 sum(c.get("tokens_in", 0) for c in calls), sum(c.get("tokens_out", 0) for c in calls), round((time.perf_counter() - start) * 1000)))
+    except (psycopg.Error, PoolTimeout):        # the answer matters more than its log line
+        log.exception("the answer could not be logged")
 
 @app.post("/feedback")
 def feedback(req: FeedbackIn):

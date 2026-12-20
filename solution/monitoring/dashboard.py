@@ -55,11 +55,13 @@ with live_tab:
     if not hourly.empty:
         st.subheader("Per hour")
         st.line_chart(hourly.set_index("hour")[["messages", "refused", "errors"]])
-        st.line_chart(hourly.set_index("hour")[["p95_ms"]])
+        if hourly["p95_ms"].notna().any(): st.line_chart(hourly.set_index("hour")[["p95_ms"]].astype(float))
     left, right = st.columns(2)
     with left:
         st.subheader("Routes")
-        st.bar_chart(pd.Series(summary["routes"], name="messages"))
+        # An empty series makes Altair warn "cannot infer vegalite type from 'empty'" on every rerun.
+        if summary["routes"]: st.bar_chart(pd.Series(summary["routes"], name="messages"))
+        else: st.caption("No message in this window.")
         st.subheader("Guardrails: why messages were stopped or cleaned")
         if summary["guard_reasons"]:
             st.dataframe(pd.Series(summary["guard_reasons"], name="messages").rename_axis("reason"))

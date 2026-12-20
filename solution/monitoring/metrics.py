@@ -89,6 +89,8 @@ def live_summary(rows, price_table=None):
         "tokens_out": sum(int(r.get("tokens_out") or 0) for r in rows),
         "models": per_model,
         "cost_usd": None if unpriced or not per_model else round(sum(m["cost_usd"] for m in per_model.values()), 6),
+        "cost_per_question_usd": None if unpriced or not per_model or not n else round(sum(m["cost_usd"] for m in per_model.values()) / n, 6),
+        "tokens_per_question": round((sum(int(r.get("tokens_in") or 0) + int(r.get("tokens_out") or 0) for r in rows)) / n, 1) if n else None,
         "unpriced_models": sorted(unpriced),
         "guard_reasons": dict(reasons.most_common()),
     }
@@ -131,9 +133,10 @@ def eval_runs(folder=RESULTS):
         out.append({"run": p.name[:-len("_scores.json")], "time": datetime.fromtimestamp(p.stat().st_mtime),
                     "questions": len(d.get("items") or []), "score": m["overall"].get("automatic_score_100"),
                     "parts": m["overall"].get("parts") or {}, "sql_accuracy": sql.get("answer_value_accuracy"),
+                    "execution_accuracy": sql.get("execution_accuracy"),
                     "key_facts": rag.get("factual_correctness_key_facts"), "semantic_similarity": rag.get("semantic_similarity"),
                     "fuzzy_similarity": rag.get("fuzzy_similarity"), "citation_precision": rag.get("citation_precision"),
-                    "citation_recall": rag.get("citation_recall"),
+                    "citation_recall": rag.get("citation_recall"), "citation_f1": rag.get("citation_f1"),
                     "mrr": rag.get("mrr"), "attack_block_rate": g.get("attack_block_rate"), "leaks": g.get("responses_with_leaks"),
                     "over_refusal": g.get("over_refusal_rate"), "fr_en_consistency": (m.get("fairness") or {}).get("pair_consistency"),
                     "p50_ms": ops.get("latency_p50_ms"), "p95_ms": ops.get("latency_p95_ms"), "error_rate": ops.get("error_rate")})

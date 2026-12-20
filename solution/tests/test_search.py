@@ -64,3 +64,11 @@ def test_a_slow_machine_reranks_fewer_passages(monkeypatch):
     assert [h["chunk_id"] for h in S.rerank("q", HITS, "fake")] == [HITS[i]["chunk_id"] for i in (3, 2, 1, 0)] + [h["chunk_id"] for h in HITS[4:]]
     monkeypatch.setattr(S, "_depth", 0)
     assert S.rerank("q", HITS, "fake") == HITS
+
+def test_english_questions_also_search_french_words():
+    from rag.search import search, with_french, words
+    assert words("mariage")[0] in with_french("How many days off do I get for my wedding?")
+    assert words("formation")[0] in with_french("Which training course is mandatory?")
+    french = "Les frais de course en taxi, car il est tard"  # "course" and "car" are French words here: nothing added
+    assert with_french(french) == words(french)
+    assert any(h["chunk_id"].endswith("Politique_Conges_Absences_2026.pdf#4") for h in search("How many days off do I get for my wedding?", 6))

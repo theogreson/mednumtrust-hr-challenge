@@ -60,7 +60,7 @@ def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
     if call is None: return _quote(out, question, top, lang, facts)
     out["trace"] = {"model": call["model"], "tokens_in": call["tokens_in"], "tokens_out": call["tokens_out"]}
     try:
-        data = json.loads(call["text"])
+        data = llm.read_json(call["text"])
         used = [i for i in dict.fromkeys(data.get("used") or []) if isinstance(i, int) and 1 <= i <= len(top)]
     except (ValueError, AttributeError, TypeError):
         return _quote(out, question, top, lang, facts)

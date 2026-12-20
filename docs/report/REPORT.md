@@ -251,18 +251,20 @@ Same 38 questions, structure-aware chunks. Embeddings: `paraphrase-multilingual-
 - **When:** only if the message looks like a follow-up ("Et le plafond mensuel ?", "What about Tunis?"). Rules decide, without a model, so a normal question costs nothing.
 - **Prompt:** rewrite the last message as one complete question, in its own language, using the earlier questions only to fill in what is missing; do not answer.
 - **Memory used:** the last 3 questions of the same session *and* the same employee. Answers are left out, because they can contain personal data.
-- **Without a model:** the previous question is put in front of the new one.
+- **Without a model:** a new value replaces the old one of the same kind (place, date, department, grade, leave type, contract, hires or departures): "Et à Tunis ?" after a question on Lyon. If anything else changes, the previous question is put in front of the new one.
 
 Script: `benchmarks/eval_memory.py`, 16 follow-ups we wrote (12 on documents, 4 on data), `gpt-oss-120b`.
 
 | What is searched | Right section first | In the first 5 | MRR | SQL answers right |
 |---|---|---|---|---|
 | The message alone | 6 / 12 | 10 / 12 | 0.662 | 0 / 4 |
-| Previous question + message (no model) | 10 / 12 | 12 / 12 | 0.903 | 1 / 4 |
+| Previous question + message (SQL written by the model) | 10 / 12 | 12 / 12 | 0.903 | 1 / 4 |
+| Same, no model at all | 10 / 12 | 12 / 12 | 0.903 | 0 / 4 |
+| **New value in place of the old one, no model at all** | 10 / 12 | 12 / 12 | 0.903 | **4 / 4** |
 | **Rewritten by the model** | 10 / 12 | 12 / 12 | 0.903 | **4 / 4** |
 
 - **Detection:** 16 of 16 follow-ups found. One of 76 complete questions was wrongly taken for a follow-up: "the IT charter" was read as the pronoun "it". Fixed, and now a test.
-- **Decision:** for documents, joining the two questions does as well as the model. For data, rewriting is needed: "Et à Tunis ?" put after a question on Lyon asks for both cities. We keep the model, with joining as the fallback.
+- **Decision:** for documents, joining the two questions does as well as the model. For data, rewriting is needed: "Et à Tunis ?" put after a question on Lyon asks for both cities. We keep the model, with replacing, then joining, as the fallback.
 
 ## 10. Generation & citations
 
@@ -536,7 +538,9 @@ Memory and self-improvement have no questions in this set, so their 20 points ar
 | After fixes, main model (`qwen3.8-27b`), one full run | 15 | 0 | 0 |
 | After fixes, backup model, one full run | 13 | 0 | 2 |
 
-Only the first two lines measure unseen questions. The fixes were written with these questions in hand, and some were rerun several times while we corrected them, so the "after" lines show that the faults are repaired, not how the bot does on new questions. The first run used two API accounts of the team, with the same model.
+**Blind test 3: 10 hard questions written by `gpt-oss-120b`** from the schema and the official definitions only (`hard_questions_3.jsonl`, saved with our expected answers before any run). Main model, HR role: **5 right, 2 partly right, 3 wrong**, no invented figure. A first try was stopped after 6 questions, because other programs slowed the laptop; its answers were the same. Four questions name places or categories that do not exist. The wrong ones: a comparison with a site that does not exist, "France" compared with the code `FR`, and "full-time" ignored. The causes are corrected, but the full set was not run again.
+
+In blind test 2, only the first two lines measure unseen questions. The fixes were written with these questions in hand, and some were rerun several times while we corrected them, so the "after" lines show that the faults are repaired, not how the bot does on new questions. The first run used two API accounts of the team, with the same model.
 
 What failed at first: today's staff counted instead of the staff at the date asked; a rate whose denominator kept only the people who left (a turnover of 100 %); one row per day refused by our own SQL check; "absences" read as sick leave only.
 
@@ -561,6 +565,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Language without a model:** English questions are answered with a French quote and an English lead-in.
 - **Meaning gate for English without the reranker:** out-of-scope English questions scored 0.29–0.42 and the gate is 0.5, but "parental leave for adoption in Japan" scores 0.555 and gets the adoption line. Calibrated on few English negatives.
 - **Free Groq tier:** 100 requests a day and 8,000 tokens a minute per model. Back to back, the score fell from 73.84 to 56.25, because answers fell back to the no-model mode.
+- **Other model providers:** tested with a simulated API only (refused options, wrong key, unknown model). `/health` shows which model answers (E46).
 - **Answers that vary:** the same model can fail a question it got right a few minutes before (backup model, question 3 of blind test 2). A single run hides this.
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
 - **Inference by subtraction:** we block the precise filters. Comparing two whole years, or a total with all its groups but one, can still isolate somebody in a small unit. Full protection needs noise or a query budget per user.

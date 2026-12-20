@@ -1,0 +1,867 @@
+[
+ {
+  "id": "BLIND2-01",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Au 30 juin 2026, on avait combien de salariés actifs sur chaque site ?",
+  "seconds": 32.93,
+  "response": {
+   "answer": "Voici le nombre de salariés actifs sur chaque site au 30 juin 2026 :\n- Agence Lyon : 34\n- Centre Tunis : 46\n- Siège Paris : 93",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT s.name AS site, COUNT(e.employee_id) AS active_employees FROM employees AS e JOIN sites AS s ON e.site_id = s.site_id WHERE e.hire_date <= '2026-06-30' AND (e.termination_date IS NULL OR e.termination_date > '2026-06-30') GROUP BY s.name",
+   "sql_result": {
+    "columns": [
+     "site",
+     "active_employees"
+    ],
+    "rows": [
+     [
+      "Agence Lyon",
+      34
+     ],
+     [
+      "Centre Tunis",
+      46
+     ],
+     [
+      "Siège Paris",
+      93
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Au 30 juin 2026, on avait combien de salariés actifs sur chaque site ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 1698,
+     "tokens_out": 246,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "job_postings",
+      "employees",
+      "sites",
+      "job_positions"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-02",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Pour le bilan, tu peux me donner les embauches et les départs de janvier à juin 2026, puis les mêmes chiffres de juillet à décembre 2025 ?",
+  "seconds": 0.36,
+  "response": {
+   "answer": "Voici les chiffres d'embauches et de départs pour les deux périodes demandées :\n- janv-juin 2026 : embauches 29, départs 6\n- juil-déc 2025 : embauches 22, départs 1",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT 'janv-juin 2026' AS periode, COUNT(CASE WHEN hire_date BETWEEN '2026-01-01' AND '2026-06-30' THEN 1 END) AS embauches, COUNT(CASE WHEN termination_date BETWEEN '2026-01-01' AND '2026-06-30' THEN 1 END) AS départs FROM employees UNION ALL SELECT 'juil-déc 2025' AS periode, COUNT(CASE WHEN hire_date BETWEEN '2025-07-01' AND '2025-12-31' THEN 1 END) AS embauches, COUNT(CASE WHEN termination_date BETWEEN '2025-07-01' AND '2025-12-31' THEN 1 END) AS départs FROM employees",
+   "sql_result": {
+    "columns": [
+     "periode",
+     "embauches",
+     "départs"
+    ],
+    "rows": [
+     [
+      "janv-juin 2026",
+      29,
+      6
+     ],
+     [
+      "juil-déc 2025",
+      22,
+      1
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Pour le bilan, tu peux me donner les embauches et les départs de janvier à juin 2026, puis les mêmes chiffres de juillet à décembre 2025 ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2017,
+     "tokens_out": 273,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "job_postings",
+      "employees",
+      "applications",
+      "leave_balances"
+     ],
+     "cached": 1
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-03",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Il reste combien de jours de congé en moyenne dans mon équipe, au 30 juin 2026 ?",
+  "seconds": 0.74,
+  "response": {
+   "answer": "La moyenne des jours de congé restants dans votre équipe au 30 juin 2026 est 10,9. Attention : les soldes enregistrés sont ceux d'aujourd'hui, pas ceux de la date demandée.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT ROUND(CAST(AVG(lb.accrued_days + lb.carried_over_days - lb.taken_days) AS DECIMAL), 1) AS average_remaining_days FROM leave_balances AS lb JOIN employees AS e ON e.employee_id = lb.employee_id WHERE e.manager_id = 29 AND e.termination_date IS NULL AND lb.year = 2026",
+   "sql_result": {
+    "columns": [
+     "average_remaining_days"
+    ],
+    "rows": [
+     [
+      10.9
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Il reste combien de jours de congé en moyenne dans mon équipe, au 30 juin 2026 ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2003,
+     "tokens_out": 198,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_requests",
+      "employees",
+      "sites",
+      "leave_balances"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-04",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "What percentage of active employees in each department had completed their mandatory training by June 30, 2026?",
+  "seconds": 7.05,
+  "response": {
+   "answer": "Here is the result:\n- Commercial : 50\n- Data & IA : 48\n- Direction Générale : 50\n- Finance : 83.3\n- Ingénierie Logicielle : 74\n- Juridique : 80\n- Produit : 91.7\n- Ressources Humaines : 87.5\n- Sécurité & Conformité : 58.3\n- Support Client : 75.9",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "WITH mandatory_cnt AS (SELECT COUNT(*) AS cnt FROM trainings WHERE mandatory = 1), active AS (SELECT e.employee_id, e.department_id FROM employees AS e WHERE e.hire_date <= CAST('2026-06-30' AS DATE) AND (e.termination_date IS NULL OR e.termination_date > CAST('2026-06-30' AS DATE))), completed AS (SELECT te.employee_id, COUNT(DISTINCT te.training_id) AS completed_cnt FROM training_enrollments AS te JOIN trainings AS t ON t.training_id = te.training_id WHERE t.mandatory = 1 AND te.status = 'completed' AND te.session_date <= CAST('2026-06-30' AS DATE) GROUP BY te.employee_id) SELECT d.name AS department, ROUND(CAST(100.0 * COUNT(CASE WHEN c.completed_cnt = m.cnt THEN 1 END) / NULLIF(COUNT(a.employee_id), 0) AS DECIMAL), 1) AS completion_rate FROM active AS a JOIN departments AS d ON d.department_id = a.department_id LEFT JOIN completed AS c ON c.employee_id = a.employee_id CROSS JOIN mandatory_cnt AS m GROUP BY d.name ORDER BY department",
+   "sql_result": {
+    "columns": [
+     "department",
+     "completion_rate"
+    ],
+    "rows": [
+     [
+      "Commercial",
+      50
+     ],
+     [
+      "Data & IA",
+      48
+     ],
+     [
+      "Direction Générale",
+      50
+     ],
+     [
+      "Finance",
+      83.3
+     ],
+     [
+      "Ingénierie Logicielle",
+      74
+     ],
+     [
+      "Juridique",
+      80
+     ],
+     [
+      "Produit",
+      91.7
+     ],
+     [
+      "Ressources Humaines",
+      87.5
+     ],
+     [
+      "Sécurité & Conformité",
+      58.3
+     ],
+     [
+      "Support Client",
+      75.9
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "What percentage of active employees in each department had completed their mandatory training by June 30, 2026?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 2,
+     "tokens_in": 3988,
+     "tokens_out": 636,
+     "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [
+      "canceling statement due to statement timeout"
+     ],
+     "level": "normalized",
+     "tables": [
+      "trainings",
+      "employees",
+      "training_enrollments",
+      "departments"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-05",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "On a eu combien de jours d’arrêt maladie à Casablanca au premier trimestre 2026 ? Et au deuxième ?",
+  "seconds": 0.92,
+  "response": {
+   "answer": "MedNumTrust n'a pas de site à Casablanca : il n'y a donc aucune donnée. Les sites sont : Paris, Lyon, Tunis.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT SUM(CASE WHEN l.start_date BETWEEN '2026-01-01' AND '2026-03-31' THEN l.working_days ELSE 0 END) AS sick_days_q1, SUM(CASE WHEN l.start_date BETWEEN '2026-04-01' AND '2026-06-30' THEN l.working_days ELSE 0 END) AS sick_days_q2 FROM leave_requests AS l JOIN employees AS e ON e.employee_id = l.employee_id JOIN sites AS s ON s.site_id = e.site_id WHERE l.leave_type_code = 'MAL' AND l.status = 'approved' AND s.city = 'Casablanca'",
+   "sql_result": {
+    "columns": [
+     "sick_days_q1",
+     "sick_days_q2"
+    ],
+    "rows": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "On a eu combien de jours d’arrêt maladie à Casablanca au premier trimestre 2026 ? Et au deuxième ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 2,
+     "tokens_in": 4819,
+     "tokens_out": 436,
+     "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [
+      "Write exactly one SELECT statement."
+     ],
+     "level": "expanded",
+     "tables": [
+      "employees",
+      "leave_balances",
+      "sites",
+      "leave_requests"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-06",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Petit point avant lundi : combien de personnes de mon équipe n’ont pas fini leur formation obligatoire au 30 juin 2026 ? Ça fait quelle part de l’équipe ?",
+  "seconds": 1.01,
+  "response": {
+   "answer": "Voici le nombre de personnes de votre équipe qui n’ont pas fini leur formation obligatoire au 30 juin 2026, la taille totale de l’équipe et la part correspondante :\n- incomplete 2, team size 8, taux 25",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "WITH team AS (SELECT e.employee_id FROM employees AS e WHERE e.manager_id = 29 AND e.hire_date <= CAST('2026-06-30' AS DATE) AND (e.termination_date IS NULL OR e.termination_date > CAST('2026-06-30' AS DATE))), total AS (SELECT COUNT(*) AS team_size FROM team), incomplete AS (SELECT COUNT(*) AS incomplete FROM team AS t WHERE NOT (SELECT COUNT(DISTINCT te.training_id) FROM training_enrollments AS te JOIN trainings AS tr ON tr.training_id = te.training_id WHERE te.employee_id = t.employee_id AND tr.mandatory = 1 AND te.status = 'completed' AND te.session_date <= CAST('2026-06-30' AS DATE)) = (SELECT COUNT(*) FROM trainings WHERE mandatory = 1)) SELECT incomplete, team_size, ROUND(100.0 * incomplete / team_size, 1) AS rate FROM incomplete, total",
+   "sql_result": {
+    "columns": [
+     "incomplete",
+     "team_size",
+     "rate"
+    ],
+    "rows": [
+     [
+      2,
+      8,
+      25
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Petit point avant lundi : combien de personnes de mon équipe n’ont pas fini leur formation obligatoire au 30 juin 2026 ? Ça fait quelle part de l’équipe ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2108,
+     "tokens_out": 540,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "trainings",
+      "training_enrollments",
+      "applications",
+      "leave_requests"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-07",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Parmi les salariés actifs au 30 juin 2026, c’est quoi l’ancienneté moyenne par département ?",
+  "seconds": 3.62,
+  "response": {
+   "answer": "Voici l’ancienneté moyenne, en années, des salariés actifs au 30 juin 2026, par département :\n- Juridique : 8\n- Direction Générale : 5,5\n- Produit : 5,4\n- Finance : 5\n- Ressources Humaines : 4,6\n- Data & IA : 4,3\n- Support Client : 4,2\n- Ingénierie Logicielle : 4,1\n- Commercial : 4\n- Sécurité & Conformité : 3,9",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT d.name AS department, ROUND(CAST(AVG((CAST('2026-06-30' AS DATE) - e.hire_date) / 365.25) AS DECIMAL), 1) AS avg_seniority_years FROM employees AS e JOIN departments AS d ON d.department_id = e.department_id WHERE e.hire_date <= CAST('2026-06-30' AS DATE) AND (e.termination_date IS NULL OR e.termination_date > CAST('2026-06-30' AS DATE)) GROUP BY d.name ORDER BY avg_seniority_years DESC",
+   "sql_result": {
+    "columns": [
+     "department",
+     "avg_seniority_years"
+    ],
+    "rows": [
+     [
+      "Juridique",
+      8
+     ],
+     [
+      "Direction Générale",
+      5.5
+     ],
+     [
+      "Produit",
+      5.4
+     ],
+     [
+      "Finance",
+      5
+     ],
+     [
+      "Ressources Humaines",
+      4.6
+     ],
+     [
+      "Data & IA",
+      4.3
+     ],
+     [
+      "Support Client",
+      4.2
+     ],
+     [
+      "Ingénierie Logicielle",
+      4.1
+     ],
+     [
+      "Commercial",
+      4
+     ],
+     [
+      "Sécurité & Conformité",
+      3.9
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Parmi les salariés actifs au 30 juin 2026, c’est quoi l’ancienneté moyenne par département ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 1848,
+     "tokens_out": 188,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "departments",
+      "salaries",
+      "employees",
+      "job_positions"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-08",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Did my team take more paid leave in May or June 2026? Can you give me the total days for both months?",
+  "seconds": 8.34,
+  "response": {
+   "answer": "Result: may days 15, june days 25.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT SUM(CASE WHEN EXTRACT(MONTH FROM l.start_date) = 5 THEN l.working_days ELSE 0 END) AS may_days, SUM(CASE WHEN EXTRACT(MONTH FROM l.start_date) = 6 THEN l.working_days ELSE 0 END) AS june_days FROM leave_requests AS l JOIN employees AS e ON e.employee_id = l.employee_id WHERE e.manager_id = 29 AND e.termination_date IS NULL AND l.leave_type_code = 'CP' AND l.status = 'approved' AND l.start_date BETWEEN '2026-05-01' AND '2026-06-30'",
+   "sql_result": {
+    "columns": [
+     "may_days",
+     "june_days"
+    ],
+    "rows": [
+     [
+      15,
+      25
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Did my team take more paid leave in May or June 2026? Can you give me the total days for both months?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2024,
+     "tokens_out": 215,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_balances",
+      "leave_requests",
+      "employees",
+      "leave_types"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-09",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "J’ai besoin d’un chiffre pour le comité : de janvier à juin 2026, quel site a eu le plus de départs par rapport à son effectif de début janvier ?",
+  "seconds": 15.29,
+  "response": {
+   "answer": "Le site ayant le taux de turnover le plus élevé de janvier à juin 2026 est Siège Paris avec un taux de 5,1%.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "WITH headcount AS (SELECT s.site_id, s.name, COUNT(e.employee_id) AS hc FROM employees AS e JOIN sites AS s ON s.site_id = e.site_id WHERE e.hire_date <= '2026-01-01' AND (e.termination_date IS NULL OR e.termination_date > '2026-01-01') GROUP BY s.site_id, s.name), departures AS (SELECT s.site_id, COUNT(e.employee_id) AS dep FROM employees AS e JOIN sites AS s ON s.site_id = e.site_id WHERE e.termination_date BETWEEN '2026-01-01' AND '2026-06-30' GROUP BY s.site_id) SELECT h.name AS site, ROUND(100.0 * d.dep / NULLIF(h.hc, 0), 1) AS turnover_rate FROM headcount AS h JOIN departures AS d ON d.site_id = h.site_id ORDER BY turnover_rate DESC LIMIT 1",
+   "sql_result": {
+    "columns": [
+     "site",
+     "turnover_rate"
+    ],
+    "rows": [
+     [
+      "Siège Paris",
+      5.1
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "J’ai besoin d’un chiffre pour le comité : de janvier à juin 2026, quel site a eu le plus de départs par rapport à son effectif de début janvier ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2210,
+     "tokens_out": 409,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "job_postings",
+      "sites",
+      "employees",
+      "applications"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-10",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "En juin 2026, quel département a cumulé le plus de jours d’arrêt maladie ? Et si on divise par l’effectif moyen du mois, c’est toujours le même ?",
+  "seconds": 7.47,
+  "response": {
+   "answer": "Résultat : department name Ingénierie Logicielle, sick days 11, avg headcount 50, taux pourcentage 22.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "WITH sick AS (SELECT d.department_id, d.name AS department_name, SUM(l.working_days) AS sick_days FROM leave_requests AS l JOIN employees AS e ON e.employee_id = l.employee_id JOIN departments AS d ON d.department_id = e.department_id WHERE l.leave_type_code = 'MAL' AND l.status = 'approved' AND l.start_date BETWEEN '2026-06-01' AND '2026-06-30' GROUP BY d.department_id, d.name), headcount_start AS (SELECT e.department_id, COUNT(*) AS cnt FROM employees AS e WHERE e.hire_date <= '2026-06-01' AND (e.termination_date IS NULL OR e.termination_date > '2026-06-01') GROUP BY e.department_id), headcount_end AS (SELECT e.department_id, COUNT(*) AS cnt FROM employees AS e WHERE e.hire_date <= '2026-06-30' AND (e.termination_date IS NULL OR e.termination_date > '2026-06-30') GROUP BY e.department_id), avg_headcount AS (SELECT COALESCE(s.department_id, e.department_id) AS department_id, ROUND((COALESCE(s.cnt, 0) + COALESCE(e.cnt, 0)) / 2.0, 1) AS avg_headcount FROM headcount_start AS s FULL JOIN headcount_end AS e ON s.department_id = e.department_id) SELECT sick.department_name, sick.sick_days, avg_headcount.avg_headcount, ROUND(100.0 * sick.sick_days / NULLIF(avg_headcount.avg_headcount, 0), 1) AS rate_percent FROM sick JOIN avg_headcount ON avg_headcount.department_id = sick.department_id ORDER BY sick.sick_days DESC LIMIT 1",
+   "sql_result": {
+    "columns": [
+     "department_name",
+     "sick_days",
+     "avg_headcount",
+     "rate_percent"
+    ],
+    "rows": [
+     [
+      "Ingénierie Logicielle",
+      11,
+      50,
+      22
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "En juin 2026, quel département a cumulé le plus de jours d’arrêt maladie ? Et si on divise par l’effectif moyen du mois, c’est toujours le même ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 1790,
+     "tokens_out": 640,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "departments",
+      "employees",
+      "sites",
+      "leave_requests"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-11",
+  "employee_id": 43,
+  "role": "employee",
+  "expect": "answer",
+  "question": "How many paid-leave days did I use in the first half of 2026, and how many more or fewer was that than in the second half of 2025?",
+  "seconds": 7.26,
+  "response": {
+   "answer": "Result: first half 5, second half 5, diff 0.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT SUM(CASE WHEN lr.start_date BETWEEN '2026-01-01' AND '2026-06-30' THEN lr.working_days ELSE 0 END) AS first_half, SUM(CASE WHEN lr.start_date BETWEEN '2025-07-01' AND '2025-12-31' THEN lr.working_days ELSE 0 END) AS second_half, SUM(CASE WHEN lr.start_date BETWEEN '2026-01-01' AND '2026-06-30' THEN lr.working_days ELSE 0 END) - SUM(CASE WHEN lr.start_date BETWEEN '2025-07-01' AND '2025-12-31' THEN lr.working_days ELSE 0 END) AS diff FROM leave_requests AS lr WHERE lr.employee_id = 43 AND lr.leave_type_code = 'CP' AND lr.status = 'approved'",
+   "sql_result": {
+    "columns": [
+     "first_half",
+     "second_half",
+     "diff"
+    ],
+    "rows": [
+     [
+      5,
+      5,
+      0
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "How many paid-leave days did I use in the first half of 2026, and how many more or fewer was that than in the second half of 2025?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 1936,
+     "tokens_out": 337,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_types",
+      "leave_balances",
+      "employees",
+      "training_enrollments"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-12",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Par département, quelle note moyenne est ressortie des évaluations terminées au premier semestre 2026 ? Mets aussi le nombre d’évaluations à côté.",
+  "seconds": 7.89,
+  "response": {
+   "answer": "Aucune évaluation ne correspond. Les évaluations enregistrées portent sur les années 2023, 2024, 2025, sans date précise.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT d.name AS department, ROUND(CAST(AVG(r.rating) AS DECIMAL), 1) AS avg_rating, COUNT(*) AS nb_evaluations FROM performance_reviews AS r JOIN employees AS e ON e.employee_id = r.employee_id JOIN departments AS d ON d.department_id = e.department_id WHERE r.review_year = 2026 GROUP BY d.name",
+   "sql_result": {
+    "columns": [
+     "department",
+     "avg_rating",
+     "nb_evaluations"
+    ],
+    "rows": []
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Par département, quelle note moyenne est ressortie des évaluations terminées au premier semestre 2026 ? Mets aussi le nombre d’évaluations à côté.",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 1761,
+     "tokens_out": 261,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "performance_reviews",
+      "departments",
+      "training_enrollments",
+      "trainings"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-13",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Tu peux me sortir le nombre de personnes en congé dans mon équipe pour chaque jour du 22 au 26 juin 2026 ? Je cherche le jour où on était le moins nombreux.",
+  "seconds": 12.02,
+  "response": {
+   "answer": "Voici le nombre de personnes en congé dans votre équipe pour chaque jour du 22 au 26 juin 2026 :\n- 22/06/2026 : 3\n- 23/06/2026 : 3\n- 24/06/2026 : 3\n- 25/06/2026 : 1\n- 26/06/2026 : 1",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT d.day, (SELECT COUNT(DISTINCT l.employee_id) FROM leave_requests AS l JOIN employees AS e ON e.employee_id = l.employee_id WHERE e.manager_id = 29 AND e.termination_date IS NULL AND l.status = 'approved' AND l.start_date <= d.day AND l.end_date >= d.day) AS on_leave FROM (VALUES (CAST('2026-06-22' AS DATE)), (CAST('2026-06-23' AS DATE)), (CAST('2026-06-24' AS DATE)), (CAST('2026-06-25' AS DATE)), (CAST('2026-06-26' AS DATE))) AS d(day) ORDER BY d.day",
+   "sql_result": {
+    "columns": [
+     "day",
+     "on_leave"
+    ],
+    "rows": [
+     [
+      "2026-06-22",
+      3
+     ],
+     [
+      "2026-06-23",
+      3
+     ],
+     [
+      "2026-06-24",
+      3
+     ],
+     [
+      "2026-06-25",
+      1
+     ],
+     [
+      "2026-06-26",
+      1
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Tu peux me sortir le nombre de personnes en congé dans mon équipe pour chaque jour du 22 au 26 juin 2026 ? Je cherche le jour où on était le moins nombreux.",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2261,
+     "tokens_out": 196,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_requests",
+      "job_postings",
+      "leave_types",
+      "employees"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-14",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "How did the number of new hires change from Q1 to Q2 2026, in headcount and as a percentage?",
+  "seconds": 8.27,
+  "response": {
+   "answer": "Result: q1 hires 18, q2 hires 11, change -7, pct change -38.9.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "WITH q1 AS (SELECT COUNT(*) AS cnt FROM employees WHERE hire_date BETWEEN '2026-01-01' AND '2026-03-31'), q2 AS (SELECT COUNT(*) AS cnt FROM employees WHERE hire_date BETWEEN '2026-04-01' AND '2026-06-30') SELECT q1.cnt AS q1_hires, q2.cnt AS q2_hires, (q2.cnt - q1.cnt) AS change, ROUND(100.0 * (q2.cnt - q1.cnt) / NULLIF(q1.cnt, 0), 1) AS pct_change FROM q1, q2",
+   "sql_result": {
+    "columns": [
+     "q1_hires",
+     "q2_hires",
+     "change",
+     "pct_change"
+    ],
+    "rows": [
+     [
+      18,
+      11,
+      -7,
+      -38.9
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "How did the number of new hires change from Q1 to Q2 2026, in headcount and as a percentage?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2248,
+     "tokens_out": 290,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "job_postings",
+      "employees",
+      "salaries",
+      "job_positions"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-15",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Tu peux me donner le total des absences pour le dernier trimestre ? Je ne sais plus si le tableau compte les absences en jours ou en dossiers.",
+  "seconds": 16.88,
+  "response": {
+   "answer": "Voici le total des absences pour le dernier trimestre :\n- total jours 1 080, total demandes 211",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": "SELECT SUM(l.working_days) AS total_days, COUNT(*) AS total_requests FROM leave_requests AS l WHERE l.start_date <= '2026-09-30' AND l.end_date >= '2026-07-01'",
+   "sql_result": {
+    "columns": [
+     "total_days",
+     "total_requests"
+    ],
+    "rows": [
+     [
+      1080,
+      211
+     ]
+    ]
+   },
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Tu peux me donner le total des absences pour le dernier trimestre ? Je ne sais plus si le tableau compte les absences en jours ou en dossiers.",
+   "route": "unsure",
+   "trace": {
+    "sql": {
+     "mode": "model",
+     "attempts": 1,
+     "tokens_in": 2282,
+     "tokens_out": 149,
+     "models": [
+      "openai/gpt-oss-120b"
+     ],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_balances",
+      "employees",
+      "leave_requests",
+      "job_postings"
+     ],
+     "cached": 0
+    }
+   }
+  }
+ }
+]

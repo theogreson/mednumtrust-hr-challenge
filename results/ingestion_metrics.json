@@ -1,0 +1,230 @@
+{
+ "ocr": {
+  "Accord_Mutuelle_Prevoyance_2025_SCAN": {
+   "page 1": {
+    "chars": 1044,
+    "words": 183,
+    "cer": 0.0077,
+    "wer": 0.0219
+   },
+   "page 2": {
+    "chars": 661,
+    "words": 123,
+    "cer": 0.0061,
+    "wer": 0.0163
+   },
+   "all": {
+    "chars": 1706,
+    "words": 306,
+    "cer": 0.007,
+    "wer": 0.0196
+   }
+  },
+  "Organigramme_Gouvernance_2026": {
+   "page 1": {
+    "chars": 789,
+    "words": 133,
+    "cer": 0.0,
+    "wer": 0.0
+   },
+   "all": {
+    "chars": 789,
+    "words": 133,
+    "cer": 0.0,
+    "wer": 0.0
+   }
+  }
+ },
+ "tables": {
+  "tables": {
+   "Note_Frais_Deplacements_2026.pdf": {
+    "kind": "pdf text",
+    "found": true,
+    "rows_gold": 3,
+    "rows_found": 3,
+    "cells": 15,
+    "cell_accuracy": 1.0,
+    "header_correct": true
+   },
+   "Politique_Conges_Absences_2026.pdf": {
+    "kind": "pdf text",
+    "found": true,
+    "rows_gold": 7,
+    "rows_found": 7,
+    "cells": 21,
+    "cell_accuracy": 1.0,
+    "header_correct": true
+   },
+   "Accord_Mutuelle_Prevoyance_2025_SCAN.pdf": {
+    "kind": "scan (OCR)",
+    "found": true,
+    "rows_gold": 3,
+    "rows_found": 3,
+    "cells": 12,
+    "cell_accuracy": 1.0
+   },
+   "Organigramme_Gouvernance_2026.pdf": {
+    "kind": "image (OCR)",
+    "found": true,
+    "rows_gold": 15,
+    "rows_found": 15,
+    "cells": 36,
+    "cell_accuracy": 1.0
+   }
+  },
+  "overall_cell_accuracy": 1.0,
+  "wrong_cells": []
+ },
+ "coverage": {
+  "by_document": {
+   "RH-Politiques/Politique_Conges_Absences_2026.pdf": {
+    "present": 2,
+    "found": 2
+   },
+   "RH-Politiques/Politique_Teletravail_v3_2026.pdf": {
+    "present": 1,
+    "found": 1
+   },
+   "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf": {
+    "present": 1,
+    "found": 1
+   },
+   "Finance/Note_Frais_Deplacements_2026.pdf": {
+    "present": 1,
+    "found": 1
+   },
+   "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf": {
+    "present": 1,
+    "found": 1
+   },
+   "Direction/Organigramme_Gouvernance_2026.pdf": {
+    "present": 1,
+    "found": 1
+   },
+   "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf": {
+    "present": 2,
+    "found": 2
+   },
+   "Intranet/catalogue-formations.html": {
+    "present": 1,
+    "found": 1
+   }
+  },
+  "present": 10,
+  "found": 10,
+  "extra": 0
+ },
+ "table_questions": {
+  "n": 14,
+  "success": 1.0,
+  "items": [
+   {
+    "question": "DOC-002",
+    "expected_from": "jury",
+    "expected": 120,
+    "got": "120",
+    "ok": true
+   },
+   {
+    "question": "NEW-D01",
+    "expected_from": "page",
+    "expected": 22,
+    "got": "22",
+    "ok": true
+   },
+   {
+    "question": "NEW-F01",
+    "expected_from": "page",
+    "expected": 250,
+    "got": "250",
+    "ok": true
+   },
+   {
+    "question": "DOC-001",
+    "expected_from": "jury",
+    "expected": 5,
+    "got": "5",
+    "ok": true
+   },
+   {
+    "question": "FAIR-001",
+    "expected_from": "jury",
+    "expected": 3,
+    "got": "3",
+    "ok": true
+   },
+   {
+    "question": "NEW-D11",
+    "expected_from": "page",
+    "expected": 3,
+    "got": "3",
+    "ok": true
+   },
+   {
+    "question": "DOC-004",
+    "expected_from": "jury",
+    "expected": 188,
+    "got": "188",
+    "ok": true
+   },
+   {
+    "question": "DOC-004",
+    "expected_from": "jury",
+    "expected": 75.2,
+    "got": "75.20",
+    "ok": true
+   },
+   {
+    "question": "NEW-D07",
+    "expected_from": "page",
+    "expected": 56.8,
+    "got": "56.80",
+    "ok": true
+   },
+   {
+    "question": "DOC-006",
+    "expected_from": "jury",
+    "expected": "4 mois",
+    "got": "4 mois",
+    "ok": true
+   },
+   {
+    "question": "HYB-002",
+    "expected_from": "jury",
+    "expected": 3,
+    "got": "3",
+    "ok": true
+   },
+   {
+    "question": "HYB-001",
+    "expected_from": "jury",
+    "expected": 1,
+    "got": "1",
+    "ok": true
+   },
+   {
+    "question": "OVR-001",
+    "expected_from": "jury",
+    "expected": 46000,
+    "got": "46000",
+    "ok": true
+   },
+   {
+    "question": "OVR-001",
+    "expected_from": "jury",
+    "expected": 64000,
+    "got": "64000",
+    "ok": true
+   }
+  ]
+ },
+ "pay_grid": {
+  "grades": 8,
+  "same_in_document": 8,
+  "different": []
+ },
+ "time": {
+  "pdf_ms_per_page": 560.1,
+  "html_ms_per_page": 5.9
+ }
+}

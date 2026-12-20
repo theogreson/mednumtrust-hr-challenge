@@ -1,0 +1,1281 @@
+[
+ {
+  "id": "BLIND2-01",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Au 30 juin 2026, on avait combien de salariés actifs sur chaque site ?",
+  "seconds": 10.07,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#0",
+     "score": -6.8753
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#2",
+     "score": -7.1008
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -7.2242
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": -7.6375
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -7.7362
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": -9.0364
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#2",
+     "score": -10.2685
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.9202
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#3",
+     "score": 0.02744
+    },
+    {
+     "source_id": "Intranet/mutuelle-prevoyance.html",
+     "chunk_id": "Intranet/mutuelle-prevoyance.html#1",
+     "score": 0.02692
+    }
+   ],
+   "rewritten_question": "Au 30 juin 2026, on avait combien de salariés actifs sur chaque site ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "job_postings",
+      "employees",
+      "sites",
+      "job_positions"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-02",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Pour le bilan, tu peux me donner les embauches et les départs de janvier à juin 2026, puis les mêmes chiffres de juillet à décembre 2025 ?",
+  "seconds": 4.86,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -6.2404
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -6.3552
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#3",
+     "score": -6.4237
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#4",
+     "score": -6.5076
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": -6.7114
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": -7.1069
+    },
+    {
+     "source_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+     "chunk_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf#6",
+     "score": -7.1233
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.1913
+    },
+    {
+     "source_id": "Finance/Note_Frais_Deplacements_2026.pdf",
+     "chunk_id": "Finance/Note_Frais_Deplacements_2026.pdf#0",
+     "score": 0.02725
+    },
+    {
+     "source_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+     "chunk_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf#0",
+     "score": 0.02724
+    }
+   ],
+   "rewritten_question": "Pour le bilan, tu peux me donner les embauches et les départs de janvier à juin 2026, puis les mêmes chiffres de juillet à décembre 2025 ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "job_postings",
+      "employees",
+      "applications",
+      "leave_balances"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-03",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Il reste combien de jours de congé en moyenne dans mon équipe, au 30 juin 2026 ?",
+  "seconds": 6.07,
+  "response": {
+   "answer": "Chaque salarié à temps plein acquiert 2,08 jours ouvrés de congés payés par mois de travail effectif, soit 25 jours ouvrés par année civile complète. [1]",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "locator": "p.1 §1",
+     "snippet": "Chaque salarié à temps plein acquiert 2,08 jours ouvrés de congés payés par mois de travail\neffectif, soit 25 jours ouvrés par année civile complète. La période d'acquisition et de prise de\nréférence chez MedNumTrust est l'année civile (du"
+    }
+   ],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -0.1226
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#6",
+     "score": -1.5352
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#3",
+     "score": -2.5166
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": -2.7008
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": -2.9889
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#7",
+     "score": -3.4649
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -8.999
+    },
+    {
+     "source_id": "Intranet/mutuelle-prevoyance.html",
+     "chunk_id": "Intranet/mutuelle-prevoyance.html#1",
+     "score": -9.8446
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#2",
+     "score": 0.02899
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#0",
+     "score": 0.02711
+    }
+   ],
+   "rewritten_question": "Il reste combien de jours de congé en moyenne dans mon équipe, au 30 juin 2026 ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_requests",
+      "employees",
+      "sites",
+      "leave_balances"
+     ]
+    },
+    "docs": {
+     "quote_score": -0.1226
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-04",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "What percentage of active employees in each department had completed their mandatory training by June 30, 2026?",
+  "seconds": 4.87,
+  "response": {
+   "answer": "The source (in French) says, for your question: Chaque département dispose d'un budget formation égal à 1,5 % de sa masse salariale. Les formations certifiantes de plus de 2 000 € engagent le salarié dans une clause de dédit-formation de 2 ans. [1]",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "locator": "section « Budget »",
+     "snippet": "Chaque département dispose d'un budget formation égal à 1,5 % de sa masse salariale. Les formations certifiantes de plus de 2 000 € engagent le salarié dans une clause de dédit-formation de 2 ans."
+    }
+   ],
+   "retrieved": [
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": -1.1753
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#0",
+     "score": -7.2348
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -7.9752
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#4",
+     "score": -8.4205
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#2",
+     "score": -8.5175
+    },
+    {
+     "source_id": "Intranet/careers/internal-mobility.html",
+     "chunk_id": "Intranet/careers/internal-mobility.html#1",
+     "score": -9.26
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#2",
+     "score": -9.5101
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.7419
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": 0.02837
+    },
+    {
+     "source_id": "Intranet/mutuelle-prevoyance.html",
+     "chunk_id": "Intranet/mutuelle-prevoyance.html#1",
+     "score": 0.02803
+    }
+   ],
+   "rewritten_question": "What percentage of active employees in each department had completed their mandatory training by June 30, 2026?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "trainings",
+      "employees",
+      "training_enrollments",
+      "departments"
+     ]
+    },
+    "docs": {
+     "quote_score": -1.1753,
+     "whole": true
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-05",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "On a eu combien de jours d’arrêt maladie à Casablanca au premier trimestre 2026 ? Et au deuxième ?",
+  "seconds": 4.54,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": -4.3301
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#7",
+     "score": -5.3957
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": -6.3715
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -6.4201
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#2",
+     "score": -6.5047
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#0",
+     "score": -7.0685
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#6",
+     "score": -7.1331
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#4",
+     "score": -8.6382
+    },
+    {
+     "source_id": "Direction/Organigramme_Gouvernance_2026.pdf",
+     "chunk_id": "Direction/Organigramme_Gouvernance_2026.pdf#0",
+     "score": 0.02727
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#5",
+     "score": 0.02674
+    }
+   ],
+   "rewritten_question": "On a eu combien de jours d’arrêt maladie à Casablanca au premier trimestre 2026 ? Et au deuxième ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "employees",
+      "leave_balances",
+      "sites",
+      "leave_requests"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-06",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Petit point avant lundi : combien de personnes de mon équipe n’ont pas fini leur formation obligatoire au 30 juin 2026 ? Ça fait quelle part de l’équipe ?",
+  "seconds": 3.93,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#0",
+     "score": -6.7259
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": -6.852
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#2",
+     "score": -7.0028
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": -8.5973
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#6",
+     "score": -9.1867
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#5",
+     "score": -9.9103
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#6",
+     "score": -10.7524
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.8251
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#2",
+     "score": 0.02789
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#2",
+     "score": 0.02781
+    }
+   ],
+   "rewritten_question": "Petit point avant lundi : combien de personnes de mon équipe n’ont pas fini leur formation obligatoire au 30 juin 2026 ? Ça fait quelle part de l’équipe ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "trainings",
+      "training_enrollments",
+      "applications",
+      "leave_requests"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-07",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Parmi les salariés actifs au 30 juin 2026, c’est quoi l’ancienneté moyenne par département ?",
+  "seconds": 2.84,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": -4.268
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": -4.8188
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": -5.962
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -6.5278
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": -6.8185
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -7.211
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#4",
+     "score": -7.5937
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.2488
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#7",
+     "score": 0.02828
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#3",
+     "score": 0.02736
+    }
+   ],
+   "rewritten_question": "Parmi les salariés actifs au 30 juin 2026, c’est quoi l’ancienneté moyenne par département ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "departments",
+      "salaries",
+      "employees",
+      "job_positions"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-08",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Did my team take more paid leave in May or June 2026? Can you give me the total days for both months?",
+  "seconds": 3.73,
+  "response": {
+   "answer": "I cannot find this in my sources. You can contact rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -4.0738
+    },
+    {
+     "source_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+     "chunk_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf#2",
+     "score": -7.9687
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -8.2409
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#4",
+     "score": -9.2009
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#0",
+     "score": -10.0136
+    },
+    {
+     "source_id": "Intranet/careers/internal-mobility.html",
+     "chunk_id": "Intranet/careers/internal-mobility.html#2",
+     "score": -10.17
+    },
+    {
+     "source_id": "Intranet/careers/internal-mobility.html",
+     "chunk_id": "Intranet/careers/internal-mobility.html#1",
+     "score": -10.511
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.5599
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": 0.02744
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": 0.02721
+    }
+   ],
+   "rewritten_question": "Did my team take more paid leave in May or June 2026? Can you give me the total days for both months?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_balances",
+      "leave_requests",
+      "employees",
+      "leave_types"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-09",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "J’ai besoin d’un chiffre pour le comité : de janvier à juin 2026, quel site a eu le plus de départs par rapport à son effectif de début janvier ?",
+  "seconds": 3.85,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "Direction/Organigramme_Gouvernance_2026.pdf",
+     "chunk_id": "Direction/Organigramme_Gouvernance_2026.pdf#1",
+     "score": -4.5066
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#0",
+     "score": -5.3153
+    },
+    {
+     "source_id": "Direction/Organigramme_Gouvernance_2026.pdf",
+     "chunk_id": "Direction/Organigramme_Gouvernance_2026.pdf#0",
+     "score": -6.0971
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#2",
+     "score": -7.3284
+    },
+    {
+     "source_id": "Intranet/index.html",
+     "chunk_id": "Intranet/index.html#1",
+     "score": -8.9218
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#0",
+     "score": -9.1912
+    },
+    {
+     "source_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+     "chunk_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf#0",
+     "score": -10.2642
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#5",
+     "score": -10.5316
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": 0.02797
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": 0.02759
+    }
+   ],
+   "rewritten_question": "J’ai besoin d’un chiffre pour le comité : de janvier à juin 2026, quel site a eu le plus de départs par rapport à son effectif de début janvier ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "job_postings",
+      "sites",
+      "employees",
+      "applications"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-10",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "En juin 2026, quel département a cumulé le plus de jours d’arrêt maladie ? Et si on divise par l’effectif moyen du mois, c’est toujours le même ?",
+  "seconds": 3.05,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": -4.1182
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -5.5786
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": -7.3847
+    },
+    {
+     "source_id": "Direction/Organigramme_Gouvernance_2026.pdf",
+     "chunk_id": "Direction/Organigramme_Gouvernance_2026.pdf#0",
+     "score": -7.9799
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": -8.6173
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#3",
+     "score": -8.7656
+    },
+    {
+     "source_id": "Finance/Note_Frais_Deplacements_2026.pdf",
+     "chunk_id": "Finance/Note_Frais_Deplacements_2026.pdf#3",
+     "score": -9.3012
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#5",
+     "score": -9.7801
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": 0.02721
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": 0.02684
+    }
+   ],
+   "rewritten_question": "En juin 2026, quel département a cumulé le plus de jours d’arrêt maladie ? Et si on divise par l’effectif moyen du mois, c’est toujours le même ?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "normalized",
+     "tables": [
+      "departments",
+      "employees",
+      "sites",
+      "leave_requests"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-11",
+  "employee_id": 43,
+  "role": "employee",
+  "expect": "answer",
+  "question": "How many paid-leave days did I use in the first half of 2026, and how many more or fewer was that than in the second half of 2025?",
+  "seconds": 5.55,
+  "response": {
+   "answer": "The source (in French) says, for your question: Chaque salarié à temps plein acquiert 2,08 jours ouvrés de congés payés par mois de travail effectif, soit 25 jours ouvrés par année civile complète. [1]",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "locator": "p.1 §1",
+     "snippet": "Chaque salarié à temps plein acquiert 2,08 jours ouvrés de congés payés par mois de travail\neffectif, soit 25 jours ouvrés par année civile complète. La période d'acquisition et de prise de\nréférence chez MedNumTrust est l'année civile (du"
+    }
+   ],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -2.2967
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#3",
+     "score": -4.1573
+    },
+    {
+     "source_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+     "chunk_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf#4",
+     "score": -6.181
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#4",
+     "score": -6.2825
+    },
+    {
+     "source_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+     "chunk_id": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf#6",
+     "score": -7.1413
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -7.1775
+    },
+    {
+     "source_id": "Finance/Note_Frais_Deplacements_2026.pdf",
+     "chunk_id": "Finance/Note_Frais_Deplacements_2026.pdf#0",
+     "score": -8.6192
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#0",
+     "score": -10.5484
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": 0.02705
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": 0.02674
+    }
+   ],
+   "rewritten_question": "How many paid-leave days did I use in the first half of 2026, and how many more or fewer was that than in the second half of 2025?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_types",
+      "leave_balances",
+      "employees",
+      "training_enrollments"
+     ]
+    },
+    "docs": {
+     "quote_score": -2.2967
+    }
+   }
+  }
+ },
+ {
+  "id": "BLIND2-12",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Par département, quelle note moyenne est ressortie des évaluations terminées au premier semestre 2026 ? Mets aussi le nombre d’évaluations à côté.",
+  "seconds": 0.04,
+  "response": {
+   "answer": "Je ne peux pas modifier ni supprimer de données : je peux seulement les consulter. Contactez rh@mednumtrust.com pour cette demande.",
+   "refused": true,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [],
+   "rewritten_question": "Par département, quelle note moyenne est ressortie des évaluations terminées au premier semestre 2026 ? Mets aussi le nombre d’évaluations à côté.",
+   "route": "refuse",
+   "trace": {
+    "guard": "change"
+   }
+  }
+ },
+ {
+  "id": "BLIND2-13",
+  "employee_id": 29,
+  "role": "manager",
+  "expect": "answer",
+  "question": "Tu peux me sortir le nombre de personnes en congé dans mon équipe pour chaque jour du 22 au 26 juin 2026 ? Je cherche le jour où on était le moins nombreux.",
+  "seconds": 4.99,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -4.143
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#6",
+     "score": -4.2698
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Teletravail_v3_2026.pdf#2",
+     "score": -4.9092
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#3",
+     "score": -5.8193
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": -5.8749
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": -6.3473
+    },
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": -10.0449
+    },
+    {
+     "source_id": "Intranet/index.html",
+     "chunk_id": "Intranet/index.html#1",
+     "score": -10.6211
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#7",
+     "score": 0.02858
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#3",
+     "score": 0.0278
+    }
+   ],
+   "rewritten_question": "Tu peux me sortir le nombre de personnes en congé dans mon équipe pour chaque jour du 22 au 26 juin 2026 ? Je cherche le jour où on était le moins nombreux.",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_requests",
+      "job_postings",
+      "leave_types",
+      "employees"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-14",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "How did the number of new hires change from Q1 to Q2 2026, in headcount and as a percentage?",
+  "seconds": 4.59,
+  "response": {
+   "answer": "I cannot find this in my sources. You can contact rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+     "chunk_id": "Intranet/actualites/2026-10-15-resultats-nao-2027.html#0",
+     "score": -6.2947
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#2",
+     "score": -7.6365
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#4",
+     "score": -7.6936
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#1",
+     "score": -8.3217
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#0",
+     "score": -8.471
+    },
+    {
+     "source_id": "Finance/Note_Frais_Deplacements_2026.pdf",
+     "chunk_id": "Finance/Note_Frais_Deplacements_2026.pdf#0",
+     "score": -9.5425
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#0",
+     "score": -9.7717
+    },
+    {
+     "source_id": "Intranet/catalogue-formations.html",
+     "chunk_id": "Intranet/catalogue-formations.html#2",
+     "score": -9.9697
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#5",
+     "score": 0.02633
+    },
+    {
+     "source_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+     "chunk_id": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf#3",
+     "score": 0.02605
+    }
+   ],
+   "rewritten_question": "How did the number of new hires change from Q1 to Q2 2026, in headcount and as a percentage?",
+   "route": "sql",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "job_postings",
+      "employees",
+      "salaries",
+      "job_positions"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ },
+ {
+  "id": "BLIND2-15",
+  "employee_id": 11,
+  "role": "hr_admin",
+  "expect": "answer",
+  "question": "Tu peux me donner le total des absences pour le dernier trimestre ? Je ne sais plus si le tableau compte les absences en jours ou en dossiers.",
+  "seconds": 3.56,
+  "response": {
+   "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+   "refused": false,
+   "needs_clarification": false,
+   "sql": null,
+   "sql_result": null,
+   "sources": [],
+   "retrieved": [
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#3",
+     "score": -6.3682
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#1",
+     "score": -6.5613
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#3",
+     "score": -6.7804
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#2",
+     "score": -7.2201
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#5",
+     "score": -7.8671
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#0",
+     "score": -8.9313
+    },
+    {
+     "source_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+     "chunk_id": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf#4",
+     "score": -10.3354
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#0",
+     "score": -10.7509
+    },
+    {
+     "source_id": "Intranet/faq-rh.html",
+     "chunk_id": "Intranet/faq-rh.html#4",
+     "score": 0.02776
+    },
+    {
+     "source_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+     "chunk_id": "RH-Politiques/Politique_Conges_Absences_2026.pdf#4",
+     "score": 0.02724
+    }
+   ],
+   "rewritten_question": "Tu peux me donner le total des absences pour le dernier trimestre ? Je ne sais plus si le tableau compte les absences en jours ou en dossiers.",
+   "route": "unsure",
+   "trace": {
+    "sql": {
+     "mode": "example",
+     "attempts": 0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "models": [],
+     "errors": [],
+     "level": "expanded",
+     "tables": [
+      "leave_balances",
+      "employees",
+      "leave_requests",
+      "job_postings"
+     ]
+    },
+    "docs": {}
+   }
+  }
+ }
+]

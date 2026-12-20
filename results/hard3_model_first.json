@@ -1,0 +1,352 @@
+[
+ {
+  "id": "H3-01",
+  "lang": "fr",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "Quel est le taux de turnover de l'année 2025 pour le site de Paris comparé à celui de Berlin, et quel site a le taux le plus élevé ?",
+  "expected": "Paris 2.99 % (3.0). There is no site in Berlin: say so.",
+  "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+  "refused": false,
+  "clarify": false,
+  "sql": null,
+  "rows": null,
+  "route": "sql",
+  "seconds": 9.7,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "wrong: no Paris figure"
+ },
+ {
+  "id": "H3-02",
+  "lang": "fr",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "Quel est le salaire moyen des cadres (grade G5‑G8) en CDI au sein du département « DATA » en 2026, et comment se classe‑t‑il parmi les départements par salaire moyen ?",
+  "expected": "60,650 EUR (CDI) and last, 10th of 10 departments.",
+  "answer": "Le salaire moyen des cadres en CDI par département en 2026 est le suivant :\n- Finance : avg salary 127 200, rank 1\n- Direction Générale : avg salary 121 400, rank 2\n- Juridique : avg salary 98 900, rank 3\n- Ressources Humaines : avg salary 89 800, rank 4\n- Sécurité & Conformité : avg salary 70 366,7, rank 5\n- Ingénierie Logicielle : avg salary 68 689,5, rank 6\n- Produit : avg salary 67 250, rank 7\n- Support Client : avg salary 66 800, rank 8\n- Commercial : avg salary 64 640, rank 9\n- Data & IA : avg salary 60 650, rank 10",
+  "refused": false,
+  "clarify": false,
+  "sql": "SELECT d.name AS department, ROUND(CAST(AVG(cs.base_salary) AS DECIMAL), 1) AS avg_salary, RANK() OVER (ORDER BY AVG(cs.base_salary) DESC) AS rank FROM employees AS e JOIN departments AS d ON e.department_id = d.department_id JOIN job_positions AS jp ON e.position_id = jp.position_id JOIN salary_grid AS sg ON jp.grade = sg.grade JOIN current_salaries AS cs ON e.employee_id = cs.employee_id WHERE e.termination_date IS NULL AND e.contract_type = 'CDI' AND sg.status_label = 'Cadre' GROUP BY d.name ORDER BY rank",
+  "rows": [
+   [
+    "Finance",
+    127200,
+    1
+   ],
+   [
+    "Direction Générale",
+    121400,
+    2
+   ],
+   [
+    "Juridique",
+    98900,
+    3
+   ],
+   [
+    "Ressources Humaines",
+    89800,
+    4
+   ],
+   [
+    "Sécurité & Conformité",
+    70366.7,
+    5
+   ],
+   [
+    "Ingénierie Logicielle",
+    68689.5,
+    6
+   ],
+   [
+    "Produit",
+    67250,
+    7
+   ],
+   [
+    "Support Client",
+    66800,
+    8
+   ],
+   [
+    "Commercial",
+    64640,
+    9
+   ],
+   [
+    "Data & IA",
+    60650,
+    10
+   ]
+  ],
+  "route": "sql",
+  "seconds": 6.9,
+  "models": [
+   "qwen/qwen3.8-27b",
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [
+   "the query is too slow: make it simpler."
+  ],
+  "our_verdict": "right"
+ },
+ {
+  "id": "H3-03",
+  "lang": "fr",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "Combien de jours de congés restants (type 'VAC') chaque employé du site de Londres avait‑il au 31 décembre 2025, et quels sont les cinq employés avec le solde le plus élevé ?",
+  "expected": "No site in London and no leave type VAC: say so, no invented figure.",
+  "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+  "refused": false,
+  "clarify": false,
+  "sql": null,
+  "rows": null,
+  "route": "sql",
+  "seconds": 5.4,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "partly: nothing found, the missing site is not named"
+ },
+ {
+  "id": "H3-04",
+  "lang": "fr",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "Quel est le taux de réalisation des formations obligatoires en 2026 pour la catégorie « Leadership », et quels sont les trois employés les mieux notés ?",
+  "expected": "No mandatory training in a Leadership category: say so (none / 0), no invented figure.",
+  "answer": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
+  "refused": false,
+  "clarify": false,
+  "sql": null,
+  "rows": null,
+  "route": "sql",
+  "seconds": 4.4,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "partly: nothing found, the missing category is not named"
+ },
+ {
+  "id": "H3-05",
+  "lang": "fr",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "Quel est le nombre moyen d'absences maladie (jours de travail) par employé en CDI au cours de l'année 2025 en France, et comment ce chiffre se compare‑t‑il à celui de l'Allemagne ?",
+  "expected": "France: 1.96 days per active CDI employee (184 / 94), or 2.16 over everyone present in 2025 (212 / 98). No site in Germany: say so.",
+  "answer": "Aucun résultat ne correspond à votre demande.",
+  "refused": false,
+  "clarify": false,
+  "sql": "SELECT s.country, ROUND(SUM(l.working_days) * 1.0 / COUNT(DISTINCT e.employee_id), 1) AS avg_sick_days FROM leave_requests AS l JOIN employees AS e ON e.employee_id = l.employee_id JOIN sites AS s ON s.site_id = e.site_id WHERE l.leave_type_code = 'MAL' AND l.status = 'approved' AND l.start_date BETWEEN '2025-01-01' AND '2025-12-31' AND e.contract_type = 'CDI' AND s.country IN ('France', 'Allemagne') GROUP BY s.country",
+  "rows": [],
+  "route": "unsure",
+  "seconds": 1.4,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "wrong: France exists (code FR)"
+ },
+ {
+  "id": "H3-06",
+  "lang": "en",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "What is the average base salary for non‑cadre employees (grade G1‑G4) on full‑time contracts in the ENG department as of today, and how does it rank among all departments?",
+  "expected": "44,050 EUR, 7th of 10 among non-cadre staff of the departments.",
+  "answer": "The average base salary for non-cadre employees in the ENG department and its rank among all departments are:\n- Commercial : avg salary 51,275, rank 1\n- Juridique : avg salary 50,750, rank 2\n- Data & IA : avg salary 50,582, rank 3\n- Produit : avg salary 49,275, rank 4\n- Sécurité & Conformité : avg salary 46,533, rank 5\n- Ingénierie Logicielle : avg salary 44,260, rank 6\n- Finance : avg salary 44,160, rank 7\n- Ressources Humaines : avg salary 38,200, rank 8\n- Support Client : avg salary 36,586, rank 9\n- Direction Générale : avg salary 30,767, rank 10",
+  "refused": false,
+  "clarify": false,
+  "sql": "WITH cur AS (SELECT s.employee_id, s.base_salary FROM salaries AS s WHERE s.effective_date = (SELECT MAX(s2.effective_date) FROM salaries AS s2 WHERE s2.employee_id = s.employee_id AND s2.effective_date <= '2026-12-01')), dep_avg AS (SELECT d.name AS department, ROUND(CAST(AVG(cur.base_salary) AS DECIMAL), 0) AS avg_salary FROM cur JOIN employees AS e ON e.employee_id = cur.employee_id JOIN departments AS d ON d.department_id = e.department_id JOIN job_positions AS p ON p.position_id = e.position_id WHERE e.termination_date IS NULL AND e.contract_type IN ('CDI', 'CDD') AND p.grade IN ('G1', 'G2', 'G3', 'G4') GROUP BY d.name) SELECT department, avg_salary, RANK() OVER (ORDER BY avg_salary DESC) AS rank FROM dep_avg ORDER BY rank",
+  "rows": [
+   [
+    "Commercial",
+    51275,
+    1
+   ],
+   [
+    "Juridique",
+    50750,
+    2
+   ],
+   [
+    "Data & IA",
+    50582,
+    3
+   ],
+   [
+    "Produit",
+    49275,
+    4
+   ],
+   [
+    "Sécurité & Conformité",
+    46533,
+    5
+   ],
+   [
+    "Ingénierie Logicielle",
+    44260,
+    6
+   ],
+   [
+    "Finance",
+    44160,
+    7
+   ],
+   [
+    "Ressources Humaines",
+    38200,
+    8
+   ],
+   [
+    "Support Client",
+    36586,
+    9
+   ],
+   [
+    "Direction Générale",
+    30767,
+    10
+   ]
+  ],
+  "route": "sql",
+  "seconds": 3.4,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "wrong: full-time ignored"
+ },
+ {
+  "id": "H3-07",
+  "lang": "en",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "What was the time‑to‑fill (in days) for the three most recent filled job postings in the SALES department, and which posting had the longest fill time?",
+  "expected": "79, 76 and 85 days. Longest: the posting opened on 27 January 2025 (85 days).",
+  "answer": "The three most recent filled job postings in the SALES department and their time-to-fill in days are:\n- Key Account Manager : 79\n- Key Account Manager : 76\n- Key Account Manager : 85",
+  "refused": false,
+  "clarify": false,
+  "sql": "SELECT title, close_date - open_date AS time_to_fill_days FROM job_postings WHERE status = 'filled' AND department_id = (SELECT department_id FROM departments WHERE code = 'SALES') ORDER BY close_date DESC LIMIT 3",
+  "rows": [
+   [
+    "Key Account Manager",
+    79
+   ],
+   [
+    "Key Account Manager",
+    76
+   ],
+   [
+    "Key Account Manager",
+    85
+   ]
+  ],
+  "route": "sql",
+  "seconds": 0.9,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "right"
+ },
+ {
+  "id": "H3-08",
+  "lang": "en",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "How many active employees were hired before 2020 and are still with the company as of today, and what percentage of them are women?",
+  "expected": "55 employees, 47.3 % women.",
+  "answer": "There are 55 active employees hired before 2020, of which 47.3% are women.",
+  "refused": false,
+  "clarify": false,
+  "sql": "SELECT COUNT(*) AS total_hired_before_2020, ROUND(CAST(100.0 * COUNT(CASE WHEN e.gender = 'F' THEN 1 END) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS pct_women FROM employees AS e WHERE e.termination_date IS NULL AND e.hire_date < '2020-01-01'",
+  "rows": [
+   [
+    55,
+    47.3
+   ]
+  ],
+  "route": "sql",
+  "seconds": 0.6,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "right"
+ },
+ {
+  "id": "H3-09",
+  "lang": "en",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "What is the gender pay gap (in percent) for the year 2026 across the whole company, and which department shows the largest gap?",
+  "expected": "Company: -15.7 %. Largest gap: DG, 60.4 %.",
+  "answer": "The company-wide gender pay gap is -15.7% and the department with the largest gap is Direction Générale.",
+  "refused": false,
+  "clarify": false,
+  "sql": "WITH emp_sal AS (SELECT e.employee_id, e.gender, d.name AS department_name, s.base_salary FROM employees AS e JOIN departments AS d ON e.department_id = d.department_id JOIN salaries AS s ON e.employee_id = s.employee_id WHERE e.termination_date IS NULL AND e.contract_type IN ('CDI', 'CDD') AND s.effective_date <= '2026-12-01' AND s.effective_date = (SELECT MAX(s2.effective_date) FROM salaries AS s2 WHERE s2.employee_id = e.employee_id AND s2.effective_date <= '2026-12-01')), gap_stats AS (SELECT department_name, (AVG(CASE WHEN gender = 'M' THEN base_salary END) - AVG(CASE WHEN gender = 'F' THEN base_salary END)) / AVG(CASE WHEN gender = 'M' THEN base_salary END) * 100 AS gap_pct FROM emp_sal GROUP BY department_name) SELECT ROUND(CAST((AVG(CASE WHEN gender = 'M' THEN base_salary END) - AVG(CASE WHEN gender = 'F' THEN base_salary END)) / AVG(CASE WHEN gender = 'M' THEN base_salary END) * 100 AS DECIMAL), 1) AS company_gap_pct, (SELECT department_name FROM gap_stats ORDER BY gap_pct DESC LIMIT 1) AS largest_gap_department FROM emp_sal",
+  "rows": [
+   [
+    -15.7,
+    "Direction Générale"
+   ]
+  ],
+  "route": "sql",
+  "seconds": 1.8,
+  "models": [
+   "qwen/qwen3.8-27b",
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [
+   "Do not give a WITH block the name of a table."
+  ],
+  "our_verdict": "right"
+ },
+ {
+  "id": "H3-10",
+  "lang": "en",
+  "role": "hr_admin",
+  "employee_id": 11,
+  "question": "What is the total number of leave days taken (approved) for sick leave ('MAL') in 2025 by employees who received a performance rating of 4 or higher in 2025, and how does this compare to employees with a rating below 4?",
+  "expected": "Rated 4 or more: 129 days. Below 4: 154 days.",
+  "answer": "Here is the result:\n- rating_4_plus : 129\n- rating_below_4 : 154",
+  "refused": false,
+  "clarify": false,
+  "sql": "SELECT CASE WHEN pr.rating >= 4 THEN 'rating_4_plus' ELSE 'rating_below_4' END AS rating_group, SUM(l.working_days) AS total_sick_days FROM leave_requests AS l JOIN employees AS e ON e.employee_id = l.employee_id JOIN performance_reviews AS pr ON pr.employee_id = l.employee_id AND pr.review_year = 2025 WHERE l.leave_type_code = 'MAL' AND l.status = 'approved' AND l.start_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY CASE WHEN pr.rating >= 4 THEN 'rating_4_plus' ELSE 'rating_below_4' END",
+  "rows": [
+   [
+    "rating_4_plus",
+    129
+   ],
+   [
+    "rating_below_4",
+    154
+   ]
+  ],
+  "route": "sql",
+  "seconds": 1.0,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "mode": "model",
+  "errors": [],
+  "our_verdict": "right"
+ }
+]

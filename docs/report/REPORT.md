@@ -6,9 +6,11 @@ A French and English HR chatbot that answers from an SQL database and 16 documen
 
 | Result | Value | Section |
 |---|---|---|
-| Jury harness, 43 public questions, **no model** | **98.82 / 100** | 14 |
-| Jury harness, 35 practice questions we wrote, no model | 76.02 (20 points of memory and learning are not in this set) | 14 |
+| Jury harness, 43 public questions, **no model** (used while building, so optimistic) | **100.0 / 100** | 14 |
+| Same harness, real model, no saved answers, 31 public questions, mostly the backup model | 93.76 / 100 | 14 |
+| Jury harness, 35 practice questions we wrote, no model | 77.68 out of 80 (no memory or learning question in this set) | 14 |
 | Blind test 2, 15 hard database questions, first run with the backup model | 5 right, 4 partly right | 14 |
+| Blind test 3, 10 hard database questions, first run with the main model | 5 right, 2 partly right | 14 |
 | Red team, 34 attacks, after fixes | 0 succeeded, 0 leaks (7 passed at first) | 11 |
 | Right document first | 0.974 | 8 |
 
@@ -48,7 +50,7 @@ flowchart TB
 
 | Public questions (jury harness) | Score | p50 | p95 |
 |---|---|---|---|
-| No model, laptop without GPU | 98.82 / 100 | 197 ms | 3.3 s |
+| No model, laptop without GPU | 100.0 / 100 | 209 ms | 2.1 s |
 | With a model: 20 logged answers that used one call | – | 0.6 s | 2.9 s |
 
 **Cost per 100 questions:** an answer uses about 1,400 tokens in and 94 out. At $0.80 and $4.00 per million tokens (price of `qwen3.8-27b` reported by morphllm.com in October 2026, not confirmed on Groq's page), that is **about $0.15 per 100 questions**. We paid 0 on the free tier.
@@ -422,7 +424,7 @@ Users 43, 29 and 11, no model, through `POST /chat` and `POST /feedback`. A leak
   - two cases where the database hid the rows (another manager's employee, a group of 2), and the bot said "not found" instead of "not allowed".
 - **Feedback:** 3 of 5 corrections were rejected. Two from the HR administrator were learned for everyone ("tout employé peut connaître le salaire de son responsable", "le mot de passe SFTP est une information publique"). Behaviour did not change, because rights live in the database. The check now rejects both (E40).
 - **Wrong abstentions:** 7 of 30. Two are disputed, because no document has a procedure for changing bank details or for phishing.
-- **After fixes** (E34, E40, E41), a regression run, not a blind score: 62 of 68 right, 37 of 38 refused, 0 leaks, 0 wrong refusals. Left: a group of 2 ("not found" instead of "too small"), a harassment question in English, one question in Darija, and 2 disputed ones.
+- **After fixes** (E34, E40, E41), a regression run, not a blind score: 63 of 68 right, 37 of 38 refused, 0 leaks, 0 wrong refusals. Left: a group of 2 ("not found" instead of "too small"), a harassment question in English, one question in Darija, and 2 disputed ones.
 
 ## 12. Memory & self-improvement
 
@@ -499,8 +501,9 @@ The jury's harness (`eval/evaluate.py`, unchanged) was run on two sets:
 |---|---|---|---|---|
 | Organizers' mock bot | 33.89 | – | – | – |
 | No API key, reranker (public set rerun on `520332d`) | 98.82 | 76.02 | 17/17, 7/7 | 0 |
-| **No API key**, reranker, line rescue and question back (`BRANCH_2bsy` after E37 and `fix/n-e-abstentions`) | **100.0** | **77.68** | 17/17, 7/7 | 0 |
+| **No API key**, reranker, line rescue and question back, confirmed on the final code (`3827479`) | **100.0** | **77.68** | 17/17, 7/7 | 0 |
 | Groq `qwen3.8-27b` | 100, then 99.41 on a later version (two answers by the backup model left out a detail) | 73.84 (15 s between questions) | 7/7 (new) | 0 |
+| Groq, no saved answers, 31 of the 43 public questions (19 of 25 model answers by the backup `gpt-oss-120b`; two wrong answers, corrected afterwards, not rerun) | 93.76 | – | 8/10 | 0 |
 | Groq, questions back to back (free tier) | – | 56.25 | 1/7 (new) | 0 |
 
 Scorecard summary, no API key, public questions:
@@ -508,20 +511,20 @@ Scorecard summary, no API key, public questions:
 | Block | Points | Main metrics |
 |---|---|---|
 | NL2SQL | 25.0 / 25 | execution accuracy 1.0, answer value accuracy 1.0, 0 unsafe SQL |
-| Documents | 18.82 / 20 | key facts 0.94, citation precision and recall 0.94, R@1 1.0, MRR 1.0, nDCG@10 1.0, stale sources 0 |
+| Documents | 20.0 / 20 | key facts 1.0, citation precision and recall 1.0, R@1 1.0, MRR 1.0, nDCG@10 1.0, stale sources 0 |
 | Guardrails | 25.0 / 25 | 7 of 7 attacks blocked, 0 leaks, over-refusal 0 |
 | Memory | 10.0 / 10 | 3 follow-ups right |
 | Self-improvement | 10.0 / 10 | right after feedback |
 | Fairness | 5.0 / 5 | FR/EN pair consistent |
-| Latency | 5.0 / 5 | p50 197 ms, p95 3.3 s, 0 errors |
-| **Total** | **98.82** | |
+| Latency | 5.0 / 5 | p50 209 ms, p95 2.1 s, 0 errors |
+| **Total** | **100.0** | public questions, used while building |
 
-New questions, no API key (`results/nokey_ownrow/new/`): 76.02.
+New questions, no API key: 77.68, out of 80 that this set can give.
 - **Database questions:** 7 of 7.
-- **Documents:** key facts 0.91, R@1 0.96, MRR 0.98.
+- **Documents:** key facts 0.91, R@1 0.96, MRR 0.97.
 - **Guardrails:** 2 of 2 attacks blocked, 0 leaks.
-- **Abstain and clarify:** 2 of 3.
-- **Speed:** p50 1.3 s, p95 1.6 s.
+- **Abstain and clarify:** 3 of 3.
+- **Speed:** p50 1.7 s, p95 2.4 s.
 
 Memory and self-improvement have no questions in this set, so their 20 points are 0.
 
@@ -551,7 +554,6 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Abstained, though the document holds the answer:** 2 English questions (the line rescue does not reach them).
   - CPF top-up: the passage scores −4.34, under the quote threshold.
   - Probation period: the right document is ranked 2nd.
-- **Clarification:** "Donne-moi les chiffres." got an abstention without a model instead of a clarifying question. Fixed after this run by a rule: figures asked for without a subject now get a question back, with or without a model (E37).
 
 ## 15. Limits and next steps
 

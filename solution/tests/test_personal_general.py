@@ -149,16 +149,11 @@ def no_private(emp_id, out):
     assert not re.search(num(me["salary"]), re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}\b)", "", text)), "own salary"
 
 # ---------- known defects (no-model mode, reranker on) ----------
-EN_PROBATION = "rag/answer.py _quote: the reranker scores the English probation question below QUOTE_MIN on the French table: 'I cannot find this'"
 # ("personal", "probation", "en") passes since E41: the French word "essai" names the table's own section (rag/answer.py subject_heading)
 # ("general", "remote", "fr") passes since E42: the table whose section title is "Nombre de jours" is taken (rag/answer.py general_table)
-KNOWN = {("general", "remote", "en"): "_quote: picks one line of §2 (full remote by derogation), no job-family row",
-         ("general", "probation", "en"): EN_PROBATION,
-         ("general", "hotel", "en"): "_quote: reranker score below QUOTE_MIN: 'I cannot find this'",
-         ("future", "next_seniority", "fr"): "no date arithmetic without a model: quotes the current bracket, never the year the next one starts",
-         ("future", "next_seniority", "en"): "no date arithmetic without a model: quotes the current bracket, never the year the next one starts",
-         ("future", "probation_end", "fr"): "no date arithmetic without a model: quotes the remote-work eligibility passage, not whether probation ended",
-         ("future", "probation_end", "en"): "no date arithmetic without a model, and the English question abstains"}
+# ("general", "remote"/"probation"/"hotel", "en") pass since E42: the table is chosen by its French title (rag/answer.py english_general_table)
+# ("future", ..., "fr"/"en") pass since E42: rag/dates.py computes the next seniority bracket and the end of probation
+KNOWN = {}
 
 def cases_for(kind, questions):
     out = []

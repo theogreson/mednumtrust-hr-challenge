@@ -276,6 +276,21 @@ def general_table(question, hits, best):
         if shared > top: found, top = h, shared
     return found
 
+def english_general_table(question):
+    """A general English question on a rule held in a small French table (E42): "What is the general rule for the probation
+    period?" scores -7 to -9 on every passage, so no threshold can accept it. The table is chosen by its title instead: the
+    French word of the question (search.FRENCH) names the table's section and heads at most SUBJECT_RARE sections ("essai",
+    "plafond", "ancienneté"), or names the document and the document has only this one small table ("télétravail")."""
+    french = {f for w in words(question) for f in S._french().get(w, [])}
+    if not french: return None
+    tables = [c for c in S._index()[0] if 0 < _rows(_parts(c)) <= GENERAL_ROWS and len(_parts(c)) <= GENERAL_ROWS + 3]
+    named = [c for c in tables if any(_heading_counts().get(w, 0) <= SUBJECT_RARE for w in french & set(_heading(c)))]
+    if len(named) == 1: return named[0]
+    if named: return None
+    by_document = [c for c in tables if french & set(words(c["content"].split("\n", 1)[0].split(">")[0]))]
+    if len(by_document) == 1 and sum(t["source_id"] == by_document[0]["source_id"] for t in tables) == 1: return by_document[0]
+    return None
+
 def _quote(out, question, hits, lang=None, facts=None):
     """Without a model: quote the best one or two lines of the best passage, or abstain.
     With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide.
@@ -284,6 +299,10 @@ def _quote(out, question, hits, lang=None, facts=None):
     english = (lang or detect(question)) == "en"
     if grid := grid_table(out, question, hits, english): return grid
     if unknown_subject_english(question): return out             # with or without the reranker
+    if english and not facts and re.search(GENERAL_ASK, plain(question)) and (table := english_general_table(question)):
+        text = " ".join(_parts(table)[:GENERAL_ROWS + 3])
+        return {**out, "answer": f"{EN_LEAD} {text} [1]", "sources": [_source(table)], "abstained": False,
+                "trace": {**out.get("trace", {}), "whole_table": "english general"}}
     best = hits[0]
     if best.get("reranked") and S.RERANKER not in S._missing:
         if detect(question) == "fr" and unknown_subject(question): return out

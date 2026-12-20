@@ -164,6 +164,10 @@ def _answer(message, user, lang, knowledge, length=None):
         out.update(total, route="hybrid"); out["trace"]["docs"] = {"computed": "leave base + seniority"}
         return _last_check(out, lang)
 
+    if (dated := _dated(message, user, lang)):            # next seniority bracket, end of probation (E42), computed here
+        out.update(dated, route="hybrid"); out["trace"]["docs"] = {"computed": "date from the policy and the hire date"}
+        return _last_check(out, lang)
+
     way = route(message); out["route"] = way
     facts, read = None, {}
     if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)
@@ -196,6 +200,15 @@ def _total_leave(user, lang):
     except Exception:
         log.exception("total leave failed")                  # the question takes the normal path
         return None
+
+def _dated(message, user, lang):
+    try:
+        from rag import dates
+        if dates.asks_next_seniority(message): return dates.next_seniority(own_facts(user), lang)
+        if dates.asks_probation_end(message): return dates.probation_end(own_facts(user), lang)
+    except Exception:
+        log.exception("date answer failed")                  # the question takes the normal path
+    return None
 
 def _from_sql(out, message, user, lang, knowledge, second_try=False):
     r = answer_sql(message, user, lang, knowledge)

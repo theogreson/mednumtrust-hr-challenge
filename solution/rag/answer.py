@@ -78,7 +78,15 @@ def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
 # Without a model, a passage is quoted only if the reranker scores it at least this high. Measured on 85 public, own and new
 # questions: answerable document questions mostly score above -1, database, vague and unanswerable ones mostly below -4.
 QUOTE_MIN = -4.0
+# A long passage dilutes its score: one line can answer while the passage scores under QUOTE_MIN ("prime de partage de la
+# valeur": passage -4.66, its line on the 600 EUR +4.88). Such a passage is quoted if it scores at least LINE_FLOOR and one of
+# its lines at least LINE_MIN. Measured on 127 questions (38 answerable, 21 that must abstain, 68 database ones): the best line
+# of any candidate below QUOTE_MIN reached at most -0.94 when the documents hold no answer.
+LINE_FLOOR, LINE_MIN = -6.0, 1.0
 OWN_ROW_GAP = 3.0     # the employee's table may be 3rd if the reranker scores it this close to the best
+# A question about the rule itself, not about the asker, gets a whole small table (N-H: one row was shown as the rule)
+GENERAL_ASK = r"\b(regles? generales?|en general|de (maniere|facon) generale|general rules?|in general|quelles sont les regles|what are the rules)\b"
+GENERAL_ROWS = 8
 SHORT_PARTS, SHORT_CHARS = 3, 350     # a prose passage this short is one answer (an FAQ entry): quote it whole
 EN_LEAD = "The source (in French) says, for your question:"
 
@@ -147,6 +155,18 @@ def own_table(hits, facts):
         if i < 2 or (h.get("reranked") and hits[0].get("reranked") and h["score"] >= hits[0]["score"] - OWN_ROW_GAP): return h
     return None
 
+def _line_rescue(question, hits):
+    """Among the 3 best passages scoring at least LINE_FLOOR, the one whose best line scores highest, if it reaches LINE_MIN."""
+    best, top = None, LINE_MIN
+    for h in hits[:3]:
+        if h["score"] < LINE_FLOOR or not (parts := _parts(h)[:20]): continue
+        try:
+            line = max(S._cross_encoder(S.RERANKER).rerank(question, [p[:400] for p in parts]))
+        except Exception:
+            continue
+        if line >= top: best, top = h, line
+    return best
+
 def _quote(out, question, hits, lang=None, facts=None):
     """Without a model: quote the best one or two lines of the best passage, or abstain.
     With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide.
@@ -155,7 +175,11 @@ def _quote(out, question, hits, lang=None, facts=None):
     english = (lang or detect(question)) == "en"
     best = hits[0]
     if best.get("reranked") and S.RERANKER not in S._missing:
-        if (detect(question) == "fr" and unknown_subject(question)) or best["score"] < QUOTE_MIN: return out
+        if detect(question) == "fr" and unknown_subject(question): return out
+        if best["score"] < QUOTE_MIN:
+            best = _line_rescue(question, hits)
+            if best is None: return out
+            out = {**out, "trace": {**out.get("trace", {}), "rescued_by_line": True}}
         # A table with this employee's row wins, but only among the two best results of the search itself:
         # "Puis-je télétravailler depuis l'Espagne ?" keeps the passage on working abroad.
         own = own_table(hits, facts)
@@ -166,6 +190,10 @@ def _quote(out, question, hits, lang=None, facts=None):
             text = " ".join(p for p, n in zip(parts, match) if n == max(match))
             return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
                     "trace": {**out.get("trace", {}), "quote_score": best["score"], "row": "employee"}}
+        if not facts and "|" in best["content"] and len(parts) <= GENERAL_ROWS and re.search(GENERAL_ASK, plain(question)):
+            text = " ".join(parts)                       # "la règle générale": every row of a small table, not the best one
+            return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
+                    "trace": {**out.get("trace", {}), "quote_score": best["score"], "whole_table": True}}
         asked = f"{question} ({profile(facts)})" if profile(facts) else question
         try:
             scores = list(S._cross_encoder(S.RERANKER).rerank(asked, [p[:400] for p in parts])) if parts else []

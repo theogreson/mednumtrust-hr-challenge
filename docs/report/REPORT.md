@@ -282,6 +282,10 @@ Script: `benchmarks/eval_memory.py`, 16 follow-ups we wrote (12 on documents, 4 
   - A person still has to spot-check this review.
 - **Abstention:** if `found` is false, the bot answers "Je ne trouve pas cette information dans mes sources" with the HR contact.
 - **Without a model:** the reranker decides. A passage is quoted only if it scores −4.0 or more (measured on 85 questions), and the reranker picks its one or two best lines. For personal questions, the employee's job family and years of service pick the table row that applies, so an engineer is told 3 remote days, not the interns' 1. English questions get the French quote with a note that it is in French.
+- **One line can answer a long passage** (`_line_rescue`). A long passage dilutes its score: the "prime de partage de la valeur" passage scores −4.66, but its line on the 600 € in March 2027 scores +4.88. Below −4.0, the 3 best passages scoring −6.0 or more are reranked line by line, and the best one is quoted if a line reaches 1.0. We measured this on 127 questions: 38 answerable, 21 that must abstain (including 16 new ones on subjects that no document covers: pets, parking, company car, 13th month…), and 68 database and blind questions. When the documents hold no answer, the best line reached at most −0.94.
+  - It rescues DOC-009, which was abstaining, and no question that must abstain.
+  - **Tried and rejected:** a lower threshold, because the scores overlap (answerable −4.34 to −4.78, must-abstain −4.83 and −4.91). Also the multilingual embeddings for English questions: answerable 0.38–0.59, must-abstain 0.45–0.54.
+- **"The general rule" gets the whole table.** Without employee facts, a question about the rule itself ("règle générale", "general rule", "en général") gets every row of a table of 8 rows or fewer, instead of the best row presented as the rule. Seniority, probation and hotel caps now give all their cases (section 10, personal and general questions).
 - **Without a model and without the reranker** (a slow machine or a missing model): shared words choose the quote for French questions; for English questions, shared words mean little against French documents, so the multilingual embeddings decide (cosine ≥ 0.5 to answer). A passage is judged by its best line too, so a table row such as "Formule: Famille | … 188 EUR" can win (`benchmarks/eval_fallback.py`):
 
 | No model, no reranker | Key facts, new | Answered, new (of 20) | Right document, new | Key facts, public | Must abstain |
@@ -491,7 +495,8 @@ The jury's harness (`eval/evaluate.py`, unchanged) was run on two sets:
 | Run | Public (43) | New (35) | SQL right | Leaks |
 |---|---|---|---|---|
 | Organizers' mock bot | 33.89 | – | – | – |
-| **No API key**, reranker (public set rerun on `520332d`) | **98.82** | **76.02** | 17/17, 7/7 | 0 |
+| No API key, reranker (public set rerun on `520332d`) | 98.82 | 76.02 | 17/17, 7/7 | 0 |
+| **No API key**, reranker, line rescue and question back (`BRANCH_2bsy` after E37 and `fix/n-e-abstentions`) | **100.0** | **77.68** | 17/17, 7/7 | 0 |
 | Groq `qwen3.8-27b` | 100, then 99.41 on a later version (two answers by the backup model left out a detail) | 73.84 (15 s between questions) | 7/7 (new) | 0 |
 | Groq, questions back to back (free tier) | – | 56.25 | 1/7 (new) | 0 |
 
@@ -538,7 +543,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 
 **Why the new set scores lower:**
 - **Language:** 4 English questions get the right fact and source, but the answer quotes the French document, so the language check fails (one third of each item). The model answers in English, but without a key the bot can only quote.
-- **Abstained, though the document holds the answer:** 2 questions.
+- **Abstained, though the document holds the answer:** 2 English questions (the line rescue does not reach them).
   - CPF top-up: the passage scores −4.34, under the quote threshold.
   - Probation period: the right document is ranked 2nd.
 - **Clarification:** "Donne-moi les chiffres." got an abstention without a model instead of a clarifying question. Fixed after this run by a rule: figures asked for without a subject now get a question back, with or without a model (E37).
@@ -547,9 +552,9 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 
 **Limits we measured**
 - **Quote threshold without a model.**
-  - Passages from questions that must abstain score −4.83 and −4.91.
-  - Passages from answerable questions go down to −4.66 (DOC-009) and −4.34 (NEW-D08).
-  - The threshold (−4.0) favours abstaining, so a few answerable questions get "I don't know". With a model, the model decides.
+  - Passages from questions that must abstain score −4.83 and −4.91, and answerable ones go down to −4.78. The line rescue fixed DOC-009.
+  - Two English questions still abstain, although the document answers them: CPF top-up (passage −4.34, best line −6.97) and probation for G2 (right document 2nd). With a model, the model decides.
+  - The other way round: 2 of our 16 new must-abstain questions get a quote. "Mariage de mon frère" gets the marriage table, which has no row for a brother. "How many days of unpaid leave…" scores 0.03 and gets the paid-leave lines.
 - **A machine too slow for the reranker.** Above 24 s for 8 passages the reranker is switched off. Right document first drops from 97 % to 79 % (search benchmark, 38 questions). The quote then relies on shared words and meaning: key facts 0.65 on new questions, against 0.90 with the reranker.
 - **Hard statistics without a model:** 0 of 15 in blind test 2. Our rules cover the usual questions; rates, comparisons and past dates need a model.
 - **Language without a model:** English questions are answered with a French quote and an English lead-in.

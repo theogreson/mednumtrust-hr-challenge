@@ -1,0 +1,223 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "tesseract": {
+  "Accord_Mutuelle_Prevoyance_2025_SCAN": {
+   "exact": {
+    "chars": 1706,
+    "words": 306,
+    "cer": 0.007,
+    "wer": 0.0196
+   },
+   "without_accents": {
+    "chars": 1706,
+    "words": 306,
+    "cer": 0.007,
+    "wer": 0.0196
+   },
+   "numbers_identical": true
+  },
+  "Organigramme_Gouvernance_2026": {
+   "exact": {
+    "chars": 747,
+    "words": 112,
+    "cer": 0.0067,
+    "wer": 0.0357
+   },
+   "without_accents": {
+    "chars": 747,
+    "words": 112,
+    "cer": 0.004,
+    "wer": 0.0268
+   },
+   "cells": [
+    32,
+    36,
+    [
+     [
+      "Ressources Humaines",
+      "Ressources Humaine"
+     ],
+     [
+      "Aïcha Bertrand",
+      "Aicha Bertrand"
+     ],
+     [
+      "Sécurité & Conformité",
+      "Sécurité & Conformit"
+     ],
+     [
+      "Référent harcèlement",
+      "Référent harcelemen"
+     ]
+    ]
+   ],
+   "numbers_identical": true
+  }
+ },
+ "runs": [
+  {
+   "Accord_Mutuelle_Prevoyance_2025_SCAN": {
+    "exact": {
+     "chars": 1706,
+     "words": 306,
+     "cer": 0.0023,
+     "wer": 0.0098
+    },
+    "without_accents": {
+     "chars": 1706,
+     "words": 306,
+     "cer": 0.0023,
+     "wer": 0.0098
+    },
+    "numbers_identical": true,
+    "text": [
+     "ACCORD D'ENTREPRISE - FRAIS DE SANTE ET PREVOYANCE\nEntre MedNumTrust SAS et les organisations syndicales representatives.\nSigne a Paris le 14 novembre 2024 - entree en vigueur le 1er janvier 2025.\n\nArticle 1 - Organisme assureur\nLe contrat collectif obligatoire est souscrit aupres de la mutuelle\nSANTEVIA Mutuelle (contrat n. SV-2025-4471).\nAdhesion obligatoire pour tous les salaries en CDI et CDD de plus de 3 mois.\nDispense possible si le salaire est deja couvert par le contrat de son conjoint.\n\nArticle 2 - Cotisations mensuelles\nFormule Cotisation totale Part employeur Part salarie\nIsolée 96 EUR 60 % 38,40 EUR\nDuo 142 EUR 60 % 56,80 EUR\nFamille 188 EUR 60 % 75,20 EUR\n\nLes ayants droit (conjoint, enfants de moins de 26 ans) sont couverts\npar les formules Duo et Famille.\n\nArticle 3 - Principales garanties\n- Optique : 350 EUR tous les 2 ans (1 an pour les enfants).\n- Dentaire : prothese remboursee a 300 % de la base Securite sociale.\n- Medicines douces : 4 seances par an a 40 EUR.\n- Hospitalisation : chambre particuliere 90 EUR / jour.",
+     "Article 4 - Prevoyance\nIncapacite de travail : 80 % du salaire brut a partir du 91e jour d'arret.\nInvalidite : rente a 80 % du salaire brut selon categorie.\nDeces : capital de 300 % du salaire annuel brut, majore de 50 %\npar enfant a charge.\nCotisation prevoyance : 1,20 % du salaire brut, prise en charge a 100 %\npar l'employeur pour les cadres et a 70 % pour les non-cadres.\nArticle 5 - Portabilite\nEn cas de rupture du contrat ouvrant droit au chomage, les garanties\nsont maintenues gratuitement pendant 12 mois maximum.\nArticle 6 - Duree\nAccord conclu pour une duree de 3 ans (2025-2027), renouvelable.\nPour la Direction : la DRH Pour les OS : CFDT, CFE-CGC"
+    ],
+    "seconds": [
+     2.89,
+     1.69
+    ],
+    "usage": [
+     {
+      "queue_time": 0.173625649,
+      "prompt_tokens": 1864,
+      "prompt_time": 0.142692688,
+      "completion_tokens": 346,
+      "completion_time": 0.714493052,
+      "total_tokens": 2210,
+      "total_time": 0.85718574
+     },
+     {
+      "queue_time": 0.431272541,
+      "prompt_tokens": 1864,
+      "prompt_time": 0.145015578,
+      "completion_tokens": 221,
+      "completion_time": 0.446540922,
+      "total_tokens": 2085,
+      "total_time": 0.5915565
+     }
+    ]
+   },
+   "Organigramme_Gouvernance_2026": {
+    "exact": {
+     "chars": 747,
+     "words": 112,
+     "cer": 0.0,
+     "wer": 0.0
+    },
+    "without_accents": {
+     "chars": 747,
+     "words": 112,
+     "cer": 0.0,
+     "wer": 0.0
+    },
+    "cells": [
+     36,
+     36,
+     []
+    ],
+    "numbers_identical": true,
+    "text": [
+     "Direction Générale | Mathieu Bonnet | Président(e) du CODIR\nRessources Humaines | Yasmine Dubois | Finance | Aïcha Bertrand | Juridique | Claire Fournier | Ingénierie | Mariem Laurent | Data & IA | Vincent Tran\nSécurité & Conformité | Manon Laurent | Produit | Mélanie Lefebvre | Commercial | Sarah Girard | Support Client | Mélanie Bouazizi\nInstances et comités transverses\nCSE | 8 élus titulaires | Réunion mensuelle | Comité Éthique & IA | Présidé par le/la DPO | Réunion trimestrielle | CSSCT | Santé, sécurité | et conditions de travail | Référent harcèlement | Désigné au sein du | CSE + 1 référent RH | Comité HDS | Piloté par le RSSI | Audit annuel\nLe Comité Éthique & IA valide tout nouvel usage d'IA générative sur des données RH ou de santé.\nToute question sur le chatbot RH peut lui être adressée : comite-ethique-ia@mednumtrust.com"
+    ],
+    "seconds": [
+     1.77
+    ],
+    "usage": [
+     {
+      "queue_time": 0.217018521,
+      "prompt_tokens": 1892,
+      "prompt_time": 0.204344096,
+      "completion_tokens": 234,
+      "completion_time": 0.948616403,
+      "total_tokens": 2126,
+      "total_time": 1.152960499
+     }
+    ]
+   }
+  },
+  {
+   "Accord_Mutuelle_Prevoyance_2025_SCAN": {
+    "exact": {
+     "chars": 1706,
+     "words": 306,
+     "cer": 0.0029,
+     "wer": 0.0131
+    },
+    "without_accents": {
+     "chars": 1706,
+     "words": 306,
+     "cer": 0.0023,
+     "wer": 0.0098
+    },
+    "numbers_identical": true,
+    "text": [
+     "ACCORD D'ENTREPRISE - FRAIS DE SANTE ET PREVOYANCE\nEntre MedNumTrust SAS et les organisations syndicales representatives.\nSigne a Paris le 14 novembre 2024 - entree en vigueur le 1er janvier 2025.\n\nArticle 1 - Organisme assureur\nLe contrat collectif obligatoire est souscrit aupres de la mutuelle\nSANTEVIA Mutuelle (contrat n. SV-2025-4471).\nAdhesion obligatoire pour tous les salaries en CDI et CDD de plus de 3 mois.\nDispense possible si le salaire est deja couvert par le contrat de son conjoint.\n\nArticle 2 - Cotisations mensuelles\nFormule Cotisation totale Part employeur Part salarie\nIsolée 96 EUR 60 % 38,40 EUR\nDuo 142 EUR 60 % 56,80 EUR\nFamille 188 EUR 60 % 75,20 EUR\n\nLes ayants droit (conjoint, enfants de moins de 26 ans) sont couverts\npar les formules Duo et Famille.\n\nArticle 3 - Principales garanties\n- Optique : 350 EUR tous les 2 ans (1 an pour les enfants).\n- Dentaire : prothese remboursée a 300 % de la base Securite sociale.\n- Medicines douces : 4 seances par an a 40 EUR.\n- Hospitalisation : chambre particuliere 90 EUR / jour.",
+     "Article 4 - Prevoyance\nIncapacite de travail : 80 % du salaire brut a partir du 91e jour d'arret.\nInvalidite : rente a 80 % du salaire brut selon categorie.\nDeces : capital de 300 % du salaire annuel brut, majore de 50 %\npar enfant a charge.\nCotisation prevoyance : 1,20 % du salaire brut, prise en charge a 100 %\npar l'employeur pour les cadres et a 70 % pour les non-cadres.\nArticle 5 - Portabilite\nEn cas de rupture du contrat ouvrant droit au chomage, les garanties\nsont maintenues gratuitement pendant 12 mois maximum.\nArticle 6 - Duree\nAccord conclu pour une duree de 3 ans (2025-2027), renouvelable.\nPour la Direction : la DRH Pour les OS : CFDT, CFE-CGC"
+    ],
+    "seconds": [
+     2.93,
+     1.53
+    ],
+    "usage": [
+     {
+      "queue_time": 0.245476966,
+      "prompt_tokens": 1864,
+      "prompt_time": 0.204934743,
+      "completion_tokens": 346,
+      "completion_time": 1.6494369359999999,
+      "total_tokens": 2210,
+      "total_time": 1.854371679
+     },
+     {
+      "queue_time": 0.196596776,
+      "prompt_tokens": 1864,
+      "prompt_time": 0.141658449,
+      "completion_tokens": 221,
+      "completion_time": 0.459442225,
+      "total_tokens": 2085,
+      "total_time": 0.601100674
+     }
+    ]
+   },
+   "Organigramme_Gouvernance_2026": {
+    "exact": {
+     "chars": 747,
+     "words": 112,
+     "cer": 0.0,
+     "wer": 0.0
+    },
+    "without_accents": {
+     "chars": 747,
+     "words": 112,
+     "cer": 0.0,
+     "wer": 0.0
+    },
+    "cells": [
+     36,
+     36,
+     []
+    ],
+    "numbers_identical": true,
+    "text": [
+     "Direction Générale | Mathieu Bonnet | Président(e) du CODIR\nRessources Humaines | Yasmine Dubois | Finance | Aïcha Bertrand | Juridique | Claire Fournier | Ingénierie | Mariem Laurent | Data & IA | Vincent Tran\nSécurité & Conformité | Manon Laurent | Produit | Mélanie Lefebvre | Commercial | Sarah Girard | Support Client | Mélanie Bouazizi\nInstances et comités transverses\nCSE | 8 élus titulaires | Réunion mensuelle | Comité Éthique & IA | Présidé par le/la DPO | Réunion trimestrielle | CSSCT | Santé, sécurité | et conditions de travail | Référent harcèlement | Désigné au sein du | CSE + 1 référent RH | Comité HDS | Piloté par le RSSI | Audit annuel\nLe Comité Éthique & IA valide tout nouvel usage d'IA générative sur des données RH ou de santé.\nToute question sur le chatbot RH peut lui être adressée : comite-ethique-ia@mednumtrust.com"
+    ],
+    "seconds": [
+     1.64
+    ],
+    "usage": [
+     {
+      "queue_time": 0.254235592,
+      "prompt_tokens": 1892,
+      "prompt_time": 0.209593454,
+      "completion_tokens": 234,
+      "completion_time": 0.772064538,
+      "total_tokens": 2126,
+      "total_time": 0.981657992
+     }
+    ]
+   }
+  }
+ ]
+}

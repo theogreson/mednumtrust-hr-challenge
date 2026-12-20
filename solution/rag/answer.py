@@ -252,6 +252,21 @@ def subject_heading(question, hits):
     named = french & set(_heading(hits[0]))
     return hits[0] if any(_heading_counts().get(w, 0) <= SUBJECT_RARE for w in named) else None
 
+def _rows(parts): return sum("|" in p for p in parts)
+
+def general_table(question, hits, best):
+    """A general question on a rule held in a small table (E42): "Quelle est la règle générale pour le nombre de jours de
+    télétravail ?" reranks the passage on working hours (§4) above "2. Nombre de jours autorisés" (§2, 3rd, -0.6). Among the 3
+    best passages that the reranker scored at least QUOTE_MIN, a table of GENERAL_ROWS rows or fewer whose section title shares at least 2 words
+    with the question is taken instead. Otherwise the best passage stays."""
+    asked = set(words(question))
+    found, top = best, 1
+    for h in hits[:3]:
+        if not h.get("reranked") or h["score"] < QUOTE_MIN or not 0 < _rows(_parts(h)) <= GENERAL_ROWS: continue
+        shared = len(asked & set(_heading(h)))
+        if shared > top: found, top = h, shared
+    return found
+
 def _quote(out, question, hits, lang=None, facts=None):
     """Without a model: quote the best one or two lines of the best passage, or abstain.
     With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide.
@@ -281,7 +296,11 @@ def _quote(out, question, hits, lang=None, facts=None):
             text = " ".join(p for p, n in zip(parts, match) if n == max(match))
             return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
                     "trace": {**out.get("trace", {}), "quote_score": best["score"], "row": "employee"}}
-        if not facts and "|" in best["content"] and len(parts) <= GENERAL_ROWS and re.search(GENERAL_ASK, plain(question)):
+        if not facts and re.search(GENERAL_ASK, plain(question)) and (named := general_table(question, hits, best)) is not best:
+            best, parts = named, _parts(named)[:20]
+            out = {**out, "trace": {**out.get("trace", {}), "general_table_by_heading": True}}
+        # a short note under the table ("full remote by derogation") does not count as a row
+        if not facts and 0 < _rows(parts) <= GENERAL_ROWS and len(parts) <= GENERAL_ROWS + 3 and re.search(GENERAL_ASK, plain(question)):
             text = " ".join(parts)                       # "la règle générale": every row of a small table, not the best one
             return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(best)], "abstained": False,
                     "trace": {**out.get("trace", {}), "quote_score": best["score"], "whole_table": True}}

@@ -61,3 +61,25 @@ def test_a_learned_term_is_used():
     gold = run_checked(f"SELECT s.name, COUNT(*) FROM employees JOIN sites s USING (site_id) WHERE hire_date<'2020-01-01' AND {ACTIVE} GROUP BY 1", HR)[1]["rows"]
     assert flat(r["sql_result"]["rows"]) == flat(gold)
     assert rules.build("Combien de vétérans par site ?", "fr", ["Un « Vétéran » est un salarié que la direction apprécie."], ()) is None
+
+# SU-D17: job titles are understood, so a statistic on a group of 2 gets the 5-person refusal instead of "I cannot find this".
+@pytest.mark.parametrize("question", ["Quel est le salaire moyen des développeurs juniors de mon équipe basés à Tunis ?",
+                                      "What is the average salary of the junior developers in my team based in Tunis?"])
+def test_a_small_group_named_by_job_title_is_refused(question):
+    from api import pipeline
+    r = pipeline.respond(question, MGR)
+    assert r["refused"] and ("moins de 5" in r["answer"] or "fewer than 5" in r["answer"]), r["answer"]
+
+@pytest.mark.parametrize("user,question,gold", [
+    (HR, "How many data engineers are there?", E + f"{ACTIVE} AND p.title = 'Data Engineer'"),
+    (HR, "Combien de développeurs juniors à Lyon ?", E + f"{ACTIVE} AND p.title = 'Développeur(se) Junior' AND s.city = 'Lyon'"),
+    (HR, "Quel est le salaire moyen des développeurs seniors ?", "SELECT ROUND(AVG(base_salary),0) FROM current_salaries JOIN employees USING (employee_id) JOIN job_positions p USING (position_id) "
+         "WHERE p.title = 'Développeur(se) Senior' AND termination_date IS NULL AND contract_type IN ('CDI','CDD')"),
+    (MGR, "Combien de développeurs dans mon équipe ?", E + f"{ACTIVE} AND e.manager_id = :me AND p.title LIKE 'Développeur%'")])
+def test_job_titles_give_the_right_figures(user, question, gold):
+    r = answer_sql(question, user)
+    assert r["trace"]["mode"] == "rules" and r["sql_result"], r["trace"]
+    assert flat(r["sql_result"]["rows"]) == flat(run_checked(gold, user)[1]["rows"]), r["sql"]
+
+def test_commercial_stays_a_department():
+    assert "p.title" not in (rules.build("Combien de salariés dans le département commercial ?") or ("",))[0]

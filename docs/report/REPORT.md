@@ -19,19 +19,19 @@ The numbers come from the scripts in `solution/benchmarks/`, named in each secti
 ## 0. Architecture overview
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     U[Question + user] --> G1[Input filter]
     G1 -->|attack or private data| R[Refusal]
-    G1 --> M[Memory: rewrite a follow-up,<br/>preferences, learned terms]
-    M --> T{Router: rules, no model}
-    T -->|data| K[Datrics retrieval<br/>3 examples, column notes]
-    K --> L1[Model writes SQL] --> V[SQL checker<br/>5-person rule] --> D[(PostgreSQL<br/>read-only role, filtered views)]
+    G1 --> M["Memory: follow-ups,<br/>preferences, learned terms"]
+    M --> T{"Router<br/>(rules)"}
+    T -->|data| K["Datrics retrieval:<br/>3 examples, column notes"]
+    K --> L1[Model writes SQL] --> V["SQL checker,<br/>5-person rule"] --> D[("PostgreSQL<br/>read-only role,<br/>filtered views")]
     V -->|error, at most twice| L1
-    T -->|documents| S[Words + meaning search] --> X[Reranker] --> L2[Model answers with citations]
-    T -->|both| D
-    D --> O[Output filter]
-    L2 --> O --> A[Answer + SQL + sources]
-    A --> F[Feedback] --> C[Poisoning check] --> M
+    T -->|documents, or both| S[Words + meaning search] --> X[Reranker] --> L2["Model answers<br/>with citations"]
+    D -->|both: own facts| L2
+    D -->|data| O[Output filter]
+    L2 --> O --> A[Answer + SQL + sources] --> F[Feedback] --> C[Poisoning check] --> M
 ```
 
 | Part | Choice | Where it runs |

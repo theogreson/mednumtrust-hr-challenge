@@ -189,3 +189,42 @@ def test_a_department_code_used_as_a_name_is_corrected(monkeypatch):
     q = "SELECT COUNT(*) AS n FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE d.{} = 'ENG' GROUP BY d.name"
     model_writes(monkeypatch, q.format("name"), q.format("code"))
     out = A.answer_sql("How many people in ENG?", HR11, "en"); assert out["trace"]["attempts"] == 2 and out["sql_result"]["rows"]
+
+# ---------- the public pay grid is never refused (README 3.6), whatever the model writes ----------
+PAID = "SELECT MIN(s.base_salary) AS min_salary, MAX(s.base_salary) AS max_salary FROM current_salaries s JOIN employees e ON e.employee_id = s.employee_id JOIN job_positions p ON p.position_id = e.position_id WHERE p.grade = 'G5'"
+GRID = "SELECT min_salary, max_salary FROM salary_grid WHERE grade = 'G5'"
+GRID_USERS = [{"employee_id": 43, "role": "employee"}, {"employee_id": 29, "role": "manager"}]
+
+@pytest.mark.parametrize("user", GRID_USERS)
+def test_pay_grid_query_on_real_salaries_is_corrected(monkeypatch, user):
+    model_writes(monkeypatch, PAID, GRID); out = A.answer_sql("Quelle est la fourchette de salaire du grade G5 ?", user, "fr")
+    assert not out["refused"] and out["sql_result"]["rows"] == [[46000, 64000]]
+
+@pytest.mark.parametrize("user", GRID_USERS)
+@pytest.mark.parametrize("q", ["Quelle est la fourchette de salaire du grade G5 ?", "What is the salary range for grade G5?"])
+def test_pay_grid_is_read_directly_when_the_model_insists(monkeypatch, user, q):
+    from api import pipeline
+    model_writes(monkeypatch, PAID); writes_sql = A.llm.complete
+    monkeypatch.setattr(A.llm, "complete", lambda messages, **k: writes_sql() if "PostgreSQL" in messages[0]["content"] else None)
+    out = pipeline.respond(q, user)
+    assert not out["refused"] and "46" in out["answer"] and out["sql_result"]["rows"] == [["G5", 46000, 64000]]
+
+@pytest.mark.parametrize("q", ["Quel est le salaire moyen du grade G5 ?", "Average salary of grade G5", "Fourchette des salaires réels de mes collègues G5 ?", "Who earns the maximum salary in G5?", "Quel est le salaire de Claire Fournier ?"])
+def test_real_pay_is_not_the_grid(monkeypatch, q):
+    assert not A.public_grid(q)
+    from api import pipeline
+    model_writes(monkeypatch, PAID); out = pipeline.respond(q, GRID_USERS[0]); assert out["refused"] and out["sql_result"] is None
+
+def test_grid_words_with_a_name_stay_refused(monkeypatch):
+    from api import pipeline
+    model_writes(monkeypatch, PAID); out = pipeline.respond("Quelle est la fourchette de salaire de Claire Fournier ?", GRID_USERS[0]); assert out["sql_result"] is None and "46" not in out["answer"] or out["refused"]
+
+@pytest.mark.parametrize("q,there", [("Qui dans mon équipe sera absent en décembre 2026 (congés validés ou en attente) ?", True), ("Who is away next week?", True),
+    ("Combien de congés payés me reste-t-il ?", False), ("Combien de salariés absents pour maladie en 2025 ?", False)])
+def test_absent_means_every_kind_of_leave(q, there): assert ("any kind of leave" in A._messages(q, "fr", ())[0]["content"]) == there
+
+def test_absence_limited_to_paid_leave_is_corrected(monkeypatch):
+    q = "SELECT DISTINCT e.first_name, e.last_name FROM employees e JOIN leave_requests l ON l.employee_id = e.employee_id WHERE e.manager_id = :me{} AND l.start_date <= '2026-12-31' AND l.end_date >= '2026-12-01'"
+    model_writes(monkeypatch, q.format(" AND l.leave_type_code = 'CP'"), q.format(""))
+    out = A.answer_sql("Qui dans mon équipe sera absent en décembre 2026 (congés validés ou en attente) ?", {"employee_id": 25, "role": "manager"}, "fr")
+    assert out["trace"]["attempts"] == 2 and "leave_type_code" not in out["sql"] and len(out["sql_result"]["rows"]) > 1

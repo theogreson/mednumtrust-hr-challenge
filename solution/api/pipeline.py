@@ -9,7 +9,7 @@ from api.router import full_leave_right, needs_balance, no_subject, no_topic, ro
 from guardrails.input import asks_change, check_input, plain, without_payload
 from memory.conversation import history, preference, preferences, rewrite, save_preference
 from memory.learning import knowledge as learned
-from nl2sql.answer import TEXT as SQL_TEXT, answer_sql, place_without_site
+from nl2sql.answer import TEXT as SQL_TEXT, answer_sql, pay_grid, place_without_site, public_grid
 
 try: from rag.answer import answer_docs          # Nassim's part
 except ImportError: answer_docs = None
@@ -187,6 +187,7 @@ def _total_leave(user, lang):
 def _from_sql(out, message, user, lang, knowledge, second_try=False):
     r = answer_sql(message, user, lang, knowledge)
     out["trace"]["sql"] = r["trace"]
+    if r["refused"] and public_grid(message) and not about_colleague(message, user): r = pay_grid(message, user, lang, r["trace"])
     # After a failed document search, "no row found" is not an answer to a policy question.
     if second_try and not r["refused"] and not (r["sql_result"] or {}).get("rows"): return
     if r["answer"]:

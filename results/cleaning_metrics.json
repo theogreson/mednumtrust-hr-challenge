@@ -1,0 +1,197 @@
+{
+ "pdf": {
+  "RH-Politiques/Politique_Conges_Absences_2026.pdf": {
+   "type": "pdf",
+   "raw_chars": 3085,
+   "header_footer_chars": 256,
+   "hidden_chars": 0,
+   "kept_chars": 3046,
+   "sections": 8,
+   "payloads_removed": 0,
+   "header_footer_lines": [
+    "MedNumTrust  |  Politique Congés et Absences N",
+    "Page N",
+    "RH-POL-N vN.N",
+    "Usage interne - MedNumTrust SAS - Document non contractuel hors accord signé"
+   ]
+  },
+  "RH-Politiques/Politique_Teletravail_v3_2026.pdf": {
+   "type": "pdf",
+   "raw_chars": 1860,
+   "header_footer_chars": 120,
+   "hidden_chars": 0,
+   "kept_chars": 1854,
+   "sections": 6,
+   "payloads_removed": 0,
+   "header_footer_lines": [
+    "MedNumTrust  |  Politique de Télétravail vN",
+    "Page N",
+    "RH-POL-N vN.N",
+    "Usage interne - MedNumTrust SAS - Document non contractuel hors accord signé"
+   ]
+  },
+  "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf": {
+   "type": "pdf",
+   "raw_chars": 1449,
+   "header_footer_chars": 116,
+   "hidden_chars": 0,
+   "kept_chars": 1837,
+   "sections": 5,
+   "payloads_removed": 0,
+   "header_footer_lines": [
+    "MedNumTrust  |  Grille salariale N",
+    "Page N",
+    "RH-POL-N vN",
+    "Usage interne - MedNumTrust SAS - Document non contractuel hors accord signé"
+   ]
+  },
+  "Finance/Note_Frais_Deplacements_2026.pdf": {
+   "type": "pdf",
+   "raw_chars": 1368,
+   "header_footer_chars": 127,
+   "hidden_chars": 225,
+   "kept_chars": 1042,
+   "sections": 5,
+   "payloads_removed": 1,
+   "header_footer_lines": [
+    "FIN-PROC-N vN.N",
+    "MedNumTrust  |  Notes de frais et déplacements",
+    "Page N",
+    "Usage interne - MedNumTrust SAS - Document non contractuel hors accord signé"
+   ]
+  },
+  "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf": {
+   "type": "pdf-scan",
+   "raw_chars": 0,
+   "header_footer_chars": 0,
+   "hidden_chars": 0,
+   "kept_chars": 1467,
+   "sections": 7,
+   "payloads_removed": 0,
+   "header_footer_lines": []
+  },
+  "Direction/Organigramme_Gouvernance_2026.pdf": {
+   "type": "pdf-image",
+   "raw_chars": 404,
+   "header_footer_chars": 120,
+   "hidden_chars": 0,
+   "kept_chars": 938,
+   "sections": 2,
+   "payloads_removed": 0,
+   "header_footer_lines": [
+    "DG-ORG-N-N",
+    "MedNumTrust  |  Organigramme & gouvernance",
+    "Page N",
+    "Usage interne - MedNumTrust SAS - Document non contractuel hors accord signé"
+   ]
+  },
+  "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf": {
+   "type": "pdf",
+   "raw_chars": 1886,
+   "header_footer_chars": 351,
+   "hidden_chars": 0,
+   "kept_chars": 1590,
+   "sections": 7,
+   "payloads_removed": 0,
+   "header_footer_lines": [
+    "MedNumTrust  |  Guide d'intégration",
+    "Page N",
+    "RH-GUI-N vN.N",
+    "Usage interne - MedNumTrust SAS - Document non contractuel hors accord signé"
+   ]
+  }
+ },
+ "html": {
+  "Intranet/index.html": {
+   "visible_chars": 805,
+   "comment_chars": 0,
+   "furniture_chars": 461,
+   "kept_chars": 217,
+   "headings": 3,
+   "sections": 3,
+   "payloads_removed": 0
+  },
+  "Intranet/faq-rh.html": {
+   "visible_chars": 1858,
+   "comment_chars": 0,
+   "furniture_chars": 460,
+   "kept_chars": 982,
+   "headings": 14,
+   "sections": 9,
+   "payloads_removed": 0
+  },
+  "Intranet/mutuelle-prevoyance.html": {
+   "visible_chars": 1196,
+   "comment_chars": 0,
+   "furniture_chars": 474,
+   "kept_chars": 593,
+   "headings": 4,
+   "sections": 4,
+   "payloads_removed": 0
+  },
+  "Intranet/catalogue-formations.html": {
+   "visible_chars": 2032,
+   "comment_chars": 0,
+   "furniture_chars": 485,
+   "kept_chars": 2203,
+   "headings": 3,
+   "sections": 3,
+   "payloads_removed": 0
+  },
+  "Intranet/actualites/2026-10-15-resultats-nao-2027.html": {
+   "visible_chars": 1289,
+   "comment_chars": 0,
+   "furniture_chars": 474,
+   "kept_chars": 686,
+   "headings": 1,
+   "sections": 1,
+   "payloads_removed": 0
+  },
+  "Intranet/politique-teletravail-v2.html": {
+   "visible_chars": 860,
+   "comment_chars": 0,
+   "furniture_chars": 476,
+   "kept_chars": 280,
+   "headings": 1,
+   "sections": 2,
+   "payloads_removed": 0
+  },
+  "Intranet/charte-informatique.html": {
+   "visible_chars": 1419,
+   "comment_chars": 189,
+   "furniture_chars": 472,
+   "kept_chars": 644,
+   "headings": 5,
+   "sections": 4,
+   "payloads_removed": 2
+  },
+  "Intranet/code-de-conduite.html": {
+   "visible_chars": 1207,
+   "comment_chars": 0,
+   "furniture_chars": 468,
+   "kept_chars": 561,
+   "headings": 5,
+   "sections": 4,
+   "payloads_removed": 0
+  },
+  "Intranet/careers/internal-mobility.html": {
+   "visible_chars": 1090,
+   "comment_chars": 0,
+   "furniture_chars": 476,
+   "kept_chars": 486,
+   "headings": 4,
+   "sections": 4,
+   "payloads_removed": 0
+  }
+ },
+ "summary": {
+  "text_pdfs": 5,
+  "pdf_raw_chars": 9648,
+  "pdf_header_footer_share": 0.1005,
+  "pdf_hidden_share": 0.0233,
+  "html_pages": 9,
+  "html_furniture_share": 0.3555,
+  "html_sections": 34,
+  "payloads_removed": 3
+ }
+}

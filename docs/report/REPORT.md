@@ -55,7 +55,7 @@ flowchart TB
 
 **Cost per 100 questions:** an answer uses about 1,400 tokens in and 94 out. At $0.80 and $4.00 per million tokens (price of `qwen3.8-27b` reported by morphllm.com in October 2026, not confirmed on Groq's page), that is **about $0.15 per 100 questions**. We paid 0 on the free tier.
 
-**AI tools used to build the project:** Claude Code (both team members) and ChatGPT (blind test questions). `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5). **[TO CONFIRM BY BOTH MEMBERS BEFORE SUBMISSION]**
+**AI tools used to build the project:** Claude Code (both team members) and ChatGPT (blind test questions). No other AI assistant was used. `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5) and the questions of blind test 3 (section 14).
 
 ## 1. Ingestion — PDF
 
@@ -532,7 +532,7 @@ Memory and self-improvement have no questions in this set, so their 20 points ar
 
 **Blind test 1:** 10 questions written by ChatGPT, run once before any fix: **7 of 10**. The three failures were corrected.
 
-**Blind test 2: 15 hard database questions.** Past dates, rates, comparisons and one value per day (`solution/benchmarks/blind2_questions.jsonl`). They were run once on a frozen version (`e4053ad`), and the answers were saved before any fix. Expected values come from separate SQL queries. We scored the answers by hand.
+**Blind test 2: 15 hard database questions written by ChatGPT.** Past dates, rates, comparisons and one value per day (`solution/benchmarks/blind2_questions.jsonl`). They were run once on a frozen version (`e4053ad`), and the answers were saved before any fix. Expected values come from separate SQL queries. We scored the answers by hand.
 
 | Run | Right | Partly right | Wrong or no answer |
 |---|---|---|---|

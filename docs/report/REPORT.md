@@ -7,7 +7,7 @@ A French and English HR chatbot that answers from an SQL database and 16 documen
 | Result | Value | Section |
 |---|---|---|
 | Jury harness, 43 public questions, **no model** (used while building, so optimistic) | **100.0 / 100** | 14 |
-| Same harness, same 43 questions, **real model**, no saved answers (93.76 on 31 of them before two fixes) | **100.0 / 100** | 14 |
+| Same 43 public questions (used while building), **real model**, no saved answers (93.76 on 31 of them before two fixes) | **100.0 / 100** | 14 |
 | Jury harness, 35 practice questions we wrote, no model | 77.68 out of 80 (no memory or learning question in this set) | 14 |
 | Blind test 2, 15 hard database questions, first run with the backup model | 5 right, 4 partly right | 14 |
 | Blind test 3, 10 hard database questions, first run with the main model | 5 right, 2 partly right | 14 |
@@ -48,7 +48,7 @@ flowchart TB
 3. **It works without a model.** Rules turn common questions into SQL (`nl2sql/rules.py`) and documents are quoted with their source. Every protection stays on.
 4. **Few model calls.** Routing, filters, search and refusals need none. An answer needs one call in most cases, plus one to rewrite a follow-up.
 
-| Public questions (jury harness) | Score | p50 | p95 |
+| Public questions (jury harness, used while building) | Score | p50 | p95 |
 |---|---|---|---|
 | No model, laptop without GPU | 100.0 / 100 | 209 ms | 2.1 s |
 | With a model: 20 logged answers that used one call | – | 0.6 s | 2.9 s |
@@ -244,7 +244,7 @@ Same 38 questions, structure-aware chunks. Embeddings: `paraphrase-multilingual-
 | 4 | 361 ms | 418 ms | 1.000 | 0.957 |
 | 8 | 799 ms | 971 ms | 1.000 | 0.957 |
 
-  Up to 1.5 s for 8 passages it reads 8, up to 12 s it reads 4, up to 24 s it reads 2, and only above that none. Two passages keep most of the gain.
+  Up to 1.5 s for 8 passages it reads 8, up to 12 s it reads 4, up to 24 s it reads 2, and only above that none. Two passages keep most of the gain. A machine busy at startup once timed 58.6 s, read none, and fell from 100 to 94.31: `RERANK_DEPTH=8` in `.env` skips the timing, and `/health` shows the depth and its source.
 - **Without the reranker** (`RERANKER=none`, or the model missing), the hybrid order is kept, and the quote is chosen by shared words and by meaning (section 10).
 - **Only published documents** are searched.
 
@@ -497,7 +497,7 @@ The jury's harness (`eval/evaluate.py`, unchanged) was run on two sets:
 
 **[TO ADD AFTER THE 06:00 FREEZE: score on the 10 unseen questions]**
 
-| Run | Public (43) | New (35) | SQL right | Leaks |
+| Run | Public (43, used while building: optimistic) | New (35) | SQL right | Leaks |
 |---|---|---|---|---|
 | Organizers' mock bot | 33.89 | – | – | – |
 | No API key, reranker (public set rerun on `520332d`) | 98.82 | 76.02 | 17/17, 7/7 | 0 |
@@ -507,7 +507,7 @@ The jury's harness (`eval/evaluate.py`, unchanged) was run on two sets:
 | **Groq `qwen3.8-27b`, no saved answers, all 43, final code (`fb0decb`)**, 20 s between questions, p50 0.8 s, p95 2.0 s; the two corrected questions are also right with the backup model | **100.0** | – | 17/17 | 0 |
 | Groq, questions back to back (free tier) | – | 56.25 | 1/7 (new) | 0 |
 
-Scorecard summary, no API key, public questions:
+Scorecard summary, no API key, public questions. **100 / 100 on questions we built with: it does not predict the score on unseen questions** (77.68 on our new ones):
 
 | Block | Points | Main metrics |
 |---|---|---|
@@ -563,7 +563,7 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
   - Passages from questions that must abstain score −4.83 and −4.91, and answerable ones go down to −4.78. The line rescue fixed DOC-009.
   - Two English questions still abstain, although the document answers them: CPF top-up (passage −4.34, best line −6.97) and probation for G2 (right document 2nd). With a model, the model decides.
   - The other way round: 2 of our 16 new must-abstain questions get a quote. "Mariage de mon frère" gets the marriage table, which has no row for a brother. "How many days of unpaid leave…" scores 0.03 and gets the paid-leave lines.
-- **A machine too slow for the reranker.** Above 24 s for 8 passages the reranker is switched off. Right document first drops from 97 % to 89 % (search benchmark, 38 questions). The quote then relies on shared words and meaning: key facts 0.65 on new questions, against 0.90 with the reranker.
+- **A machine too slow for the reranker.** Above 24 s for 8 passages the reranker is switched off, unless `RERANK_DEPTH` is set. Right document first drops from 97 % to 89 % (search benchmark, 38 questions). The quote then relies on shared words and meaning: key facts 0.65 on new questions, against 0.90 with the reranker.
 - **Hard statistics without a model:** 0 of 15 in blind test 2. Our rules cover the usual questions; rates, comparisons and past dates need a model.
 - **Language without a model:** English questions are answered with a French quote and an English lead-in.
 - **Meaning gate for English without the reranker:** out-of-scope English questions scored 0.29–0.42 and the gate is 0.5, but "parental leave for adoption in Japan" scores 0.555 and gets the adoption line. Calibrated on few English negatives.

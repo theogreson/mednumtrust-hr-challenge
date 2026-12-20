@@ -29,6 +29,20 @@ DEPARTMENTS = {"DG": r"direction generale|general management", "RH": r"ressource
                "SEC": r"securite( (&|et) conformite)?|security( (&|and) compliance)?", "PROD": r"\bproduit\b|\bproduct\b", "SALES": r"\bcommercial\b|\b(les |the )?sales\b",
                "SUP": r"support( client)?\b|customer support", "LEG": r"juridique|\blegal\b"}
 SITES = {"Paris": r"(siege (de )?)?\bparis\b|head office|\bsiege\b", "Lyon": r"(agence (de )?)?\blyon\b", "Tunis": r"(centre (de )?)?\btunis(ie|ia)?\b"}
+# Job titles of job_positions, as people write them (SU-D17: "développeurs juniors de mon équipe" was not understood, so a
+# statistic on 2 people got "I cannot find this" instead of the 5-person refusal). Titles that are also a contract (Stagiaire,
+# Alternant) or a department (Commercial) are left to those readers.
+DEV = r"developpeu(?:r|rs|se|ses)"
+TITLES = {"Développeur(se) Junior": rf"{DEV} juniors?|junior (?:developers?|devs?)",
+          "Développeur(se) Confirmé(e)": rf"{DEV} confirme(?:e|s|es)?|(?:mid-level|confirmed) developers?",
+          "Développeur(se) Senior": rf"{DEV} seniors?|senior (?:developers?|devs?)",
+          "Data Engineer": r"data engineers?", "Data Scientist": r"data scientists?", "ML Engineer": r"ml engineers?",
+          "Ingénieur(e) DevOps": r"ingenieu(?:r|rs|re|res) devops|devops(?: engineers?)?", "Tech Lead": r"tech leads?",
+          "Product Manager": r"product managers?", "Product Owner": r"product owners?", "UX Designer": r"ux designers?",
+          "Comptable": r"comptables?|accountants?", "Juriste": r"juristes?|lawyers?", "Gestionnaire Paie": r"gestionnaires? (?:de )?paie|payroll officers?",
+          "Chargé(e) RH": r"charge(?:e|s|es)? rh|hr officers?", "Analyste Sécurité": r"analystes? (?:de )?securite|security analysts?",
+          "Technicien(ne) Support N1": r"technicien(?:s|ne|nes)? (?:de )?support n1", "Technicien(ne) Support N2": r"technicien(?:s|ne|nes)? (?:de )?support n2"}
+ANY_DEV = rf"{DEV}|developers?"          # any level: every title starting with "Développeur"
 GROUPS = [("site", r"sites?|agences?|office|location", "s.name"), ("department", r"departements?|departments?|services?|equipes?|teams?", "d.name"),
           ("grade", r"grades?", "p.grade"), ("contract", r"types? de contrats?|contrats?|contract( types?)?", "e.contract_type"),
           ("work mode", r"modes? de travail|work modes?", "e.work_mode"), ("gender", r"genres?|sexes?|gender", "e.gender")]
@@ -93,6 +107,10 @@ class Query:
         return sql
 
 def _filters(r, q):
+    for title, p in TITLES.items():          # before the departments: "data engineers" is a job, not the Data department
+        if r.take(rf"\b({p})\b"): q.add(f"p.title = '{title}'", title, title, "p"); break
+    else:
+        if r.take(rf"\b({ANY_DEV})\b"): q.add("p.title LIKE 'Développeur%'", "développeurs", "developers", "p")
     m = r.take(r"(?<!non )(?<!non-)\bcadres?\b(?! de)|\bexecutives?\b")
     if r.take(r"\bnon[- ]cadres?\b|\bnon[- ]executives?\b"): q.add("p.grade IN ('G1','G2','G3','G4')", "non-cadres", "non-executives", "p")
     elif m: q.add("p.grade IN ('G5','G6','G7','G8')", "cadres", "executives", "p")
@@ -113,7 +131,9 @@ def _filters(r, q):
     if q.both: q.where.append("e.gender IN ('F', 'M')")
     elif people: q.add(*people[0])
     for city, p in SITES.items():
-        if r.take(rf"({p})"): q.add(f"s.city = '{city}'", city, city, "s"); r.take(r"\b(sites?|agence|bureau|office|centre)\b(?! par)"); break
+        if r.take(rf"({p})"):
+            q.add(f"s.city = '{city}'", city, city, "s"); r.take(r"\b(sites?|agence|bureau|office|centre)\b(?! par)")
+            r.take(r"\b(base|basee|bases|basees|situee?s?|based|located)\b"); break
     for code, p in DEPARTMENTS.items():
         if r.take(rf"(\b(departement|department|service|equipe|team|direction) )?(de la |du |de l'|d'|des |la |le |les |the )?({p})( (departement|department|team))?"):
             q.add(f"d.code = '{code}'", code, code, "d"); break

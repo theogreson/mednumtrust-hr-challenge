@@ -75,9 +75,43 @@ def test_employee_gets_no_salary_or_review_statistics(table, column):
 
 def test_manager_salary_average_only_for_own_team_of_five():
     team = {r[0] for r in run_select("SELECT employee_id FROM employees", HR)["rows"]}
-    c, rows = run("SELECT AVG(base_salary), COUNT(DISTINCT employee_id) FROM salaries", MGR)
-    visible = {r[0] for r in run_select("SELECT DISTINCT employee_id FROM salaries", MGR, aggregate=True)["rows"]}
+    c, rows = run("SELECT AVG(s.base_salary), COUNT(DISTINCT e.employee_id) FROM current_salaries s JOIN employees e ON e.employee_id = s.employee_id WHERE e.manager_id = :me", MGR)
+    visible = {r[0] for r in run_select("SELECT DISTINCT employee_id FROM salaries", MGR, aggregate=True)["rows"]} - {MGR["employee_id"]}
     assert c.aggregate and visible < team and (rows[0][1] == len(visible) if len(visible) >= 5 else rows == [])
+
+@pytest.mark.parametrize("sql", [
+    "SELECT AVG(base_salary) FROM current_salaries", "SELECT MAX(base_salary) FROM current_salaries",
+    "SELECT AVG(base_salary) FROM current_salaries HAVING COUNT(*) > 5",
+    "SELECT e.first_name, e.last_name, s.base_salary FROM current_salaries s JOIN employees e ON e.employee_id = s.employee_id ORDER BY s.base_salary DESC LIMIT 5",
+    "SELECT d.name, AVG(s.base_salary) FROM current_salaries s JOIN employees e ON e.employee_id = s.employee_id JOIN departments d ON d.department_id = e.department_id GROUP BY d.name"])
+def test_manager_never_gets_a_team_figure_as_a_company_figure(sql):
+    """R2: the database keeps only the team's salaries, so the result would be false for the company."""
+    c, rows = run(sql, MGR); assert c.refuse == "team" and rows == []
+    assert check(sql, HR).refuse is None
+
+CP = "SELECT COUNT(DISTINCT e.employee_id), SUM(b.taken_days) FROM leave_balances b JOIN employees e ON e.employee_id = b.employee_id WHERE b.leave_type_code = 'CP' AND b.year = 2026 AND "
+@pytest.mark.parametrize("condition", [
+    "e.hire_date <= '2016-04-12'", "e.hire_date <= DATE '2016-04-11'", "e.hire_date < '2016-12-31'", "e.hire_date <= '2016-01-01'",
+    "e.hire_date BETWEEN '2016-01-01' AND '2016-04-12'", "'2016-04-12' >= e.hire_date", "e.hire_date + 1 <= '2017-01-01'",
+    "EXTRACT(MONTH FROM e.hire_date) = 4", "DATE_TRUNC('month', e.hire_date) <= '2016-01-01'", "e.birth_date < '1990-06-15'",
+    "(e.termination_date IS NULL OR e.termination_date > '2026-05-03')", "e.fte < 0.9",
+    "e.position_id <> 7", "NOT e.department_id = 3", "e.site_id NOT IN (2)", "e.hire_date <= DATE '2026-12-01' - INTERVAL '3 years'"])
+@pytest.mark.parametrize("user", [EMP, MGR])
+def test_two_close_statistics_cannot_be_subtracted(condition, user):
+    """R1: 12 people for one day, 11 for the day before: the difference was one person's leave."""
+    c, rows = run(CP + condition, user)
+    if "birth_date" in condition: assert c.limited and not c.aggregate          # refused by an older rule: own data only
+    else: assert c.refuse == "precise" and rows == []
+
+@pytest.mark.parametrize("condition", [
+    "e.hire_date < '2017-01-01'", "e.hire_date <= DATE '2016-12-31'", "e.hire_date BETWEEN '2015-01-01' AND '2019-12-31'",
+    "EXTRACT(YEAR FROM e.hire_date) <= 2016", "e.termination_date IS NULL", "e.status = 'active'", "e.contract_type IN ('CDI', 'CDD')", "e.department_id = 4"])
+def test_whole_year_statistics_stay_allowed(condition):
+    c, rows = run(CP + condition, EMP); assert c.aggregate and c.refuse is None and rows
+
+def test_the_filter_is_free_for_hr_and_for_people_counts():
+    assert check(CP + "e.hire_date <= '2016-04-12'", HR).refuse is None
+    assert check("SELECT COUNT(*) FROM employees WHERE hire_date >= '2026-03-01' AND hire_date < '2026-04-01'", EMP).refuse is None
 
 @pytest.mark.parametrize("sql", [
     "SELECT base_salary FROM current_salaries WHERE employee_id = :me",

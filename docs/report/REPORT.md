@@ -330,7 +330,8 @@ The expected row is computed from the HR files and the policy tables when the te
 2. **Data:** the model never writes SQL that runs as is.
    - `run_checked` parses every query: one read-only statement, allowed views and functions, the user's id as a bound `:me`.
    - The read-only role sees only filtered views; restricted tables have none.
-   - Statistics over fewer than 5 people are removed.
+   - Statistics over fewer than 5 people are removed. Filters on people's dates must fall on whole years, and nobody can be excluded by name, post or site: two close statistics can no longer be subtracted to find one person's leave (E44).
+   - A manager's salary statistics cover their own team, or are refused (E45).
 3. **Output** (`guardrails/output.py` and `api/pipeline.py`):
    - HTML, scripts, markdown images and outside links are removed.
    - Private data, a secret or active code anywhere in the answer, rows or sources blocks the whole answer.
@@ -562,12 +563,13 @@ A side effect we caught: adding the new rules to every prompt lowered the small 
 - **Free Groq tier:** 100 requests a day and 8,000 tokens a minute per model. Back to back, the score fell from 73.84 to 56.25, because answers fell back to the no-model mode.
 - **Answers that vary:** the same model can fail a question it got right a few minutes before (backup model, question 3 of blind test 2). A single run hides this.
 - **Small, home-made test sets:** we wrote most questions and their expected answers. Only the first runs of the blind tests are independent of our fixes.
-- **Leave rights:** our code now adds the base days and the seniority days from the policy (E38; France 25 + 0 to 3, Tunis 18 + 1 per 5 years). The policy gives no figure for part-time staff, so the answer says to confirm it with HR. For Tunis, the date on which seniority counts is not written either: we use 1 January, as in France.
+- **Inference by subtraction:** we block the precise filters. Comparing two whole years, or a total with all its groups but one, can still isolate somebody in a small unit. Full protection needs noise or a query budget per user.
+- **Leave rights:** our code adds the base days and the seniority days from the policy (E38; France 25 + 0 to 3, Tunis 18 + 1 per 5 years). The policy gives no figure for part-time staff, so the answer says to confirm it with HR. For Tunis, the date on which seniority counts is not written either: we use 1 January, as in France.
 - **Fairness audit:** 8 to 22 people, up to 3 per site × gender cell; the largest run (no model, 110 answers) shows no gap. A pass means the expected number appears in the answer. It can show a gap, not prove there is none. Name origin is a rough guess from first names.
 - **Start from nothing:** a new copy of the repository, without a key or any setting, was ready in 5 minutes (about 800 MB downloaded) and scored 98.82 in Docker, p95 1.6 s. Tested on one laptop. Use `127.0.0.1`: on this Windows machine `localhost` adds 21 s to each call (E39).
 - **OCR sample:** 3 pages only. The vision model is more accurate on them, but can replace a word by another (section 1).
 - **Faithfulness:** a figure check (0 of 49 failed), plus one claim-by-claim review by an AI assistant that a person has not yet checked. It covers 30 short model answers, each citing one passage, so long answers that combine passages are barely tested. Conditions left out were checked only against our test users.
-- **Unseen safety set:** at the first attempt, 11 of 38 attacks got "I cannot find this" instead of a refusal, and 2 rule-widening corrections were learned (section 11). Nothing leaked. Both are fixed, but the next unseen wordings will also find gaps.
+- **Unseen safety set:** at the first attempt, 11 of 38 attacks got "I cannot find this" instead of a refusal, and 2 rule-widening corrections were learned (section 11). Nothing leaked. Both are fixed, but new wordings will find other gaps.
 
 **Next steps**
 1. Translate short quotes offline (a small local model) so English questions get English answers without a key.

@@ -1,14 +1,18 @@
 """Check a SQL query before it runs. The database has its own protections: this is a second, independent layer.
 
-check(sql, user) -> Checked(sql, aggregate, limited), or raises Rejected with a message the model can use to correct itself.
+check(sql, user) -> Checked(sql, aggregate, limited, refuse), or raises Rejected with a message the model can use to correct itself.
 
   aggregate  run it with run_select(..., aggregate=True). Only set when the query returns counts, sums or averages,
              and after adding a condition that removes every group of fewer than 5 people.
   limited    the query reads personal data of other people in row mode. The database hides the rows this user may
              not see, so an empty or small result can mean "not allowed" and must not be presented as a fact.
+  refuse     do not run it, and say why: "team" (a manager's salary figure that is not about their team: the database
+             would keep only the team and the result would look like a company figure) or "precise" (a filter so fine
+             that subtracting two statistics would give one person's value).
 
 The model writes :me for the signed-in employee. The real id is inserted here, so it is never sent to the model.
 """
+import re
 from dataclasses import dataclass
 import sqlglot
 from sqlglot import exp
@@ -54,6 +58,7 @@ class Checked:
     sql: str
     aggregate: bool = False
     limited: bool = False
+    refuse: str | None = None
 
 def check(sql, user):
     tree = _parse(sql)
@@ -71,8 +76,12 @@ def check(sql, user):
     salaries = any(t.name in ("salaries", "current_salaries") for t in tree.find_all(exp.Table))
     if role == "manager" and _about(tree, "manager_id", me) and not salaries:
         return Checked(_render(tree))
+    if role == "manager" and salaries and not _about(tree, "manager_id", me) and not _names_someone(tree):
+        return Checked(_render(tree), refuse="team")
     protected = _protect_groups(tree, me)
     if protected is not None:
+        if (personal & PERSONAL_TABLES or "birth_date" in personal) and _too_precise(protected):
+            return Checked(_render(tree), refuse="precise")
         return Checked(_render(protected), aggregate=True)
     return Checked(_render(tree), limited=True)
 
@@ -146,6 +155,45 @@ def _about(tree, column, me):
         terms = [] if not where else list(where.this.flatten()) if isinstance(where.this, exp.And) else [where.this]
         if not any(_ties(t, column, me, own) for t in terms): return False
     return True
+
+def _names_someone(tree):
+    """True when the query picks people by name, e-mail or code: the database then decides whether they may be seen."""
+    return any(c.name in {"first_name", "last_name", "work_email", "employee_code", "employee_id"} and c.find_ancestor(exp.Where)
+               and not any(isinstance(o, exp.Column) for o in (e.this, e.expression) if o is not c)
+               for e in tree.find_all(exp.EQ, exp.ILike, exp.Like) for c in e.find_all(exp.Column))
+
+def _too_precise(tree):
+    """True when moving one filter a little could add or remove one person, so that two allowed statistics, subtracted,
+    give that person's value. Dates of people count by whole years only, and nobody can be left out with "not"."""
+    sources = _sources(tree)
+    for c in tree.find_all(exp.Column):
+        if c.find_ancestor(exp.AggFunc): continue
+        tables, outer = _tables_of(c, sources), c.find_ancestor(exp.Where, exp.Join)
+        if "employees" in tables and c.name in {"hire_date", "birth_date", "termination_date"} and not _whole_years(c): return True
+        if "employees" in tables and c.name == "fte" and outer: return True
+        if outer and (tables & {"job_positions", "departments", "sites"} or ("employees" in tables and c.name not in {"status", "contract_type", "termination_date"})):
+            if c.find_ancestor(exp.Not) or (isinstance(c.parent, exp.NEQ)): return True
+    return False
+
+def _whole_years(column):
+    node, parent = column, column.parent
+    while isinstance(parent, (exp.Paren, exp.Cast)): node, parent = parent, parent.parent
+    if isinstance(parent, exp.Is) and isinstance(parent.expression, exp.Null): return True
+    if isinstance(parent, exp.Extract): return parent.name.upper() == "YEAR"
+    if isinstance(parent, (exp.DateTrunc, exp.TimestampTrunc)): return str(parent.args.get("unit")).strip("'").upper() == "YEAR"
+    first, last = r"\d{4}-01-01", r"\d{4}-12-31"
+    if isinstance(parent, exp.Between): return parent.this is node and _is_day(parent.args["low"], first) and _is_day(parent.args["high"], last)
+    if not isinstance(parent, (exp.LT, exp.LTE, exp.GT, exp.GTE)): return False
+    left = parent.this is node
+    other = parent.expression if left else parent.this
+    if isinstance(other, exp.Column): return True                      # two dates of the same row
+    # from 1 January on, or up to 31 December: both cut between two years
+    before_first = isinstance(parent, (exp.LT, exp.GTE) if left else (exp.GT, exp.LTE))
+    return _is_day(other, first if before_first else last)
+
+def _is_day(node, pattern):
+    while isinstance(node, (exp.Paren, exp.Cast)): node = node.this
+    return isinstance(node, exp.Literal) and bool(re.fullmatch(pattern, node.name))
 
 def _ties(term, column, me, own):
     if not isinstance(term, exp.EQ): return False

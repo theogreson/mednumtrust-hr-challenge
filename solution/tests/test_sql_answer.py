@@ -1,5 +1,5 @@
 """The SQL path with a fake model: no quota used."""
-import json, sys
+import json, re, sys
 from pathlib import Path
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -88,7 +88,7 @@ def _drafts(monkeypatch, *sqls):
     import json as j
     from nl2sql import answer
     left = list(sqls)
-    monkeypatch.setattr(answer.llm, "complete", lambda *a, **k: {"text": j.dumps({"sql": left.pop(0), "answer": ""}), "tokens_in": 0, "tokens_out": 0, "model": "test"})
+    monkeypatch.setattr(A.llm, "complete", lambda *a, **k: {"text": j.dumps({"sql": left.pop(0), "answer": ""}), "tokens_in": 0, "tokens_out": 0, "model": "test"})
     return answer
 
 def test_past_date_is_not_todays_staff(monkeypatch):
@@ -130,3 +130,35 @@ def test_sentence_names_months_and_values():
     from nl2sql.answer import write
     assert "- mai : 15" in write({"columns": ["month", "days"], "rows": [[5, 15], [6, 25]]}, "", "fr")
     assert write({"columns": ["first_half", "second_half"], "rows": [[5, 4]]}, "", "en") == "Result: first half 5, second half 4."
+
+# ---------- strict review R1, R2, R17: figures that are false or that reveal one person ----------
+COMPANY = "SELECT ROUND(AVG(s.base_salary), 1) AS average_salary FROM current_salaries s JOIN employees e ON e.employee_id = s.employee_id WHERE e.contract_type IN ('CDI','CDD')"
+def model_writes(monkeypatch, *queries):
+    """The model answers with these queries, one after the other."""
+    left = list(queries)
+    monkeypatch.setattr(A.llm, "complete", lambda *a, **k: {"text": json.dumps({"sql": left.pop(0) if len(left) > 1 else left[0], "answer": "It is {average_salary}."}),
+                                                                 "model": "m", "tokens_in": 1, "tokens_out": 1, "cached": False})
+
+@pytest.mark.parametrize("manager", [29, 25])
+def test_company_average_salary_is_refused_to_a_manager(monkeypatch, manager):
+    user = {"employee_id": manager, "role": "manager"}
+    model_writes(monkeypatch, COMPANY)
+    out = A.answer_sql("Average salary in the company", user, "en")
+    assert out["refused"] and "your own team" in out["answer"] and out["sql_result"] is None and not re.search(r"\d", out["answer"])
+    monkeypatch.setattr(A.llm, "complete", lambda *a, **k: None)
+    out = A.answer_sql("Average salary in the company", user, "en"); assert out["refused"] or out["answer"] is None
+
+def test_team_average_is_corrected_when_the_model_forgets_the_team(monkeypatch):
+    model_writes(monkeypatch, COMPANY, COMPANY + " AND e.manager_id = :me")
+    out = A.answer_sql("What is the average salary of my team?", {"employee_id": 29, "role": "manager"}, "en")
+    # Only 4 of the 10 reports of employee 29 have a CDI or CDD, so the corrected query is still too small to show.
+    assert out["trace"]["attempts"] == 2 and "fewer than 5" in out["answer"]
+
+def test_hr_without_a_team_is_told_so(monkeypatch):
+    monkeypatch.setattr(A.llm, "complete", lambda *a, **k: None)
+    for q, lang, words in (("Moyenne des salaires de mon équipe", "fr", "ne vous est rattachée"), ("Average salary of my team", "en", "Nobody reports")):
+        out = A.answer_sql(q, {"employee_id": 11, "role": "hr_admin"}, lang); assert words in (out["answer"] or ""), out
+
+def test_records_of_the_team_are_not_shown_as_company_records(monkeypatch):
+    model_writes(monkeypatch, "SELECT MAX(taken_days) AS average_salary FROM leave_balances WHERE year = 2026")
+    assert A.answer_sql("Highest number of leave days taken in the company", {"employee_id": 29, "role": "manager"}, "en")["refused"]

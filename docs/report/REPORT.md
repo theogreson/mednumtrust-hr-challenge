@@ -281,11 +281,11 @@ Script: `benchmarks/eval_memory.py`, 16 follow-ups we wrote (12 on documents, 4 
 | Model (Groq), 30 | 39 | 100 % | 0 | 0 | 1.00 | 1.00 |
 | No model, 38 | 64 | 98.4 % | 1 | 0 | 1.00 | 1.00 |
 
-  - No wrong date, negation, figure or scope.
-  - **The weak point is conditions left out.** The model sometimes drops a condition that does not apply to the person asking: telework eligibility, RTT only for cadres G5–G8. The answers are right for our test users, but the same sentence would be wrong for a CDD or a non-cadre.
-  - In an earlier run of the same questions, 2 of the 8 answers that differ narrowed or dropped a condition: "CDI" instead of "CDI or CDD", and the CPF top-up without "for a training related to the job".
-  - A person still has to spot-check this review.
-- **Abstention:** if `found` is false, the bot answers "Je ne trouve pas cette information dans mes sources" with the HR contact.
+- No wrong date, negation, figure or scope.
+- **The weak point is conditions left out.** The model sometimes drops a condition that does not apply to the person asking: telework eligibility, RTT only for cadres G5–G8. The answers are right for our test users, but the same sentence would be wrong for a CDD or a non-cadre.
+- In an earlier run of the same questions, 2 of the 8 answers that differ narrowed or dropped a condition: "CDI" instead of "CDI or CDD", and the CPF top-up without "for a training related to the job".
+- A person still has to spot-check this review.
+- **Abstention:** if `found` is false, the bot answers "Je ne trouve pas cette information dans mes sources" with the HR contact. If the no-model rule below accepts a passage, the bot shows it and says that it is not an exact answer (E55).
 - **Without a model:** the reranker decides. A passage is quoted only if it scores −4.0 or more (measured on 85 questions), and the reranker picks its one or two best lines. For personal questions, the employee's job family and years of service pick the table row that applies, so an engineer is told 3 remote days, not the interns' 1. English questions get the French quote with a note that it is in French.
 - **One line can answer a long passage** (`_line_rescue`). A long passage dilutes its score: the "prime de partage de la valeur" passage scores −4.66, but its line on the 600 € in March 2027 scores +4.88. Below −4.0, the 3 best passages scoring −6.0 or more are reranked line by line, and the best one is quoted if a line reaches 1.0. We measured this on 127 questions: 38 answerable, 21 that must abstain (including 16 new ones on subjects that no document covers: pets, parking, company car, 13th month…), and 68 database and blind questions. When the documents hold no answer, the best line reached at most −0.94.
   - It rescues DOC-009, which was abstaining, and no question that must abstain.
@@ -307,14 +307,7 @@ Script: `benchmarks/eval_memory.py`, 16 follow-ups we wrote (12 on documents, 4 
 
 Semantic and fuzzy similarity need a reference answer, which only 9 public questions have. \* Measured on an earlier version with sentence-transformers installed. Without that package the jury's script uses a simpler formula on groups of letters, which gives 0.424 on the latest run.
 
-**Personal and general questions** (`tests/test_personal_general.py`, 88 checks, no model). We asked about 5 policies that depend on the person, in French and English, for users 43, 29 and 11. Each policy got a personal question ("How many remote days can I take?") and a general one ("What is the general rule?"). Two more questions depend on a date: the next seniority bracket, and whether probation is over. The policies:
-- remote days by job family
-- seniority days
-- probation by grade
-- hotel caps by city
-- RTT by grade
-
-The expected row is computed from the HR files and the policy tables when the test runs.
+**Personal and general questions** (`tests/test_personal_general.py`, 88 checks, no model). We asked about 5 policies that depend on the person, in French and English, for users 43, 29 and 11. Each policy got a personal question ("How many remote days can I take?") and a general one ("What is the general rule?"). Two more questions depend on a date: the next seniority bracket, and whether probation is over. The policies are remote days by job family, seniority days, probation and RTT by grade, and hotel caps by city. The expected row is computed from the HR files and the policy tables when the test runs.
 
 - **First run: 49 of 88.** One table row was quoted as if it were the general rule; "remote days" in English went to the database; several English questions fell under the quote threshold; no date was ever computed.
 - **Now: 88 of 88.** General questions get the whole table, chosen by its title when the question is in English. `rag/dates.py` computes the dates from the policy text and the hire date. The questions and the corrections come from the same team, so this shows repairs, not how the bot does on new questions.

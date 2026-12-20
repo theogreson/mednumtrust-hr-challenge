@@ -65,7 +65,7 @@ def answer_docs(question, lang="fr", facts=None, knowledge=(), length=None):
         used = [i for i in dict.fromkeys(data.get("used") or []) if isinstance(i, int) and 1 <= i <= len(top)]
     except (ValueError, AttributeError, TypeError):
         return _quote(out, question, top, lang, facts)
-    if not data.get("found"): return out
+    if not data.get("found"): return {**out, "passages": top}      # kept for closest_rule()
     text = str(data.get("answer") or "").strip()
     if not text or not used: return _quote(out, question, top, lang, facts)
     text = re.sub(r"\s*\[[\d, ]+\]", "", text)
@@ -121,6 +121,15 @@ def grid_table(out, question, hits, english):
     return None
 SHORT_PARTS, SHORT_CHARS = 3, 350     # a prose passage this short is one answer (an FAQ entry): quote it whole
 EN_LEAD = "The source (in French) says, for your question:"
+CLOSEST = {"fr": "Je n'ai pas trouvé de réponse exacte à votre question. Voici la règle la plus proche dans nos documents : {}",
+           "en": "I did not find an exact answer to your question. The closest rule in our documents (in French): {}"}
+
+def closest_rule(question, passages, lang="fr", facts=None):
+    """Last resort (E55): the model said "not found". If the quoting rule used without a model accepts a passage, show it and say
+    that it is not an exact answer. That rule stays silent when the subject is missing. Returns None or {answer, sources}."""
+    r = _quote({"answer": None, "sources": [], "abstained": True, "trace": {}, "retrieved": []}, question, passages, lang, facts)
+    if r["abstained"] or not r["answer"]: return None
+    return {"answer": CLOSEST["en" if lang == "en" else "fr"].format(r["answer"].removeprefix(EN_LEAD).strip()), "sources": r["sources"]}
 
 POLICY_WORD = re.compile(r"(?=\b(conges?|politique|regime|primes?|indemnites?|allocations?|aides?|prise en charge|remboursements?|avantages?)\b"
                          r"((?:\s+(?:de|d'|du|des|sur|le|la|les|l'))*)\s*([a-z][a-z'-]+))")     # lookahead: matches may overlap

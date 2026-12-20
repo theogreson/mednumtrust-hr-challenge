@@ -12,7 +12,9 @@ def facts(**k): return {"hire_date": "2019-01-20", "grade": "G5", "contract_type
 def test_next_seniority_question(q, yes): assert D.asks_next_seniority(q) is yes
 
 @pytest.mark.parametrize("q,yes", [("Ma période d'essai est-elle terminée ?", True), ("Is my probation period over?", True), ("Quand se termine ma période d'essai ?", True),
-                                   ("How long is my probation period?", False), ("Quelle est la règle générale pour la période d'essai ?", False)])
+                                   ("How long is my probation period?", False), ("Quelle est la règle générale pour la période d'essai ?", False),
+                                   ("Can I work from home when my probation period is over?", False), ("Puis-je télétravailler dès que ma période d'essai est terminée ?", False),
+                                   ("Quel est mon préavis à la fin de ma période d'essai ?", False), ("Am I done with my trial period?", True)])
 def test_probation_end_question(q, yes): assert D.asks_probation_end(q) is yes
 
 def test_next_bracket_counts_on_1_january():
@@ -22,7 +24,7 @@ def test_next_bracket_counts_on_1_january():
 
 def test_tunis_uses_the_annex():
     out = D.next_seniority(facts(country="TN", hire_date="2018-06-01"), "en")["answer"]          # 7 years on 1 Jan 2026: next step at 10
-    assert "1 January 2029" in out and "10 full years" in out
+    assert "1 January 2029" in out and "10 full years" in out and "gives no date" in out       # the annex does not say when seniority counts
 
 def test_probation_by_category_and_date():
     assert D.probation_end(facts(), "fr")["answer"].startswith("Oui") and "20/05/2019" in D.probation_end(facts(), "fr")["answer"]

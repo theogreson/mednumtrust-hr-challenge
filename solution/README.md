@@ -16,6 +16,16 @@ At start, the bot times the reranker and reads 8, 4, 2 or 0 passages: a machine 
 and lose points. On a normal laptop, put `RERANK_DEPTH=8` in `.env` to skip the timing (0, 2, 4 or 8; empty = timed).
 `/health` shows the depth used (`reranker_depth`) and where it comes from (`depth_source`: `setting` or `timed`).
 
+## Try it in a browser (optional)
+With the bot running on port 8000, from the repository root:
+```
+python solution/demo/app.py        then open http://127.0.0.1:8600
+```
+Choose who is asking (an employee, a manager or an HR administrator, all fictional), or send one question as all three and compare the
+answers. Each answer shows its sources, its SQL query and its time. The page only calls `/chat`, `/feedback` and `/health`, needs no
+internet, and listens on this computer only. The list of people stands in for the company's single sign-on. It needs the packages
+of `solution/requirements.txt`, nothing more.
+
 ## Check that it works
 ```
 curl http://127.0.0.1:8000/health

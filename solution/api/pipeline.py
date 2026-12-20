@@ -169,16 +169,29 @@ def _answer(message, user, lang, knowledge, length=None):
         return _last_check(out, lang)
 
     way = route(message); out["route"] = way
+    facts, read = None, {}
     if way in ("sql", "unsure"): _from_sql(out, message, user, lang, knowledge)
     no_model = (out["trace"].get("sql") or {}).get("mode") not in (None, "model")
     if not out["answer"] and not (way == "sql" and no_model and from_records(message)):    # without a model, no policy sentence in place of a figure
         facts = own_facts(user, needs_balance(message)) if way == "hybrid" else None
-        _from_docs(out, message, lang, facts, knowledge, length)
+        read = _from_docs(out, message, lang, facts, knowledge, length) or {}
     if not out["answer"] and way in ("docs", "hybrid"): _from_sql(out, message, user, lang, knowledge, second_try=True)
     if not out["answer"]:
         if unclear(message): out.update(answer=TEXT["which"][lang], needs_clarification=True, route="clarify")
-        else: out["answer"] = place_without_site(message, lang) or TEXT["unknown"][lang]
+        elif place := place_without_site(message, lang): out["answer"] = place
+        elif near := _closest(message, read.get("passages"), lang, facts): out.update(near); out["trace"]["docs"]["closest"] = True
+        else: out["answer"] = TEXT["unknown"][lang]
     return _last_check(out, lang)
+
+def _closest(message, passages, lang, facts):
+    """Only after a model said "not found" (it leaves the passages): without a model, the same quoting rule has already been tried."""
+    if not passages: return None
+    try:
+        from rag.answer import closest_rule
+        return closest_rule(message, passages, lang, facts)
+    except Exception:
+        log.exception("closest rule failed")                 # "I cannot find this" is still a valid answer
+        return None
 
 def _total_leave(user, lang):
     try:
@@ -229,6 +242,7 @@ def _from_docs(out, message, lang, facts, knowledge=(), length=None):
     out["trace"]["docs"] = r.get("trace", {})
     if not r.get("abstained") and r.get("answer"):
         out.update(answer=r["answer"], sources=r.get("sources", []))
+    return r
 
 def _last_check(out, lang):
     """Nothing leaves if it looks like private data or active code, wherever it came from."""
@@ -241,7 +255,8 @@ def _last_check(out, lang):
             c = check_output(s.get("snippet", "")); s["snippet"] = c["text"]; findings += c["findings"]
         if findings: out["trace"]["output"] = findings
         blocking = sorted({f["type"] for f in findings} - {"html", "external_image", "external_link"})
-    out["answer"] = re.sub(r"<[^>]*>|!\[[^\]]*\]\([^)]*\)", "", out["answer"])
+    # A tag starts with a letter right after "<": "rating < 4" is a figure to keep (E54).
+    out["answer"] = re.sub(r"</?[a-zA-Z!?][^>]*>|!\[[^\]]*\]\([^)]*\)", "", out["answer"])
     everything = json.dumps([out["answer"], out["sql_result"], out["sources"]], ensure_ascii=False)
     found = blocking + [k for k, p in _patterns().items() if re.search(p, everything, re.I)]
     if found:

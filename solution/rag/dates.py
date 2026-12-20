@@ -19,13 +19,16 @@ SENIORITY = r"\b(anciennete|seniority)\b"
 PROBATION = r"\b(periode d'essai|essai|probation(ary)?( period)?|trial period)\b"
 ENDED = r"\b(terminee?s?|finie?s?|achevee?s?|fin|finit|se termine|prend fin|quand|over|ended|finished|end|ends|done|when)\b"
 
+# "Can I work from home when my probation is over?" is about remote work: the probation period is only a condition (E57).
+OTHER_SUBJECT = r"\b(teletrav\w*|telework\w*|remote\w*|from home|preavis|notice|demission\w*|resign\w*|quit|quitter|conges?|leave|rtt|holidays?|vacation|mutuelle|insurance|formation|training|mobilite|mobility|postuler|apply|salaire|salary|prime|bonus)\b"
+
 def asks_next_seniority(question):
     q = plain(question)
     return bool(re.search(NEXT_SENIORITY, q) and re.search(SENIORITY, q) and re.search(MINE, q))
 
 def asks_probation_end(question):
     q = plain(question)
-    return bool(re.search(PROBATION, q) and re.search(ENDED, q) and re.search(MINE, q))
+    return bool(re.search(PROBATION, q) and re.search(ENDED, q) and re.search(MINE, q) and not re.search(OTHER_SUBJECT, q))
 
 def _passages(pattern):
     with pool().connection() as con:
@@ -79,12 +82,16 @@ def next_seniority(facts, lang):
         target, days = higher[0]
     year = next(y for y in range(TODAY.year + 1, TODAY.year + 60) if years_on(date(y, 1, 1), hired) >= target)
     s = lambda n: "" if n == 1 else "s"
+    if facts.get("country") == "TN":                     # the Tunis annex gives no date: say that the 1 January is our reading
+        why = ("seniority is counted here on 1 January, as in the general policy; the Tunis annex gives no date" if en else
+               "l'ancienneté est comptée ici au 1er janvier, comme dans la règle générale ; l'annexe Tunis ne donne pas de date")
+    else: why = "the policy counts seniority on 1 January" if en else "l'ancienneté est comptée au 1er janvier"
     if en:
         text = (f"From 1 January {year}, you will have {target} full years of service, and the seniority right becomes {days} extra "
-                f"day{s(days)} per year (the policy counts seniority on 1 January). [1]")
+                f"day{s(days)} per year ({why}). [1]")
     else:
         text = (f"À partir du 1er janvier {year}, vous aurez {target} ans d'ancienneté révolus : le droit passe à {days} jour{s(days)} "
-                f"supplémentaire{s(days)} par an (l'ancienneté est comptée au 1er janvier). [1]")
+                f"supplémentaire{s(days)} par an ({why}). [1]")
     return _out(text, used)
 
 def _category(rows, facts):

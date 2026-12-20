@@ -18,6 +18,7 @@ from nl2sql.validator import SCHEMA, Rejected
 
 SEED = Path(__file__).resolve().parents[2] / "data" / "nl2sql_seed"
 MAX_CORRECTIONS = 2
+ABOUT_AGE = r"\b(age|ages|aged|old|older|oldest|young\w*|jeunes?|vieux|vieil\w*|naissance|nee?s?|birth\w*|born|anniversaires?|retraites?|retire\w*)\b"
 TEXT = {
     "refused": {"fr": "Je ne peux pas communiquer ces informations : elles concernent d'autres personnes et votre profil n'y donne pas accès.",
                 "en": "I cannot share this information: it concerns other people and your role does not give access to it."},
@@ -136,6 +137,7 @@ To keep one site, filter on sites.city (Paris, Lyon, Tunis); to show a site, use
 To show a department, use departments.name; to keep one, filter on departments.code: DG direction générale, RH human resources, FIN finance, ENG software engineering / IT, DATA data and AI, SEC security and compliance, PROD product, SALES sales / commercial, SUP customer support / service client, LEG legal."""
 
 ABSENT = r"\babsente?s?\b|\boff (work|sick)?\b|\baway\b|\bout of (the )?office\b"
+ARE_WE_OFF = r"\b(we|i)( \w+)? off\b"       # "are we off at Christmas?" asks for a rule, not for who is absent (E56)
 ABSENT_HELP = """
 "absent", "away" or "off" means any kind of leave: no filter on leave_type_code, even when "congés" or "leave" also appears. Use approved requests, and pending ones only if the question says so. For names, use SELECT DISTINCT."""
 
@@ -157,7 +159,7 @@ def _messages(question, lang, knowledge, trace=None):
     if re.search(CITY, question) or re.search(r"(?:[Ss]ites?|[Aa]gences?|[Oo]ffices?|celui|celle) (?:de |d'|in |of )[A-Z]", question): system += CITY_HELP
     if re.search(COUNTRY, plain(question)): system += COUNTRY_HELP
     if re.search(ABSENCES, plain(question)): system += ABSENCES_HELP
-    if re.search(ABSENT, plain(question)) and not re.search(ONE_KIND, plain(question)): system += ABSENT_HELP
+    if re.search(ABSENT, plain(question)) and not re.search(ONE_KIND + "|" + ARE_WE_OFF, plain(question)): system += ABSENT_HELP
     if re.search(PLACES, plain(question)): system += PLACES_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
     level, found, tables, notes = retrieve(question)
@@ -209,6 +211,9 @@ def answer_sql(question, user, lang="fr", knowledge=()):
             # A team query with one block open to everybody is refused later: ask for the condition instead of loosening the check.
             if turn < MAX_CORRECTIONS and checked.limited and user["role"] == "manager" and "salar" not in checked.sql and f"manager_id = {int(user['employee_id'])}" in checked.sql:
                 raise Rejected("Every SELECT or WITH block that reads employees, leave, trainings or reviews must join employees and have manager_id = :me in its own WHERE.")
+            # An HR administrator is limited only by birth_date. Listed but not needed, it would refuse a question they may ask.
+            if turn < MAX_CORRECTIONS and checked.limited and user["role"] == "hr_admin" and not re.search(ABOUT_AGE, plain(question)):
+                raise Rejected("birth_date is confidential and this question does not need it: remove it, and list only the columns the answer needs.")
             return _finish(checked, result, str(draft.get("answer") or ""), lang, user, trace, question)
         except (Rejected, psycopg.Error) as e:
             problem = _problem(e)

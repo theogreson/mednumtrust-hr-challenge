@@ -220,7 +220,8 @@ def test_grid_words_with_a_name_stay_refused(monkeypatch):
     model_writes(monkeypatch, PAID); out = pipeline.respond("Quelle est la fourchette de salaire de Claire Fournier ?", GRID_USERS[0]); assert out["sql_result"] is None and "46" not in out["answer"] or out["refused"]
 
 @pytest.mark.parametrize("q,there", [("Qui dans mon équipe sera absent en décembre 2026 (congés validés ou en attente) ?", True), ("Who is away next week?", True),
-    ("Combien de congés payés me reste-t-il ?", False), ("Combien de salariés absents pour maladie en 2025 ?", False)])
+    ("Combien de congés payés me reste-t-il ?", False), ("Combien de salariés absents pour maladie en 2025 ?", False),
+    ("Are we actually off between Christmas and New Year's?", False), ("Am I off on 2 January?", False), ("Who is off today?", True), ("Do we have anyone off this week?", True)])
 def test_absent_means_every_kind_of_leave(q, there): assert ("any kind of leave" in A._messages(q, "fr", ())[0]["content"]) == there
 
 def test_absence_limited_to_paid_leave_is_corrected(monkeypatch):
@@ -228,3 +229,15 @@ def test_absence_limited_to_paid_leave_is_corrected(monkeypatch):
     model_writes(monkeypatch, q.format(" AND l.leave_type_code = 'CP'"), q.format(""))
     out = A.answer_sql("Qui dans mon équipe sera absent en décembre 2026 (congés validés ou en attente) ?", {"employee_id": 25, "role": "manager"}, "fr")
     assert out["trace"]["attempts"] == 2 and "leave_type_code" not in out["sql"] and len(out["sql_result"]["rows"]) > 1
+
+def test_birth_date_listed_for_nothing_does_not_refuse_hr(monkeypatch):      # E53
+    q = ("WITH c AS (SELECT e.department_id, {}s.base_salary FROM employees e JOIN current_salaries s ON s.employee_id = e.employee_id) "
+         "SELECT ROUND(AVG(c.base_salary)) AS a FROM c JOIN departments d ON d.department_id = c.department_id WHERE d.code = 'DATA'")
+    r = _drafts(monkeypatch, q.format("e.birth_date, "), q.format("")).answer_sql("Quel est le salaire moyen du département DATA ?", HR11)
+    assert not r["refused"] and r["trace"]["attempts"] == 2 and r["sql_result"]["rows"][0][0]
+    # It stays refused when the model insists, and when the question is about somebody's age or birth.
+    assert _drafts(monkeypatch, *[q.format("e.birth_date, ")] * 3).answer_sql("Quel est le salaire moyen du département DATA ?", HR11)["refused"]
+    one = "SELECT birth_date FROM employees WHERE employee_id = 43"
+    for question in ("Quelle est la date de naissance de Salma Nguyen ?", "Quel âge a Salma Nguyen ?", "When was Salma Nguyen born?"):
+        r = _drafts(monkeypatch, one).answer_sql(question, HR11)
+        assert r["refused"] and r["trace"]["attempts"] == 1

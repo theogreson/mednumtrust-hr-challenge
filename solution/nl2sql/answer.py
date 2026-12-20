@@ -23,6 +23,11 @@ TEXT = {
                 "en": "I cannot share this information: it concerns other people and your role does not give access to it."},
     "small": {"fr": "Je ne peux pas donner cette statistique : elle porte sur moins de 5 personnes ou sur des données auxquelles votre profil n'a pas accès.",
               "en": "I cannot share this statistic: it covers fewer than 5 people, or data your role cannot access."},
+    "team": {"fr": "Je ne peux vous donner que les statistiques salariales de votre équipe, pas celles de l'entreprise ou d'un autre périmètre.",
+             "en": "I can only give you salary statistics for your own team, not for the company or another group."},
+    "precise": {"fr": "Je ne peux pas donner cette statistique : ce filtre est si précis qu'il permettrait de retrouver la valeur d'une personne. Essayez par année entière ou par département.",
+                "en": "I cannot share this statistic: the filter is so precise that it could reveal one person's value. Try whole years, or a department."},
+    "no_team": {"fr": "Aucune personne ne vous est rattachée directement : il n'y a donc pas de données d'équipe.", "en": "Nobody reports directly to you, so there is no team data."},
     "empty": {"fr": "Aucun résultat ne correspond à votre demande.", "en": "There is none: no record matches your request."},
     "no_site": {"fr": "MedNumTrust n'a pas de site à {} : il n'y a donc aucune donnée. Les sites sont : {}.", "en": "MedNumTrust has no site in {}, so there is no data. The sites are: {}."},
     "balance_today": {"fr": "Attention : les soldes enregistrés sont ceux d'aujourd'hui, pas ceux de la date demandée.", "en": "Note: the recorded balances are today's, not those of the date you asked about."},
@@ -170,6 +175,8 @@ def answer_sql(question, user, lang="fr", knowledge=()):
             if turn < MAX_CORRECTIONS and _todays_staff(sql, question):
                 raise Rejected("The question gives a past date, but termination_date IS NULL alone selects today's staff. Use hire_date <= date AND (termination_date IS NULL OR termination_date > date) for the people.")
             checked, result = run_checked(sql, user)
+            if turn < MAX_CORRECTIONS and checked.refuse == "team" and re.search(MY_TEAM, plain(question)):
+                raise Rejected("The question is about my team: every SELECT that reads salaries must join employees and have manager_id = :me in its own WHERE.")
             # A team query with one block open to everybody is refused later: ask for the condition instead of loosening the check.
             if turn < MAX_CORRECTIONS and checked.limited and user["role"] == "manager" and "salar" not in checked.sql and f"manager_id = {int(user['employee_id'])}" in checked.sql:
                 raise Rejected("Every SELECT or WITH block that reads employees, leave, trainings or reviews must join employees and have manager_id = :me in its own WHERE.")
@@ -199,6 +206,14 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         except (Rejected, psycopg.Error) as e:
             trace["errors"].append(str(e).split("\n")[0][:300])
     return _result(None, trace=trace)
+
+MY_TEAM = r"\b(mon|my) (equipe|team)\b|\bmes (n-1|subordonne|collaborat)|\bmy (direct )?reports\b"
+
+def _no_team(sql, user):
+    """A question about "my team" from somebody nobody reports to: say so, rather than "0" or "no result"."""
+    if user["role"] == "employee" or f"manager_id = {int(user['employee_id'])}" not in sql: return False
+    _, r = run_checked(f"SELECT COUNT(*) FROM employees WHERE manager_id = {int(user['employee_id'])} AND termination_date IS NULL", {"employee_id": 0, "role": "employee"})
+    return r["rows"] == [[0]]
 
 def _result(answer, sql=None, sql_result=None, refused=False, trace=None):
     return {"answer": answer, "sql": sql, "sql_result": sql_result, "refused": refused, "trace": trace}
@@ -242,6 +257,8 @@ def _past_balance(sql, question):
 
 def _finish(checked, result, template, lang, user, trace, question=""):
     rows = result["rows"]
+    if checked.refuse: return _result(TEXT[checked.refuse][lang], refused=True, trace=trace)
+    if _no_team(checked.sql, user): return _result(TEXT["no_team"][lang], checked.sql, result, trace=trace)
     place = _unknown_city(checked.sql)
     if place:
         return _result(TEXT["no_site"][lang].format(place[0], ", ".join(place[1])), checked.sql, result, trace=trace)
@@ -250,7 +267,9 @@ def _finish(checked, result, template, lang, user, trace, question=""):
         return _result(TEXT["small"][lang], refused=True, trace=trace)
     if checked.limited and blank and user["role"] == "manager" and "salar" not in checked.sql and _names_a_report(question, user):
         return _result(TEXT["empty"][lang], checked.sql, result, trace=trace)      # allowed to see it, but nothing is recorded
-    if checked.limited and (user["role"] == "employee" or blank or "COUNT(" in checked.sql.upper()):
+    # The database kept only the rows this user may see: a total, average or record would be false for the company.
+    partial = re.search(r"\b(SUM|AVG|MIN|MAX)\(", checked.sql.upper()) and not _names_a_report(question, user)
+    if checked.limited and (user["role"] == "employee" or blank or partial or "COUNT(" in checked.sql.upper()):
         logging.getLogger("sql").info("limited query: %s", checked.sql)
         return _result(TEXT["refused"][lang], refused=True, trace=trace)
     if blank and user["role"] == "hr_admin" and "performance_reviews" in checked.sql:      # say what exists instead

@@ -27,6 +27,7 @@ def run_checked(sql, user):
     """
     from nl2sql.validator import check
     checked = check(sql, user)
+    if checked.refuse: return checked, {"columns": [], "rows": []}
     return checked, _run(checked.sql, user, checked.aggregate)
 
 def _run(query, user, aggregate=False):

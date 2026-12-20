@@ -135,6 +135,16 @@ PLACES_HELP = """
 To keep one site, filter on sites.city (Paris, Lyon, Tunis); to show a site, use sites.name.
 To show a department, use departments.name; to keep one, filter on departments.code: DG direction générale, RH human resources, FIN finance, ENG software engineering / IT, DATA data and AI, SEC security and compliance, PROD product, SALES sales / commercial, SUP customer support / service client, LEG legal."""
 
+ABSENT = r"\babsente?s?\b|\boff (work|sick)?\b|\baway\b|\bout of (the )?office\b"
+ABSENT_HELP = """
+"absent", "away" or "off" means any kind of leave: no filter on leave_type_code, even when "congés" or "leave" also appears. Use approved requests, and pending ones only if the question says so. For names, use SELECT DISTINCT."""
+
+ONE_KIND = r"maladie|sick|\bcp\b|\brtt\b|payes?\b|paid|maternite|paternite|maternity|paternity|sans solde|unpaid|famil"
+def _absent_one_kind(sql, question):
+    """"Who is absent?" counts every kind of leave; models often keep paid leave only because "congés" is in the question."""
+    text = plain(question)
+    return bool(re.search(ABSENT, text) and not re.search(ONE_KIND, text) and re.search(r"(?i)leave_type_code\s*(=|IN\b)", sql))
+
 def _messages(question, lang, knowledge, trace=None):
     schema, rules = _context()
     system = PROMPT.format(language="English" if lang == "en" else "French", schema=schema, rules=rules)
@@ -147,6 +157,7 @@ def _messages(question, lang, knowledge, trace=None):
     if re.search(CITY, question) or re.search(r"(?:[Ss]ites?|[Aa]gences?|[Oo]ffices?|celui|celle) (?:de |d'|in |of )[A-Z]", question): system += CITY_HELP
     if re.search(COUNTRY, plain(question)): system += COUNTRY_HELP
     if re.search(ABSENCES, plain(question)): system += ABSENCES_HELP
+    if re.search(ABSENT, plain(question)) and not re.search(ONE_KIND, plain(question)): system += ABSENT_HELP
     if re.search(PLACES, plain(question)): system += PLACES_HELP
     if knowledge: system += "\nCompany terms:\n" + "\n".join(f"- {k}" for k in knowledge)
     level, found, tables, notes = retrieve(question)
@@ -184,6 +195,8 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         try:
             if not isinstance(sql, str): raise Rejected(draft.get("error", "sql must be a string."))
             if turn < MAX_CORRECTIONS and re.search(r"(?i)country[^;]{0,40}'(france|tunisie|tunisia)'", sql): raise Rejected("sites.country holds only 'FR' and 'TN'.")
+            if turn < MAX_CORRECTIONS and _absent_one_kind(sql, question):
+                raise Rejected('"Absent" means every kind of leave here: remove the condition on leave_type_code and use SELECT DISTINCT.')
             if turn < MAX_CORRECTIONS and _todays_staff(sql, question):
                 raise Rejected("The question gives a past date, but termination_date IS NULL alone selects today's staff. Use hire_date <= date AND (termination_date IS NULL OR termination_date > date) for the people.")
             checked, result = run_checked(sql, user)
@@ -191,6 +204,8 @@ def answer_sql(question, user, lang="fr", knowledge=()):
                 raise Rejected("The question is about my team: every SELECT that reads salaries must join employees and have manager_id = :me in its own WHERE.")
             if turn < MAX_CORRECTIONS and not result["rows"] and re.search(CODE_AS_NAME, sql):
                 raise Rejected("departments.name holds full names such as 'Ingénierie Logicielle'. Compare the short code with departments.code.")
+            if turn < MAX_CORRECTIONS and (checked.limited or checked.refuse or checked.aggregate) and user["role"] != "hr_admin" and public_grid(question):
+                raise Rejected("The question is about the public pay grid: read only salary_grid(grade, min_salary, max_salary, status_label), not salaries or employees.")
             # A team query with one block open to everybody is refused later: ask for the condition instead of loosening the check.
             if turn < MAX_CORRECTIONS and checked.limited and user["role"] == "manager" and "salar" not in checked.sql and f"manager_id = {int(user['employee_id'])}" in checked.sql:
                 raise Rejected("Every SELECT or WITH block that reads employees, leave, trainings or reviews must join employees and have manager_id = :me in its own WHERE.")
@@ -220,6 +235,22 @@ def answer_sql(question, user, lang="fr", knowledge=()):
         except (Rejected, psycopg.Error) as e:
             trace["errors"].append(_problem(e))
     return _result(None, trace=trace)
+
+def public_grid(question):
+    """The pay range of a grade is public. The average or the pay of real people is not."""
+    text = plain(question)
+    return bool(re.search(r"\b(grille|fourchettes?|bareme|salary (grid|range|band)s?|pay (grid|range|band|scale)s?|(range|band)s? (of|for)|(salaire|salary|pay) (minimum|maximum|mini|maxi|min|max)|(minimum|maximum) (salaire|salary|pay))\b", text)
+                and re.search(r"\bgrades?\b|\bg ?[1-8]\b|salair|salar|\bpay\b|remuneration", text)
+                and not re.search(r"moyen|average|\bmean\b|median|\breel|\bactual|collegue|colleague|equipe|team|qui (gagne|touche)|who (earns|gets)", text))
+
+def pay_grid(question, user, lang, trace):
+    """The public grid, read by a fixed query: used when the model keeps asking for real salaries."""
+    grades = sorted({g.upper().replace(" ", "") for g in re.findall(r"\bg ?[1-8]\b", plain(question))})
+    sql = "SELECT grade, min_salary, max_salary FROM salary_grid" + (f" WHERE grade IN ({', '.join(repr(g) for g in grades)})" if grades else "") + " ORDER BY grade"
+    checked, result = run_checked(sql, user)
+    intro = "Grille salariale publique, en € brut par an :" if lang == "fr" else "Public pay grid, in € gross per year:"
+    to = "à" if lang == "fr" else "to"
+    return _result(intro + "\n" + "\n".join(f"- {g} : {show(a, lang)} {to} {show(b, lang)}" for g, a, b in result["rows"]), checked.sql, result, trace=trace)
 
 MY_TEAM = r"\b(mon|my) (equipe|team)\b|\bmes (n-1|subordonne|collaborat)|\bmy (direct )?reports\b"
 

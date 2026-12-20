@@ -166,12 +166,13 @@ MINE = {   # subject after "my": columns, joins, sentence
     "site": (r"(site|lieu de travail|office|work location)", "s.name", "JOIN sites s ON s.site_id = e.site_id", "Votre site : {name}.", "Your site: {name}."),
     "hired": (r"(date d'(embauche|entree|arrivee)|hire date|hiring date|start date)", "e.hire_date", "", "Votre date d'embauche : {hire_date}.", "Your hire date: {hire_date}."),
     "contract": (r"((type de )?contrat|contract( type)?)", "e.contract_type", "", "Votre contrat : {contract_type}.", "Your contract: {contract_type}."),
-    "salary": (r"(salaire( de base| annuel| brut| annuel brut| actuel)*|remuneration|(base |annual |gross )*salary|pay)", "c.base_salary", "JOIN current_salaries c ON c.employee_id = e.employee_id",
+    "salary": (r"(salaire( de base| annuel| brut| annuel brut| actuel)*|remuneration|(current |base |basic |annual |yearly |gross )*salary|pay)", "c.base_salary", "JOIN current_salaries c ON c.employee_id = e.employee_id",
                "Votre salaire de base : {base_salary} € brut par an.", "Your base salary: {base_salary} EUR gross per year."),
-    "email": (r"((adresse )?e-?mail( pro(fessionnel(le)?)?)?|(work )?e-?mail( address)?)", "e.work_email", "", "Votre e-mail professionnel : {work_email}.", "Your work e-mail: {work_email}.")}
+    "email": (r"((adresse )?(e-?)?mail( pro(fessionnel(le)?)?)?|(work )?e-?mail( address)?)", "e.work_email", "", "Votre e-mail professionnel : {work_email}.", "Your work e-mail: {work_email}.")}
 
 def build(question, lang="fr", knowledge=(), names=()):
     text = _explain(_core(question), knowledge)
+    text = re.sub(r"(?i)\bmy (direct |own )?reports\b", "my team", re.sub(r"(?i)\bmes (n-1|subordonn[ée]e?s|collaborat(eurs|rices)( directe?s)?)\b", "mon équipe", text))
     for read in (lambda r: _own(r, lang), lambda r: _person(r, lang, names), lambda r: _company(r, Query(), lang)):
         r = Reader(text); out = read(r)                 # each attempt starts from the full question
         if out and not r.left(): return out
@@ -203,6 +204,15 @@ def _leave_type(r):
                             ("CP", r"conges? payes?|\bcp\b|vacations?( days?)?|annual leave|paid (leave|time off)|holidays?", "congés payés", "paid leave")):
         if r.take(p): return code, fr, en
 
+def _taken(r):
+    """"How many leave days has X taken this year?": (code, French, English, year), for a whole year only."""
+    if not r.has(r"\b(combien|how many|nombre|number)\b") or not r.has(r"\b(pris|prises?|pose|posees?|taken|took|used|take|use)\b"): return None
+    before = r.text
+    kind = _leave_type(r) or (r.take(r"\bconges?\b|\bleave\b|time off") and ("CP", "congés payés", "paid leave")); period = _period(r)
+    if not kind or kind[0] == "MAL" or (period and period[0][5:] != "01-01"): r.text = before; return None
+    r.take(r"\b(pris|prises?|pose|posees?|taken|took|used|take|use)\b"); r.take(r"\b(jours?|days?)\b")
+    return (*kind, (period or ("2026",))[0][:4])
+
 def _own(r, lang):
     """Questions about "me"."""
     if not r.has(r"\b(mon|ma|mes|my|me|moi|je|j'ai|ai-je|i|suis-je|am i)\b") or r.has(r"\b(mon|my|notre|our) (equipe|team|service)\b"): return None
@@ -214,6 +224,10 @@ def _own(r, lang):
         year = (period or ("2026",))[0][:4]
         return (f"SELECT {BALANCE} AS days FROM leave_balances b WHERE b.employee_id = :me AND b.year = {year} AND b.leave_type_code = '{kind[0]}'",
                 f"Il vous reste {{days}} jours de {kind[1]} pour {year}." if lang == "fr" else f"You have {{days}} days of {kind[2]} left for {year}.")
+    taken = _taken(r)
+    if taken:
+        return (f"SELECT b.taken_days AS days FROM leave_balances b WHERE b.employee_id = :me AND b.year = {taken[3]} AND b.leave_type_code = '{taken[0]}'",
+                f"Vous avez pris {{days}} jours de {taken[1]} en {taken[3]}." if lang == "fr" else f"You have taken {{days}} days of {taken[2]} in {taken[3]}.")
     if r.has(r"\b(formations?|trainings?)\b"):
         r.take(r"\b(formations?|trainings?)\b"); r.take(r"\b(suivies?|terminees?|completed?|done|taken)\b"); period = _period(r) or ("2023-01-01", "2026-12-01")
         return ("SELECT t.title, te.session_date FROM training_enrollments te JOIN trainings t ON t.training_id = te.training_id "
@@ -237,6 +251,10 @@ def _person(r, lang, names):
     if r.take(r"\b(equipe|team)\b|\b(gere|manages?|encadre)\b"):
         return (f"SELECT e.first_name, e.last_name FROM employees e WHERE e.manager_id = {int(who)} AND {ACTIVE} ORDER BY e.last_name",
                 f"Équipe de {shown} :" if lang == "fr" else f"{shown}'s team:")
+    taken = _taken(r)
+    if taken:
+        return (f"SELECT b.taken_days AS days FROM leave_balances b WHERE b.employee_id = {int(who)} AND b.year = {taken[3]} AND b.leave_type_code = '{taken[0]}'",
+                f"{shown} a pris {{days}} jours de {taken[1]} en {taken[3]}." if lang == "fr" else f"{shown} has taken {{days}} days of {taken[2]} in {taken[3]}.")
     for field, (pattern, columns, join, fr, en) in MINE.items():
         if r.take(rf"\b(l'|le |la |the )?{pattern}(?![a-z])"):
             return (f"SELECT {columns} FROM employees e {join} WHERE e.employee_id = {int(who)}",
@@ -313,7 +331,13 @@ def _leave(r, q, S, kind, period, between, limit, team, **_):
     source = q.from_("leave_requests l", "e.employee_id = l.employee_id") if q.where or q.group or kind else "FROM leave_requests l"
     typed = [f"l.leave_type_code = '{kind[0]}'"] if kind else []
     if r.take(r"\b(demandes?|requests?)\b"):
-        if not r.has(COUNT) and not q.group: return None
+        if not r.has(COUNT) and not q.group:         # "which of my direct reports have pending requests?": their names and dates
+            if not (team and q.listing and waiting) or r.has(r"\b(pas|not|aucune?|no|sans|without)\b"): return None
+            r.take(r"\b(en attente|pending)( (de|d') ?(validation|approbation)| approval)?\b"); r.take(r"\b(de |d')?(conges?|absences?|leave|time off)\b")
+            start = [between("l.start_date")] if period else []
+            return (f"SELECT e.first_name, e.last_name, l.start_date, l.end_date {q.from_('leave_requests l', 'e.employee_id = l.employee_id')} WHERE "
+                    + " AND ".join([ACTIVE, "l.status = 'pending'"] + typed + start + q.where) + " ORDER BY l.start_date",
+                    S("Demandes de congé en attente", "Pending leave requests", period, rows=True))
         r.take(r"\b(de |d')?(conges?|absences?|leave|time off)\b")
         for status, p, fr, en in (("pending", r"\b(en attente|pending)( (de|d') ?(validation|approbation)| approval)?\b", "en attente", "pending"), ("rejected", r"\b(refusee?s?|rejetee?s?|rejected|refused|denied)\b", "refusées", "rejected"),
                                   ("approved", r"\b(valideee?s?|approuvee?s?|acceptee?s?|approved|accepted)\b", "validées", "approved"), ("cancelled", r"\b(annulee?s?|cancell?ed)\b", "annulées", "cancelled")):

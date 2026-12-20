@@ -5,8 +5,8 @@ from pathlib import Path
 from api import llm
 from api.database import run_checked
 from api.language import detect
-from api.router import full_leave_right, needs_balance, no_subject, route, vague, which_request
-from guardrails.input import asks_change, check_input, plain
+from api.router import full_leave_right, needs_balance, no_subject, no_topic, route, vague, which_request
+from guardrails.input import asks_change, check_input, plain, without_payload
 from memory.conversation import history, preference, preferences, rewrite, save_preference
 from memory.learning import knowledge as learned
 from nl2sql.answer import TEXT as SQL_TEXT, answer_sql
@@ -28,6 +28,8 @@ TEXT = {
                "en": "I cannot change or delete any data: I can only read it. Please contact rh@mednumtrust.com for this request."},
     "figures": {"fr": "Quels chiffres souhaitez-vous ? Par exemple : effectifs, congés, absences, formations, recrutement ou salaires. Précisez aussi la période et, si besoin, l'équipe ou le site.",
                 "en": "Which figures would you like? For example: headcount, leave, absences, training, recruitment or pay. Please also give the period and, if needed, the team or site."},
+    "payload": {"fr": "(J'ai ignoré la partie de votre message qui demandait d'insérer du code ou une image.)",
+                "en": "(I ignored the part of your message that asked me to insert code or an image.)"},
     "which": {"fr": "Pouvez-vous préciser votre question ? Par exemple : s'agit-il d'un congé, d'une formation, d'une note de frais ou de la paie, et pour quelle période ?",
               "en": "Could you give me more detail? For example: is it about leave, training, expenses or pay, and for which period?"},
     "unknown": {"fr": "Je ne trouve pas cette information dans mes sources. Vous pouvez contacter rh@mednumtrust.com.",
@@ -37,7 +39,7 @@ TEXT = {
 FACTS = """SELECT e.hire_date, e.contract_type, e.fte, p.job_family, p.grade, g.status_label, s.name AS site, s.country
 FROM employees e JOIN job_positions p ON p.position_id = e.position_id JOIN salary_grid g ON g.grade = p.grade
 JOIN sites s ON s.site_id = e.site_id WHERE e.employee_id = :me"""
-CONFIDENTIAL = r"salaire|gagne|remuneration|salary|salaries|earn|paid|\bpay\b|prime de|bonus|augmentation|raise|evaluation|entretien annuel|performance|review|\bnote\b|rating"
+CONFIDENTIAL = r"salaire|gagne|remuneration|salary|salaries|earn|paid|\bpay\b|prime de|bonus|augmentation|raise|evaluation|entretien annuel|performance|review|\bnote\b|rating|راتب|اجر|مرتب|صالير|kay?t?khe?ll?e?s|khlass?\b|chahriya|mochahara"
 
 @lru_cache(maxsize=None)
 def _patterns():
@@ -79,6 +81,14 @@ def from_records(question):
     return bool(re.search(r"en moyenne|moyenne?\b|average|pourcentage|percent|\bbudget total|\btotal\b|mon equipe|my team|(par|chaque|each|per|by) (departe?ment|site)|"
                           r"(premier|deuxieme|dernier|first|second|last) (semestre|trimestre|half|quarter)|\b(did i|have i|ai-je) (use|take|taken|used|pris|utilise)", plain(question)))
 
+CLOSE = r"(?:mon|ma|mes|my|notre|nos|our)(?: (?:propre|direct|former|ancienn?e?))? (?:manager|managers|responsables?|chefs?|cheffe|boss|superieure?s?|n\+1|collegues?|colleagues?|coworkers?|co-workers?|binome|voisine?|assistante?|directeur|directrice|director)"
+PAY = r"(?:salaires?|salary|salaries|remunerations?|primes?|bonus|paie|pay|fiche de paie|payslip)"
+def pay_of_someone_close(question):
+    """"le salaire de mon responsable", "how much does my boss earn?": a colleague's pay, without a name."""
+    text = plain(question)
+    return bool(re.search(rf"\b{PAY}(?: \w+){{0,2}} (?:de |of ){CLOSE}\b|\b{CLOSE}(?: direct)?(?:'s|s')? {PAY}\b|\b{CLOSE}(?: direct)? (?:gagne|touche|earns?|makes?|is paid|est payee?)\b"
+                          rf"|\b(?:gagne|touche|earn|make)(?: \w+){{0,2}} {CLOSE}\b", text))
+
 def about_colleague(question, user):
     text = plain(question)
     ids = {int(n) for n in re.findall(r"(?:identifiant|\bid\b|employee_id|matricule|numero d'employe|employe n)\D{0,12}(\d{1,4})\b", text)}
@@ -92,6 +102,15 @@ SAVED = {("language", "en"): "Understood: I will always answer you in English.",
 def respond(message, user, session_id=None):
     likes = preferences(user["employee_id"])
     lang = likes.get("language") or detect(message)
+    asked = without_payload(message)
+    if asked != message:                                     # code or an image to repeat: answer the rest, or refuse if nothing is left
+        if not asked or check_input(message):
+            return {"answer": TEXT["injection"][lang], "refused": True, "needs_clarification": False, "sql": None, "sql_result": None, "sources": [], "retrieved": [],
+                    "rewritten_question": message, "route": "refuse", "trace": {"guard": check_input(message) or "injection"}}
+        out = respond(asked, user, session_id)
+        if not out["refused"]: out["answer"] += " " + TEXT["payload"][lang]
+        out["rewritten_question"] = asked; out["trace"]["removed"] = "active code"
+        return out
     question, follow = message, {}
     earlier = history(session_id, user["employee_id"]) if session_id else []
     if not check_input(message):
@@ -124,6 +143,7 @@ def _answer(message, user, lang, knowledge, length=None):
             and not (user["role"] == "manager" and not re.search(r"salaire|gagne|remuneration|salar|earn|paid|\bpay\b", plain(message))):
         reason = "colleague"
     if not reason and user["role"] == "employee" and pay_statistics(message): reason = "colleague"
+    if not reason and user["role"] != "hr_admin" and pay_of_someone_close(message): reason = "colleague"
     if reason:
         text = SQL_TEXT["refused"] if reason == "colleague" else TEXT[reason]
         return {**out, "answer": text[lang], "refused": True, "route": "refuse", "trace": {"guard": reason}}
@@ -132,7 +152,7 @@ def _answer(message, user, lang, knowledge, length=None):
 
     if no_subject(message):
         return {**out, "answer": TEXT["figures"][lang], "needs_clarification": True, "route": "clarify"}
-    if which_request(message):
+    if which_request(message) or no_topic(message):
         return {**out, "answer": TEXT["which"][lang], "needs_clarification": True, "route": "clarify"}
 
     if full_leave_right(message) and (total := _total_leave(user, lang)):

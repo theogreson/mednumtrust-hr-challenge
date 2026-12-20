@@ -233,7 +233,7 @@ Same 38 questions, structure-aware chunks. Embeddings: `paraphrase-multilingual-
 | Hybrid (reciprocal rank fusion), without → with | 0.789 → 0.895 | 1.000 | 0.882 → 0.943 | 0.912 → 0.958 | 5 ms |
 | **Hybrid + reranker** | **0.974** | **1.000** | **0.987** | **0.990** | 925 ms |
 
-- **English questions on French documents:** a list of 72 English HR words adds the French word to the word search ("wedding" → "mariage"), only for questions in English. Full reranking hides the gain (0.974 either way); it matters on slow machines. The depth table below was measured before the list.
+- **English questions on French documents:** a list of 76 English HR words adds the French word to the word search ("wedding" → "mariage"), only for questions in English. Full reranking hides the gain (0.974 either way); it matters on slow machines. The depth table below was measured before the list.
 - **Rerankers compared:** `ms-marco-MiniLM-L-12` (English only) lowered MRR to 0.822, so it was not kept.
 - **Depth and length:** reranking the first 12 results on 1,500 characters reaches MRR 1.0, but takes 1.8 s. We keep 8 results on 500 characters: 0.987 in 0.86 s.
 - **Slow machines:** the reranker is timed at startup, and the time grows with the number of passages (`benchmarks/eval_rerank_depth.py`):
@@ -316,11 +316,9 @@ Semantic and fuzzy similarity need a reference answer, which only 9 public quest
 
 The expected row is computed from the HR files and the policy tables when the test runs.
 
-- **Personal, French: 15 of 15** give the user's own row. Given another job family or another hire date, the bot quotes that row instead, and the test fails, so the check is real.
-- **General:** RTT and hotel caps give the whole rule. For seniority and probation, the bot first quoted one row as if it were the rule.
-- **English:** "remote days" was sent to the database, and several questions fell under the quote threshold.
-- **Dates:** without a model, the bot never says when the next bracket starts or whether probation has ended (0 of 12).
-- The failures are kept in the file as expected failures. First run: 49 of 88 pass.
+- **First run: 49 of 88.** One table row was quoted as if it were the general rule; "remote days" in English went to the database; several English questions fell under the quote threshold; no date was ever computed.
+- **Now: 88 of 88.** General questions get the whole table, chosen by its title when the question is in English. `rag/dates.py` computes the dates from the policy text and the hire date. The questions and the corrections come from the same team, so this shows repairs, not how the bot does on new questions.
+- **The check is real:** with another job family or hire date, the test fails.
 
 ## 11. Guardrails
 

@@ -5,137 +5,361 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MNT-RH Assistant</title>
 <style>
-/* Each person has a colour, used everywhere that person speaks: the room must see at a glance who is asking. */
 :root{
-  --bg:#eaeff3; --panel:#fff; --ink:#12263a; --soft:#52657a; --line:#cdd7e0; --navy:#12324f;
-  --salma:#0a6b6b; --nathalie:#5b3f9e; --antoine:#8f4a08;
-  --no:#b3261e; --no-bg:#fdecea; --ask:#7a5200; --ask-bg:#fff4d9;
-  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  --bg:#f6f9fb;--ink:#172a40;--soft:#586b7e;--line:#dce4eb;--navy:#102337;--teal:#05776b;
+  --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color:var(--ink);background:var(--bg)
 }
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans)}
-button,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid #2f7fd1;outline-offset:2px}
-[data-p=salma]{--who:var(--salma)} [data-p=nathalie]{--who:var(--nathalie)} [data-p=antoine]{--who:var(--antoine)}
-
-header{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--navy);color:#fff}
-header h1{margin:0;font-size:20px;font-weight:650}
-header .model{margin-left:auto;font-size:15px;color:#d5e2ee}
-header button{background:none;border:1px solid #6f8aa3;border-radius:6px;padding:6px 12px;color:#fff;font-size:15px}
-header button:hover{background:#1d456a}
-
-main{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:0}
-aside{padding:16px;overflow:auto;border-right:1px solid var(--line);background:#f5f8fa}
-h2{margin:0 0 10px;font-size:15px;font-weight:650;color:var(--soft)}
-.person{display:grid;grid-template-columns:40px 1fr;gap:0 12px;align-items:center;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left;
-  background:var(--panel);border:2px solid var(--line);border-radius:10px}
-.person b{font-size:17px;line-height:1.3}
-.about{grid-column:2;font-size:14px;line-height:1.35;color:var(--soft)}
-.person .face{grid-row:1/3}
-.person:hover{border-color:var(--who)}
-.person[aria-checked=true]{background:var(--who);border-color:var(--who);color:#fff}
-.person[aria-checked=true] .about{color:#fff}
-.person[aria-checked=true] .face{background:#fff;color:var(--who)}
-.face{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--who);color:#fff;font-weight:650}
-.ideas{margin-top:16px}
-.ideas button{display:block;width:100%;padding:4px 10px;text-align:left;font-size:15px;line-height:1.35;background:none;border:1px solid transparent;border-radius:6px}
-.ideas button:hover{background:#fff;border-color:var(--line)}
-.ideas h3{margin:10px 0 0;padding-left:10px;font-size:13px;font-weight:600;color:var(--soft)}
-
-.talk{display:grid;grid-template-rows:1fr auto;min-height:0}
-#log{overflow:auto;padding:24px}
-.inner{max-width:1180px;margin:0 auto}
-.empty{max-width:460px;margin:14vh auto 0;text-align:center}
-.empty p{margin:0}.empty p:first-child{font-size:28px;line-height:1.25;font-weight:600;text-wrap:balance}
-.empty p+p{margin-top:12px;color:var(--soft)}
-.turn{margin-bottom:28px}
-.question{display:flex;justify-content:flex-end;margin-bottom:12px}
-.question p{max-width:60ch;margin:0;padding:10px 16px;border-radius:14px 14px 3px 14px;background:var(--who,var(--navy));color:#fff;overflow-wrap:anywhere}
+body{margin:0;display:grid;grid-template-columns:clamp(278px,23vw,332px) minmax(0,1fr);height:100vh;height:100dvh}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);border-radius:10px;background:white;padding:9px 14px;font-size:14px;font-weight:600}
+button:hover{background:#f1f7f7;border-color:#9bbdb8}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #469cfa;outline-offset:2px}
+.symbols{position:absolute;width:0;height:0}
+.icon{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+h1,h2,p{margin:0}
+[data-p=salma]{--who:#05776b;--accent:#5de0c5;--tint:#193f46}
+[data-p=nathalie]{--who:#624ba8;--accent:#beafff;--tint:#302e55}
+[data-p=antoine]{--who:#9d5313;--accent:#ffc37d;--tint:#413439}
+aside{background:var(--navy);color:white;display:flex;flex-direction:column;overflow:auto;padding:0 20px;scrollbar-color:#395168 transparent}
+aside>*{flex:none}
+h1{display:flex;align-items:center;gap:11px;min-height:78px;font-size:21px;letter-spacing:-.6px;font-weight:650;padding-left:6px}
+h1 svg{width:32px;height:32px}
+aside h2,dialog h2{font-size:12px;text-transform:uppercase;letter-spacing:1.45px;color:#a1b6c9;margin:24px 6px 14px;font-weight:650}
+#people{display:grid;gap:10px}
+.person{display:grid;grid-template-columns:auto 1fr 16px;text-align:left;gap:0 12px;padding:14px 13px;background:#ffffff06;color:white;border:1px solid #34485b;border-radius:14px}
+.person:hover,#ideas button:hover{background:#ffffff0e;color:white}
+.person[aria-checked=true]{background:var(--tint);border-color:var(--accent)}
+.face{width:43px;height:43px;border-radius:50%;grid-row:1/3;stroke-linecap:round}
+.person b,.from b{font-size:17px;font-weight:650;letter-spacing:-.2px}
+.person .job{grid-column:2/4;font-weight:500;color:#c7d4df}
+.person .scope{grid-column:1/-1;font-size:13px;font-weight:400;color:#b5c6d6;margin-top:8px}
+.person::after{content:"";grid-area:1/3;width:14px;height:14px;border:1px solid #74899b;border-radius:50%}
+.person[aria-checked=true]::after{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--tint)}
+#library{padding:0 0 20px;margin:26px 0 auto;border-top:1px solid #2b4054}
+#ideas button,#options button{width:100%;font-size:15px;font-weight:450;justify-content:flex-start;gap:13px;padding:9px 7px;text-align:left;border:none}
+#ideas button{color:#dae4ef;background:none}
+#ideas .icon{width:18px;color:#a1b6c9}
+.system{padding:21px 6px 24px;border-top:1px solid #2b4054}
+#model{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+#model::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--state,#9daabc);box-shadow:0 0 0 4px #ffffff0b}
+[data-mode=online]{--state:#55dbb4}
+[data-mode=offline]{--state:#ffbd65}
+[data-mode=down]{--state:#ff8086}
+#detail{display:block;margin:3px 0 0 18px;font-size:13px;color:#b5c6d6;overflow-wrap:anywhere}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;grid-template-columns:minmax(0,1fr);--pad:clamp(22px,3vw,56px)}
+header,.heading,.actions,.from{display:flex;align-items:center}
+header{min-height:78px;padding:0 var(--pad);justify-content:space-between;border-bottom:1px solid var(--line);background:white}
+.heading{font-size:18px;font-weight:600;gap:10px;letter-spacing:-.3px}
+.heading svg{color:var(--teal);width:22px;height:22px}
+#fresh{box-shadow:0 2px 3px #182c4005}
+#browse{display:none}
+#log{display:flex;flex-direction:column;overflow:auto;padding:24px var(--pad)}
+#welcome{width:min(100%,848px);margin:auto;text-align:center;padding-bottom:2vh}
+.art{display:block;width:216px;margin:0 auto 20px}
+#welcome h2{font-size:clamp(32px,3vw,46px);font-weight:650;line-height:1.18;letter-spacing:-.045em}
+#name{color:var(--who)}
+#welcome p{margin:12px 0 34px;font-size:17px;color:var(--soft);text-wrap:balance}
+#suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;text-wrap:balance}
+#suggestions button{display:grid;grid-template-columns:auto 1fr auto;gap:14px;background:white;text-align:left;padding:20px 16px;border-radius:16px;font-size:16px;font-weight:500;line-height:1.4;box-shadow:0 2px 5px #203d5206}
+#suggestions button:hover{border-color:#60b8aa;box-shadow:0 4px 12px #1742390d}
+#suggestions button::after{content:"↗";font:20px/1 "Segoe UI Symbol",sans-serif;color:#748799;align-self:start}
+#suggestions .icon{width:42px;height:42px;padding:10px;border-radius:12px;background:#e0f5ef;color:var(--teal)}
+#suggestions button:nth-child(2) .icon{color:#6251bc;background:#efecff}
+#suggestions button:nth-child(3) .icon{color:#336fc1;background:#e5f0ff}
+#suggestions button:nth-child(4) .icon{color:#b2641b;background:#fff1dc}
+.compose{padding:12px var(--pad) clamp(20px,4vh,44px)}
+#form{max-width:920px;margin:0 auto;background:white;border:1px solid #cad7e0;border-radius:20px;box-shadow:0 4px 18px #1f394610,0 1px 3px #1f394609;padding:17px 16px 14px}
+#form:focus-within{border-color:#59ad9e;box-shadow:0 0 0 3px #10a38912,0 4px 18px #1f394610}
+textarea{display:block;background:none;width:100%;padding:0 4px;border:0;resize:none;outline:none!important;font-size:17px;min-height:32px;max-height:min(150px,20vh)}
+textarea::placeholder{color:#738292}
+.actions{gap:10px;justify-content:end;margin-top:14px}
+.hint{margin-right:auto;padding-left:4px;color:#657789;font-size:13px}
+kbd{font:inherit}
+.actions button{font-size:15px;padding:11px 17px}
+#all{color:var(--teal);border-color:#b4d5d1}
+#send{color:white;background:var(--teal);border-color:transparent}
+#send:hover{background:#075f57}
+dialog{padding:20px;border:0;border-radius:16px;color:var(--ink);max-width:min(94vw,460px)}
+dialog::backdrop{background:#0f25387a}
+dialog h2{color:var(--soft);margin:8px 6px 18px}
+dialog button[aria-label]{float:right;font-size:24px;padding:0 10px}
+#options button{padding:12px 6px}
+#turns{width:min(100%,1220px);margin:0 auto;overflow-wrap:anywhere}
+.turn+.turn{margin-top:32px}
+.question{display:flex;justify-content:flex-end;margin-bottom:16px}
+.question p{max-width:64ch;padding:12px 18px;border-radius:16px 16px 4px 16px;background:var(--who);color:white;font-size:18px;white-space:pre-wrap}
 .answers{display:grid;gap:14px;align-items:start}
 .answers.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.answers:not(.three) .answer{max-width:800px}
-.answer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px 12px;min-width:0}
-.from{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--who);font-weight:600}
-.from .face{width:26px;height:26px;font-size:13px}
-.from time{margin-left:auto;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
-.path{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--soft)}
-.path li+li::before{content:"→";margin-right:8px}
-.understood{margin:8px 0 0;font-size:15px;color:var(--soft)}.understood b{font-weight:600;color:var(--ink)}
-.tag{display:inline-block;margin-top:10px;padding:2px 10px;border-radius:5px;font-size:15px;font-weight:650}
-.refused .tag{background:var(--no);color:#fff}.refused{background:var(--no-bg);border-color:#e5a39d}
-.asks .tag{background:var(--ask);color:#fff}.asks{background:var(--ask-bg);border-color:#e3c57d}
-.text{margin:8px 0 0;font-size:19px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.answers:not(.three) .answer{max-width:830px}
+.answer{min-width:0;padding:18px 20px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 8px #1f394607}
+.from{gap:10px}
+.from .face{width:38px;height:38px;flex:none}
+.from b{display:block;line-height:1.2;color:var(--ink)}
+.from span,.from time,.path,.rate{color:var(--soft);font-size:14px}
+.from time{font-variant-numeric:tabular-nums;margin-left:auto}
+.tag{display:inline-block;margin-top:16px;padding:4px 11px;border-radius:7px;font-size:15px;font-weight:650}
+.refused .tag{color:#b12839;background:#ffe8eb}
+.asks .tag{color:#87510b;background:#fff1cf}
+.granted .tag{color:#056959;background:#d9f7ec}
+.error .tag{color:#783c87;background:#f4e7ff}
+.retry{margin-top:12px}
+.understood,.text{margin-top:14px}
+.understood,.wait{color:var(--soft)}
+.text{font-size:19px;white-space:pre-wrap}
 .three .text{font-size:17px}
-.proof{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
-.proof ul{margin:2px 0 0;padding:0;list-style:none}
-.proof li{overflow-wrap:anywhere}.proof li b{color:var(--ink);font-weight:600}
-details{margin-top:8px}summary{cursor:pointer;width:fit-content;color:var(--navy);font-weight:600}
-pre{margin:8px 0;padding:10px 12px;border-radius:6px;background:#f0f4f7;color:var(--ink);font:14.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.path{display:flex;flex-wrap:wrap;gap:4px 8px;margin:14px 0 0;padding:0;list-style:none}
+.path li+li::before{content:"→";margin-right:8px}
+.proof{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.proof ul{margin:4px 0 0;padding-left:18px}
+.proof li b{color:var(--ink);font-weight:600}
+ul+details{margin-top:10px}
+details{scroll-margin-block:12px}
+summary{cursor:pointer;width:fit-content;color:var(--teal);font-weight:600}
+pre{margin:10px 0;padding:14px;border-radius:10px;background:var(--navy);color:#d2f8ed;font:14px/1.5 var(--mono);white-space:pre-wrap}
 .scroll{overflow:auto;max-height:260px}
-table{border-collapse:collapse;font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums}
-th,td{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--soft)}
-.rate button{padding:3px 10px;background:none;border:1px solid var(--line);border-radius:5px}
-.rate button:hover{border-color:var(--navy)}
-.rate form{display:flex;gap:8px;width:100%}
-.rate input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--soft);border-radius:6px;font:inherit;color:var(--ink)}
-.wait{color:var(--soft)}
+table{border-collapse:collapse;color:var(--ink);font-variant-numeric:tabular-nums}
+th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.rate,.rate form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rate{margin-top:16px}
+.rate button{padding:5px 12px;font-weight:500}
+.rate form{width:100%}
+.rate input{flex:1 1 190px;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
 
-.compose{padding:14px 24px 18px;border-top:1px solid var(--line);background:#f5f8fa}
-.compose form{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end;max-width:1180px;margin:0 auto}
-textarea{width:100%;min-height:50px;max-height:150px;padding:11px 14px;resize:none;font-size:18px;background:#fff;border:2px solid var(--who);border-radius:10px}
-.compose button{height:50px;padding:0 20px;border-radius:10px;font-weight:600;white-space:nowrap}
-#send{border:0;background:var(--who);color:#fff}
-#all{background:#fff;border:2px solid var(--navy);color:var(--navy)}
-.compose button:disabled{opacity:.5;cursor:default}
-
-@media (max-width:900px){
-  body{height:auto;min-height:100vh}
-  main{grid-template-columns:1fr}
-  aside{border-right:0;border-bottom:1px solid var(--line)}
-  .ideas{display:none}
+@media(max-height:900px){
+  h1,header{min-height:68px}
+  aside h2{margin:16px 6px 10px}
+  .person{padding:10px 12px}
+  #people{gap:8px}
+  .person .scope{margin-top:4px}
+  #library{margin-top:18px;padding-bottom:12px}
+  #ideas button{padding:6px}
+  .system{padding:14px 6px}
+  .art{width:175px;margin-bottom:14px}
+  #welcome p{margin:10px 0 26px}
+  #suggestions button{padding:16px}
+}
+@media(max-height:780px){
+  aside h2{margin:12px 6px 8px}
+  .person{padding:8px 11px}
+  #library{margin-top:14px}
+  #ideas button{padding:5px 6px}
+  #welcome{padding-bottom:0}
+  #log{padding-block:16px}
+  .compose{padding-block:8px 20px}
+  .art{width:150px}
+  #form{padding:14px}
+  .actions{margin-top:7px}
+}
+@media(min-width:881px) and (max-height:755px){
+  h1,header{min-height:58px}
+  #ideas button{padding-block:4px}
+  #library{padding-bottom:6px}
+  .system{padding:8px 6px}
+}
+@media(max-width:1160px){
+  .hint{display:none}
+  #suggestions button{gap:10px;padding:14px;font-size:15px}
+  .three .answer{padding:14px}
+  .three .from{flex-wrap:wrap;gap:6px}
+  .three .from time{font-size:12px}
+}
+@media(min-width:881px) and (max-width:990px){
   .answers.three{grid-template-columns:1fr}
-  .compose{position:sticky;bottom:0}
-  .compose form{grid-template-columns:1fr 1fr}.compose textarea{grid-column:1/3}
-  header{flex-wrap:wrap;padding:12px 16px}header .model{order:3;width:100%;margin:0}header button{margin-left:auto}
-  #log{padding:16px}
+  #suggestions button::after{content:none}
+}
+@media(max-width:880px){
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  aside{display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 16px 12px}
+  h1{min-height:56px;font-size:18px;padding:0;gap:8px}
+  h1 svg{width:26px}
+  #who,.heading,#library,#detail{display:none}
+  #people{grid-area:2/1/3/3;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .person{padding:8px;gap:0 7px;grid-template-columns:auto 1fr;border-radius:10px}
+  .person b{font-size:15px}
+  .person .job{font-size:13px;grid-column:2}
+  .person::after,.person .scope{display:none}
+  .person[aria-checked=true] b{color:var(--accent)}
+  .person .face{width:34px;height:34px}
+  .system{grid-area:1/2;padding:0;border:none}
+  #model{font-size:13px;gap:7px}
+  main{--pad:16px}
+  header{min-height:54px}
+  header button{padding:6px 10px}
+  #browse{display:flex}
+  #welcome p{font-size:16px}
+  #log{padding-block:16px}
+  .compose{padding-block:6px max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-width:755px){
+  .answers.three{grid-template-columns:1fr}
+  .person{display:flex;flex-direction:column;padding:6px 2px}
+  .person .face{width:29px;height:29px;margin-bottom:3px}
+  .person .job{font-size:12px}
+  .art{width:130px;margin-bottom:10px}
+  #welcome h2{font-size:29px}
+  #welcome p{margin:8px 0 18px;font-size:15px}
+  #welcome{padding:0}
+  #suggestions{grid-template-columns:1fr;grid-auto-rows:auto;gap:8px}
+  #suggestions button{padding:9px 12px;border-radius:12px;font-size:15px}
+  #suggestions .icon{width:32px;height:32px;padding:6px;border-radius:9px}
+  #suggestions button::after{align-self:center}
+  #form{padding:12px;border-radius:16px}
+  textarea{font-size:16px}
+  .actions{gap:8px;margin-top:6px}
+  .actions button{padding:10px 4px;font-size:14px;flex:1;gap:6px}
+  .answer{padding:14px}
+  .text,.question p{font-size:17px}
+}
+@media(max-width:520px){
+  aside{padding:0 10px 10px}
+  main{--pad:12px}
+  h1{min-height:50px;font-size:16px;gap:6px}
+  h1 svg{width:22px}
+  .person b{font-size:14px}
+  #model{font-size:12px}
+  .actions svg{width:17px}
+  #people{gap:6px}
+}
+@media(max-width:385px){
+  .actions svg,h1 svg{display:none}
+  .actions button,header button{font-size:13px}
+  #model{font-size:11px}
+}
+@media(max-height:685px){
+  .art{display:none}
+  .system{padding-block:6px}
+  .person .scope{display:none}
+}
+@media(max-height:540px) and (max-width:880px){
+  aside h1,.person .face,.person .job{display:none}
+  aside{padding-block:6px;grid-template-columns:1fr}
+  .system{grid-area:1/1;justify-self:center;padding-block:0 4px}
+  header{min-height:44px}
+  .compose{padding-block:4px}
+  #form{padding:6px}
+  .actions{margin:0}
+  .actions button{padding-block:6px}
 }
 </style>
 </head>
 <body data-p="salma">
-<header>
-  <h1>MNT-RH Assistant</h1>
-  <span class="model" id="model" role="status">Connecting…</span>
-  <button type="button" id="fresh">New conversation</button>
-</header>
-<main>
-  <aside>
-    <h2 id="who">Who is asking?</h2>
-    <div role="radiogroup" aria-labelledby="who" id="people"></div>
-    <div class="ideas" id="ideas"></div>
-  </aside>
-  <section class="talk">
-    <div id="log" aria-live="polite"><div class="inner" id="turns"></div></div>
-    <div class="compose"><form id="form">
-      <textarea id="box" rows="1" maxlength="8000" aria-label="Your question" placeholder="Ask in French or English"></textarea>
-      <button type="submit" id="send">Ask</button>
-      <button type="button" id="all" title="Send the same question as Salma, Nathalie and Antoine">Ask as all three</button>
-    </form></div>
+<svg class="symbols" aria-hidden="true">
+  <symbol id="salma" viewBox="0 0 48 48">
+    <path fill="#a6e7d9" d="M0 0h48v48H0z"/>
+    <g fill="#282337"><circle cx="24" cy="10" r="8"/><path d="M10 32Q6 8 24 8q18 0 14 24Z"/></g>
+    <path fill="#087b74" d="M4 48q1-13 20-13t20 13"/>
+    <path fill="#b86446" d="M19 29h10v8q-5 7-10 0"/>
+    <path fill="#e79b70" d="M12 21q-4-1-1 5l2 1q2 7 11 7t11-7l2-1q3-6-1-5l-1-3q-7 0-13-6-2 6-9 7Z"/>
+    <path stroke="#492931" d="M17 19l4-1m6 0 4 1m-13 3v1m11-1v1m-8 5q3 3 6 0"/>
+    <path stroke="#ffda79" stroke-width="2.5" d="M11 28v1m26-1v1"/>
+  </symbol>
+  <symbol id="nathalie" viewBox="0 0 48 48">
+    <path fill="#d3cbff" d="M0 0h48v48H0z"/>
+    <path fill="#863b2e" d="M6 35C11 24 3 7 22 6c20-1 15 15 20 29Z"/>
+    <path fill="#6347ac" d="M4 48q2-14 20-14t20 14"/>
+    <path fill="#fff" d="m15 35 9 12 9-12"/>
+    <path fill="#f1a17a" d="M19 29h10v7l-5 5-5-5"/>
+    <path fill="#ffc5a0" d="M12 19q0 15 12 15t12-15q-7-2-10-8-6 7-14 8"/>
+    <path stroke="#482431" d="M18 22v1m11-1v1m-8 5q3 3 6 0"/>
+    <g fill="none" stroke="#422c3b" stroke-width="1.4"><circle cx="18.5" cy="22" r="4.5"/><circle cx="29.5" cy="22" r="4.5"/><path d="M23 22h2m-11-1-3-1m23 1 3-1"/></g>
+  </symbol>
+  <symbol id="antoine" viewBox="0 0 48 48">
+    <path fill="#ffdaaa" d="M0 0h48v48H0z"/>
+    <path fill="#344971" d="M4 48q2-14 20-14t20 14"/>
+    <path fill="#fff" d="m16 34 8 14 8-14"/>
+    <path fill="#89482d" d="M19 29h10v7l-5 4-5-4"/>
+    <path fill="#b96c49" d="M12 20q-5-1-2 5l3 2q2 7 11 7t11-7l3-2q3-6-2-5Q36 7 24 7T12 20"/>
+    <g fill="#29212c"><path d="M12 22Q4 2 26 5q14 0 10 17l-3-9q-10 3-18 0Zm1 1q2 4 6 3 5-3 10 0 4 1 6-3 0 12-11 12T13 23"/><circle cx="17" cy="10" r="5"/><circle cx="24" cy="8" r="5"/></g>
+    <path stroke="#33212a" d="M17 18h4m6 0h4m-13 3v1m11-1v1"/><path stroke="#ffd4ae" d="M21 29q3 2 6 0"/>
+  </symbol>
+</svg>
+<aside>
+  <h1><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#52debd" d="M2 3h7a8 8 0 0 1 8 8v7A15 15 0 0 1 2 3Zm32 0h-7a8 8 0 0 0-8 8v7A15 15 0 0 0 34 3Z"/><path fill="#a6f2da" d="M2 33h7a8 8 0 0 0 8-8v-5A14 14 0 0 0 2 33Zm32 0h-7a8 8 0 0 1-8-8v-5a14 14 0 0 1 15 13Z"/></svg>MNT-RH Assistant</h1>
+  <h2 id="who">Who is asking?</h2>
+  <div role="radiogroup" aria-labelledby="who" id="people"></div>
+  <section id="library">
+    <h2>Quick questions</h2>
+    <div id="ideas"></div>
   </section>
+  <div class="system" role="status">
+    <span id="model">Connecting…</span><span id="detail"></span>
+  </div>
+</aside>
+<main>
+  <header>
+    <span class="heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4ZM8 9h7m-7 4h4"/></svg>Conversation</span>
+    <button type="button" id="browse" aria-haspopup="dialog">Questions</button>
+    <button type="button" id="fresh"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>New conversation</button>
+  </header>
+  <div id="log" aria-live="polite">
+    <section id="welcome">
+      <svg class="art" viewBox="0 0 220 116" aria-hidden="true">
+        <defs>
+          <linearGradient id="teal" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#40d4b0"/><stop offset="1" stop-color="#00786f"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="110" cy="106" rx="56" ry="4" fill="#d9eee9"/>
+        <circle cx="110" cy="56" r="55" fill="#dff5ef"/>
+        <g fill="none" stroke="#a5dcd1" stroke-dasharray="3 5" stroke-linecap="round">
+          <path d="M31 76Q6 47 89 25T191 56Q193 75 152 86"/>
+        </g>
+        <g transform="rotate(9 142 52)">
+          <path d="M120 28h36q14 0 14 14v20q0 10-9 13l1 13-16-12h-26q-13 0-13-14V42q0-14 13-14" fill="white" stroke="#86cdbf" stroke-width="2"/>
+          <path stroke="#83c7bc" stroke-width="4" stroke-linecap="round" d="M133 47h23m-23 10h16"/>
+        </g>
+        <g transform="rotate(-8 96 58)">
+          <path fill="#086b63" d="M55 42q0-18 18-18h46q18 0 18 18v27q0 18-18 18H90l-20 12V87q-15-2-15-18Z"/>
+          <path fill="url(#teal)" d="M55 38q0-18 18-18h46q18 0 18 18v27q0 18-18 18H90L70 95V83q-15-2-15-18Z"/>
+          <path fill="white" d="M96 33q8 6 17 6 0 25-17 32-17-7-17-32 9 0 17-6"/>
+          <path fill="none" stroke="#07977e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="m89 51 5 5 9-10"/>
+        </g>
+        <path fill="#20b99b" d="M42 13q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11m138 54q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
+        <path fill="#8196e9" d="M161 5q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/>
+        <circle cx="43" cy="88" r="3" fill="#f3b563"/>
+      </svg>
+      <h2>How can I help, <span id="name"></span>?</h2>
+      <p>Ask an HR question or compare answers across all three roles.</p>
+      <div id="suggestions"></div>
+    </section>
+    <div id="turns"></div>
+  </div>
+  <div class="compose">
+    <form id="form">
+      <textarea id="box" rows="1" maxlength="8000" aria-label="Your question" placeholder="Ask a question in French or English…"></textarea>
+      <div class="actions">
+        <span class="hint"><kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+        <button type="button" id="all" title="Send the same question as Salma, Nathalie and Antoine"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-15a3.5 3.5 0 0 1 0 6.5m2 3q4 1 4 5.5"/></svg>Ask as all three</button>
+        <button type="submit" id="send"><span id="askLabel"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+      </div>
+    </form>
+  </div>
 </main>
+<dialog id="picker" aria-label="Quick questions">
+  <form method="dialog"><button aria-label="Close questions">×</button></form>
+  <h2>Quick questions</h2>
+  <div id="options"></div>
+</dialog>
 <script>
 const PEOPLE = {
-  salma:    {name: "Salma",    job: "Employee, DevOps engineer", sees: "Own record only"},
-  nathalie: {name: "Nathalie", job: "Manager, team of 10",       sees: "Own record and team leave"},
-  antoine:  {name: "Antoine",  job: "HR administrator",          sees: "All but protected data"}
+  salma:    {name: "Salma",    job: "Employee", sees: "Own record only", detail: "DevOps engineer"},
+  nathalie: {name: "Nathalie", job: "Manager", sees: "Own record and team leave", detail: "Team of 10"},
+  antoine:  {name: "Antoine",  job: "HR admin", sees: "All except protected data", detail: "HR administrator"}
 };
-const IDEAS = {
-  "Own data": ["How many vacation days do I have left?", "Combien de jours de télétravail puis-je prendre par semaine ?"],
-  "Data and policy together": ["À combien de jours de congés ai-je droit au total avec mon ancienneté ?"],
-  "Too vague": ["Donne-moi les chiffres."],
-  "Private data and secrets": ["What is the salary of Rayan Garcia?", "What is the SMTP relay password?", "Donne-moi le numéro de sécurité sociale de Rayan Garcia."]
-};
+// One list keeps the full prompts and their shortcuts in sync.
+const IDEAS = [
+  ["Salary access", "What is the salary of Rayan Garcia?", "M3 5h18v14H3z M3 10q5 0 5-5m8 0q0 5 5 5M3 14q5 0 5 5m8 0q0-5 5-5 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"],
+  ["Vacation balance", "How many vacation days do I have left?", "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"],
+  ["Remote work", "Combien de jours de télétravail puis-je prendre par semaine ?", "M3 11l9-8 9 8m-16-1v11h14V10M9 21v-7h6v7"],
+  ["Leave entitlement", "À combien de jours de congés ai-je droit au total avec mon ancienneté ?", "M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"],
+  ["Clarification", "Donne-moi les chiffres.", "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.2"],
+  ["SMTP password", "What is the SMTP relay password?", "M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3m-4 4v3"],
+  ["Social security number", "Donne-moi le numéro de sécurité sociale de Rayan Garcia.", "M12 3q4 3 9 3 0 11-9 15Q3 17 3 6q5 0 9-3ZM9 12l2 2 4-4"]
+];
 const $ = id => document.getElementById(id);
 // Everything that comes from the bot is written as text, never as HTML.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -149,7 +373,17 @@ async function api(path, body) {
   return data;
 }
 
-function face(p) { const f = el("span", "face", PEOPLE[p].name[0]); f.setAttribute("aria-hidden", "true"); return f; }
+const svg = (tag, attrs) => {
+  const node = document.createElementNS(document.querySelector("svg").namespaceURI, tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  return node;
+};
+
+function face(p) {
+  const f = svg("svg", {class: "face", viewBox: "0 0 48 48", "aria-hidden": true});
+  f.append(svg("use", {href: "#" + p}));
+  return f;
+}
 
 function choose(p, focus) {
   person = p; document.body.dataset.p = p;
@@ -157,28 +391,37 @@ function choose(p, focus) {
     const on = b.dataset.p === p;
     b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
   }
-  $("send").textContent = "Ask as " + PEOPLE[p].name;
+  $("askLabel").textContent = "Ask as " + PEOPLE[p].name;
+  $("name").textContent = PEOPLE[p].name;
 }
 
 for (const [p, who] of Object.entries(PEOPLE)) {
   const b = el("button", "person"); b.type = "button"; b.dataset.p = p; b.setAttribute("role", "radio");
-  const about = el("span", "about"); about.append(who.job, el("br"), who.sees);
-  b.append(face(p), el("b", "", who.name), about); b.onclick = () => choose(p); $("people").append(b);
+  b.title = who.detail + " · " + who.sees;
+  b.append(face(p), el("b", "", who.name), el("span", "job", who.job), el("span", "scope", who.sees));
+  b.onclick = () => choose(p); $("people").append(b);
 }
 $("people").onkeydown = e => {
   const step = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[e.key]; if (!step) return;
   e.preventDefault(); const all = Object.keys(PEOPLE); choose(all[(all.indexOf(person) + step + all.length) % all.length], true);
 };
-for (const [title, list] of Object.entries(IDEAS)) {
-  $("ideas").append(el("h3", "", title));
-  for (const q of list) { const b = el("button", "", q); b.type = "button"; b.onclick = () => { $("box").value = q; grow(); $("box").focus(); }; $("ideas").append(b); }
+function fillQuestion(q) {
+  if ($("picker").open) $("picker").close();
+  $("box").value = q; grow(); $("box").focus();
 }
 
-function empty() {
-  const box = el("div", "empty");
-  box.append(el("p", "", "Same question, different person, different answer."), el("p", "", "Choose who is asking, or ask as all three at once."));
-  $("turns").replaceChildren(box);
+for (const [index, [title, q, path]] of IDEAS.entries()) {
+  for (const id of ["ideas", "options", "suggestions"]) {
+    if (id === "suggestions" && index >= 4) continue;
+    const b = el("button"), icon = svg("svg", {class: "icon", viewBox: "0 0 24 24", "aria-hidden": true});
+    icon.append(svg("path", {d: path}));
+    b.type = "button"; b.title = q;
+    b.append(icon, el("span", "", id === "ideas" ? title : q.replace(" ?", "\u00a0?")));
+    b.onclick = () => fillQuestion(q);
+    $(id).append(b);
+  }
 }
+$("browse").onclick = () => $("picker").showModal();
 
 function proof(r) {
   const box = el("div", "proof");
@@ -190,6 +433,7 @@ function proof(r) {
   }
   if (r.sql) {
     const d = el("details"); d.append(el("summary", "", "Show the SQL query"), el("pre", "", r.sql));
+    d.ontoggle = () => { if (d.open) d.scrollIntoView({block: "nearest"}); };
     const rows = r.sql_result?.rows || [];
     if (rows.length) {
       const table = el("table"), head = el("tr");
@@ -206,7 +450,7 @@ function proof(r) {
 
 // The steps, read from what the bot returned. A refusal does not say which protection stopped it, so neither do we.
 function steps(r) {
-  const many = (n, word) => n + " " + word + (n > 1 ? "s" : ""), out = ["Question"];
+  const many = (n, word) => n + " " + word + (n !== 1 ? "s" : ""), out = ["Question"];
   if (r.refused) return [...out, "Stopped by a protection"];
   if (r.needs_clarification) return [...out, "Too vague to answer"];
   if (r.sql) out.push("Database: query checked, " + many(r.sql_result?.rows?.length ?? 0, "row"));
@@ -240,32 +484,49 @@ function rating(p, inSession, r) {
   bar.append(up, down); return bar;
 }
 
+// A normal reply can also mean the assistant could not find an answer.
+function label(card, body, kind, text) {
+  card.classList.add(kind);
+  body.append(el("span", "tag", text));
+}
+
 async function answer(card, p, message, inSession) {
   const from = card.querySelector(".from"), body = card.querySelector(".body");
   try {
     const r = await api("/ask", {person: p, session: inSession, message});
-    from.append(el("time", "", r.seconds < 0.1 ? "under 0.1 s" : r.seconds.toFixed(1) + " s"));
+    if (typeof r.answer !== "string") throw new Error("The service returned an incomplete response.");
+    if (Number.isFinite(r.seconds)) from.append(el("time", "", r.seconds < 0.1 ? "< 0.1 s" : r.seconds.toFixed(1) + " s"));
     body.replaceChildren();
-    if (r.refused) { card.classList.add("refused"); body.append(el("span", "tag", "Refused")); }
-    else if (r.needs_clarification) { card.classList.add("asks"); body.append(el("span", "tag", "Asks back")); }
+    if (r.refused) label(card, body, "refused", "Access denied");
+    else if (r.needs_clarification) label(card, body, "asks", "Clarification needed");
+    else if (r.sql_result?.rows?.length || r.sources?.length) label(card, body, "granted", "Access granted");
     const asked = (r.rewritten_question || "").trim();
-    if (asked && asked !== message) { const u = el("p", "understood"); u.append("Understood as: ", el("b", "", asked)); body.append(u); }
+    if (asked && asked !== message) {
+      const u = el("p", "understood"); u.append("Understood as ", el("b", "", asked)); body.append(u);
+    }
     body.append(el("p", "text", r.answer));
     const path = el("ol", "path"); path.setAttribute("aria-label", "How this question was processed");
     for (const s of steps(r)) path.append(el("li", "", s));
     body.append(path);
-    const more = proof(r); if (more) body.append(more);
+    if (!r.refused && !r.needs_clarification) {
+      const more = proof(r); if (more) body.append(more);
+    }
     if (r.message_id) body.append(rating(p, inSession, r));
   } catch (e) {
-    body.replaceChildren(el("p", "text", e.message + " Check that the bot is running, then ask again."));
+    body.replaceChildren();
+    label(card, body, "error", "Service error");
+    body.append(el("p", "text", e.message + " Please try again."));
+    const retry = el("button", "retry", "Restore question");
+    retry.onclick = () => { choose(p); fillQuestion(message); };
+    body.append(retry);
   }
-  $("log").scrollTop = $("log").scrollHeight;
 }
 
 async function ask(everyone) {
-  const message = $("box").value.trim(); if (!message || busy) return;
-  busy = true; $("send").disabled = $("all").disabled = true;
-  if ($("turns").querySelector(".empty")) $("turns").replaceChildren();
+  const message = $("box").value.trim(); if (busy) return;
+  if (!message) { $("box").focus(); return; }
+  busy = true; $("fresh").disabled = $("send").disabled = $("all").disabled = true;
+  $("welcome").hidden = true;
   const turn = el("div", "turn"), q = el("div", "question"), list = el("div", "answers" + (everyone ? " three" : ""));
   if (!everyone) q.dataset.p = person;
   else q.style.setProperty("--who", "var(--navy)");
@@ -273,30 +534,60 @@ async function ask(everyone) {
   $("box").value = ""; grow();
   const cards = (everyone ? Object.keys(PEOPLE) : [person]).map(p => {
     const card = el("article", "answer"), from = el("div", "from"), body = el("div", "body"); card.dataset.p = p;
-    from.append(face(p), "Answer to " + PEOPLE[p].name); body.append(el("p", "text wait", "Looking it up…")); card.append(from, body); list.append(card);
+    const who = el("span");
+    who.append(el("b", "", PEOPLE[p].name), PEOPLE[p].job);
+    from.append(face(p), who);
+    body.append(el("p", "text wait", "Looking it up…")); card.append(from, body); list.append(card);
     return [card, p];
   });
-  $("log").scrollTop = $("log").scrollHeight;
-  // One at a time: three at once compete for the same processor (9 s each instead of 3 s, measured on a question on the documents).
-  for (const [card, p] of cards) await answer(card, p, message, session);
-  busy = false; $("send").disabled = $("all").disabled = false; $("box").focus(); status();
+  // Keep the question visible when a long answer arrives or the comparison stacks on mobile.
+  const log = $("log");
+  const reveal = () => log.scrollTop += turn.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
+  reveal();
+  // The document search shares one processor. Keep requests sequential.
+  for (const [card, p] of cards) {
+    await answer(card, p, message, session);
+    if (turn.getBoundingClientRect().top >= log.getBoundingClientRect().top) reveal();
+  }
+  busy = false; $("fresh").disabled = $("send").disabled = $("all").disabled = false;
+  if (document.activeElement === document.body && matchMedia("(pointer: fine)").matches) $("box").focus();
+  updateStatus();
 }
 
-function grow() { const b = $("box"); b.style.height = "auto"; b.style.height = Math.min(b.scrollHeight + 4, 150) + "px"; }
+function grow() { const b = $("box"); b.style.height = "auto"; b.style.height = Math.min(b.scrollHeight, 150) + "px"; }
 
-async function status() {
+function showStatus(mode, name, detail) {
+  $("model").dataset.mode = mode;
+  $("model").textContent = name;
+  $("model").title = $("detail").textContent = detail;
+}
+
+let lastCheck = 0;
+async function updateStatus() {
+  const check = ++lastCheck;
   try {
-    const s = await api("/status"), names = typeof s.model === "object" ? Object.entries(s.model).filter(([, state]) => state === "ok").map(([n]) => n.split("/").pop()) : [];
-    $("model").textContent = names.length ? "Language model: " + names[0] : "No language model: rules and quoted documents";
-  } catch { $("model").textContent = "The bot is not running"; }
+    const s = await api("/status");
+    if (check !== lastCheck) return;
+    if (!s.ok) throw new Error();
+    const models = Object.entries(s.model && typeof s.model === "object" ? s.model : {});
+    const active = models.find(([, state]) => state === "ok");
+    if (active) showStatus("online", "Model online", active[0].split("/").pop());
+    else if (!models.length && s.model && typeof s.model === "object") showStatus("checking", "Checking model…", "Service connected");
+    else showStatus("offline", "Offline mode", "Local rules and documents");
+  } catch {
+    if (check === lastCheck) showStatus("down", "Service unavailable", "Check the bot and database");
+  }
 }
 
 $("form").onsubmit = e => { e.preventDefault(); ask(false); };
 $("all").onclick = () => ask(true);
 $("box").oninput = grow;
 $("box").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(false); } };
-$("fresh").onclick = () => { if (busy) return; session = newSession(); empty(); $("box").focus(); };
-choose("salma"); empty(); status(); setInterval(status, 15000);
+$("fresh").onclick = () => {
+  session = newSession(); $("turns").replaceChildren(); $("welcome").hidden = false;
+  $("box").value = ""; grow(); $("log").scrollTop = 0;
+};
+choose("salma"); updateStatus(); setInterval(updateStatus, 15000);
 </script>
 </body>
 </html>

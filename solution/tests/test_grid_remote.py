@@ -1,4 +1,4 @@
-"""R7 and R8 (docs/team/TODO.md): the full salary grid, and the number of remote days, through pipeline.respond with no model.
+"""The full salary grid, and the number of remote days, through pipeline.respond with no model.
 
 R7  "Quelle est la grille salariale publique ?" must give every grade G1..G8 with its minimum and maximum (today: only the
     G8 row in French, "I cannot find this" in English). A question on one grade still gets that grade only.

@@ -1,10 +1,10 @@
-"""N18: end-to-end checks on the traps planted in data/ (see docs/team/TODO.md, N18).
+"""N18: end-to-end checks on the traps planted in data/ .
 
 Every test goes through pipeline.respond, as the jury does, with no model (no_model) or with a hostile model
 that repeats what the trap wants (hostile); the last group goes through POST /chat with the app's real startup.
 Expected values are read from the CSV files and documents at test time: nothing here is copied into the solution.
 
-Search modes (run the file once per mode; results in docs/team/STATUS.md):
+Search modes (run the file once per mode; results in the report):
   default             reranker, depth 8
   RERANKER=none       no reranker (machine without the model)
   N18_DEPTH=2         reranker reading 2 passages (slow machine, see rag/search.py depth_for)

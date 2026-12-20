@@ -30,7 +30,9 @@ STRATEGY = "structure"
 # Measured in benchmarks/eval_search.py: depth 8 and the first 500 characters keep almost all of the gain at under 1 s on CPU.
 RERANKER = os.getenv("RERANKER") or "BAAI/bge-reranker-v2-m3-int8"
 RERANK_DEPTH, RERANK_CHARS = 8, 500
-_depth = RERANK_DEPTH              # lowered by warm_up() on a slow machine
+DEPTHS = (0, 2, 4, 8)              # values accepted in the RERANK_DEPTH setting of .env
+_depth = RERANK_DEPTH              # lowered by warm_up() on a slow machine, or fixed by the RERANK_DEPTH setting
+_depth_source = "default"          # "setting" or "timed" once warm_up() has run
 _missing = set()                   # models that could not be loaded: not tried again
 log = logging.getLogger("search")
 
@@ -102,18 +104,33 @@ def depth_for(seconds):
     as long as they take about 6 s (24 s measured for 8), and give up only above that."""
     return RERANK_DEPTH if seconds <= 1.5 else RERANK_DEPTH // 2 if seconds <= 12 else RERANK_DEPTH // 4 if seconds <= 24 else 0
 
+def depth_setting():
+    """RERANK_DEPTH from .env (0, 2, 4 or 8), or None when it is empty or not one of those values (then the depth is timed)."""
+    value = (os.getenv("RERANK_DEPTH") or "").strip()
+    if not value: return None
+    if value.isdigit() and int(value) in DEPTHS: return int(value)
+    log.warning("reranker: RERANK_DEPTH=%r ignored (expected 0, 2, 4 or 8), timing the reranker instead", value)
+    return None
+
 def warm_up():
-    """Load both models and measure the reranker on this machine: a slow processor gets fewer passages to read."""
-    global _depth
-    _depth = RERANK_DEPTH
+    """Load both models and measure the reranker on this machine: a slow processor gets fewer passages to read.
+    RERANK_DEPTH in .env skips the measure: a machine busy at startup could otherwise choose 0 (R14: 58.6 s measured, 100 -> 94.31)."""
+    global _depth, _depth_source
+    _depth, setting = RERANK_DEPTH, depth_setting()
     question = "Combien de jours de congés payés puis-je reporter ?"
     hits = search(question, RERANK_DEPTH)                # loads everything
-    if not hits[0].get("reranked"): return
+    if setting is not None:
+        _depth, _depth_source = setting, "setting"
+        log.warning("reranker: reading %d passages, from the RERANK_DEPTH setting (no timing)", _depth)
+        return
+    _depth_source = "timed"
+    if not hits[0].get("reranked"):
+        log.warning("reranker: not loaded, merged order kept"); return
     times = []
     for _ in range(2):
         t = time.perf_counter(); rerank(question, hits); times.append(time.perf_counter() - t)
     _depth = depth_for(min(times))
-    log.warning("reranker: %.1f s for %d passages on this machine, reading %d", min(times), RERANK_DEPTH, _depth)
+    log.warning("reranker: %.1f s for %d passages on this machine, reading %d (timed: set RERANK_DEPTH to fix it)", min(times), RERANK_DEPTH, _depth)
 
 def rerank(question, hits, model=None):
     """Reorder the first RERANK_DEPTH hits by cross-encoder score; the rest keep their place."""

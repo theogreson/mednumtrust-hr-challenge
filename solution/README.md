@@ -12,6 +12,10 @@ The bot is ready when `http://127.0.0.1:8000/health` answers. The first start ne
 download the two search models (about 800 MB in total). On a slow connection, `RERANKER=none docker compose up` skips the
 larger one: search still works, but is a little less precise. After that, internet is only used to call the language model.
 
+At start, the bot times the reranker and reads 8, 4, 2 or 0 passages: a machine that is busy at that moment can choose too few
+and lose points. On a normal laptop, put `RERANK_DEPTH=8` in `.env` to skip the timing (0, 2, 4 or 8; empty = timed).
+`/health` shows the depth used (`reranker_depth`) and where it comes from (`depth_source`: `setting` or `timed`).
+
 ## Check that it works
 ```
 curl http://127.0.0.1:8000/health

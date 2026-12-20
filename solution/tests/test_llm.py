@@ -104,14 +104,16 @@ def test_one_time_budget_for_all_calls_of_a_question(api):
     calls = api(lambda b: (time.sleep(0.4), httpx.Response(200, json=GOOD))[1])
     with llm.time_budget(1.2): results = [llm.complete(MSG) for _ in range(6)]
     assert results[0] and results[-1] is None and len(calls) <= 3
+    with llm.time_budget(1.0):
+        time.sleep(1.2); assert llm.complete(MSG)                                     # our own search time does not count
     assert llm.complete(MSG)                                                          # the next question starts with a full budget
 
 def test_the_whole_pipeline_shares_the_budget(api, monkeypatch):
     from api import pipeline
     seen = []
-    monkeypatch.setattr(llm, "complete", lambda *a, **k: seen.append(llm._stop_at.get()))
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: seen.append(llm._budget.get()))
     pipeline.respond("Combien de salariés ont suivi une formation sur la planète Mars ?", {"employee_id": 43, "role": "employee"})
-    assert seen and None not in seen and len(set(seen)) == 1
+    assert seen and None not in seen and len({id(b) for b in seen}) == 1
 
 # ---------- strict review R13: what the database says ----------
 def test_database_values_never_reach_the_model():

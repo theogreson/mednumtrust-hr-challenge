@@ -40,7 +40,7 @@ Before starting, copy `.env.example` (repository root) to `.env`, at the root or
 Change the address and the model together with the key: a model name only exists at its own provider. Several models can be given,
 separated by commas: the next one answers when the first cannot. One small call at the start tests them, and
 `http://127.0.0.1:8000/health` then shows `"ok"` or the problem for each model.
-All model calls of one question share 15 seconds (`LLM_TIME_BUDGET`). After that, the bot answers without a model.
+All model calls of one question share 15 seconds of waiting (`LLM_TIME_BUDGET`). After that, the bot answers without a model.
 
 For a model running on your own machine with Ollama: `LLM_BASE_URL=http://host.docker.internal:11434/v1` and any text as the key.
 

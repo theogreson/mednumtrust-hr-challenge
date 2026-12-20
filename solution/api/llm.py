@@ -24,7 +24,7 @@ DEFAULT_URL = {"openai": "https://api.openai.com/v1", "anthropic": "https://api.
 _blocked_until = {}              # model -> time before which we do not call it again
 _refused = {}                    # model -> options it does not accept, found out from its HTTP 400
 _status = {}                     # model -> "ok" or the last problem, shown by /health
-_stop_at = ContextVar("stop_at", default=None)
+_budget = ContextVar("budget", default=None)         # [seconds left for model calls]
 # Settings that some models refuse. None is needed to get an answer. Thinking models also spend max_tokens on thinking.
 OPTIONS = ("temperature", "seed", "reasoning_effort", "response_format", "output_config")
 THINKING_ROOM = 4000
@@ -38,11 +38,11 @@ def available():
 
 @contextmanager
 def time_budget(seconds=None):
-    """Every complete() called inside shares this time. Without it, a question could wait for 6 calls one after the other."""
-    stop = time.monotonic() + (seconds or float(_setting("LLM_TIME_BUDGET", "15")))
-    token = _stop_at.set(min(stop, _stop_at.get() or stop))
+    """Every complete() called inside shares this time. Without it, a question could wait for 6 calls one after the other.
+    Only the time spent in model calls counts: a slow search on a busy machine must not take the model's share."""
+    token = _budget.set(_budget.get() or [seconds or float(_setting("LLM_TIME_BUDGET", "15"))])
     try: yield
-    finally: _stop_at.reset(token)
+    finally: _budget.reset(token)
 
 def read_json(text):
     """The JSON object of an answer, or None. Some models put it between ``` fences or after a sentence."""
@@ -113,13 +113,19 @@ def _post(url, headers, body, model, deadline):
         log.warning("%s refuses %s: asking again without", model, ", ".join(named)); dropped |= set(named)
 
 def complete(messages, json=False, max_tokens=1500, timeout=12.0, sample=None):
+    budget, start = _budget.get(), time.monotonic()
+    try: return _complete(messages, json, max_tokens, min(timeout, budget[0]) if budget else timeout, sample)
+    finally:
+        if budget: budget[0] -= time.monotonic() - start
+
+def _complete(messages, json, max_tokens, timeout, sample):
     """`timeout` is the time allowed for the whole call, including the switch to another model.
     `sample` (a number) asks for a varied answer: used to train the knowledge base with several votes, never to answer."""
     if not available(): return None
     provider = _setting("LLM_PROVIDER", "openai").lower()
     if provider not in DEFAULT_URL:
         log.error("unknown LLM_PROVIDER"); return None
-    deadline = min(time.monotonic() + timeout, _stop_at.get() or float("inf"))
+    deadline = time.monotonic() + timeout
     for model in [m.strip() for m in _setting("LLM_MODEL").split(",") if m.strip()]:
         url, headers, body = _request(provider, model, messages, json, max_tokens)
         if sample is not None: body.update({} if provider == "anthropic" else {"temperature": 0.7, "seed": sample})

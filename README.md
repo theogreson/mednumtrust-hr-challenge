@@ -1,6 +1,6 @@
 > ## Our solution (team 2bsy: Samna Wadia, Nassim Ouali)
 > - **Start:** `cd solution`, then `docker compose up`. Details and API key settings: [solution/README.md](solution/README.md)
-> - **Report:** [docs/report/REPORT.pdf](docs/report/REPORT.pdf) ([text version](docs/report/REPORT.md))
+> - **Report:** [docs/report/REPORT.pdf](docs/report/REPORT.pdf) ([text version](docs/report/REPORT.md), [LaTeX source](docs/report/latex/report.tex))
 > - **Errors we met and how we fixed them:** [docs/ERROR_LOG.md](docs/ERROR_LOG.md)
 > - **Commit numbers in the report:** each one has a tag here, for example `report-fb0decb`
 >

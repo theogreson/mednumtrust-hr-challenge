@@ -1,0 +1,41 @@
+% !TeX program = xelatex
+% Build: xelatex report.tex, three times (contents and links)
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=19mm,top=22mm,bottom=19mm,headheight=14pt]{geometry}
+\usepackage{fontspec}\usepackage{microtype}\usepackage{amsmath}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,float,booktabs,longtable,array,ragged2e,enumitem,titlesec,fancyhdr,caption,etoolbox,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{navy}{HTML}{102337}\definecolor{teal}{HTML}{0B7A66}\definecolor{mint}{HTML}{62E0BE}\definecolor{pale}{HTML}{EFF5F4}\definecolor{rulegrey}{HTML}{C5CED6}
+\usepackage[colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={MNT-RH Assistant: technical report},pdfauthor={Team 2bsy: Samna Wadia, Nassim Ouali}]{hyperref}
+% inline code, smaller in tables and white in table headers
+\newcommand{\codecolor}{teal}\newcommand{\codesize}{\footnotesize}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\codesize\color{\codecolor}#1}}
+\newcommand{\hd}[1]{\leavevmode{\renewcommand{\codecolor}{white}\color{white}\sffamily\bfseries #1}}
+\newcommand{\tabstyle}{\footnotesize\renewcommand{\codesize}{\scriptsize}\rowcolors{2}{white}{pale}}
+\AtBeginEnvironment{longtable}{\tabstyle}
+\AtBeginEnvironment{center}{\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}}
+% headings
+\titleformat{\section}{\large\sffamily\bfseries\color{navy}}{\textcolor{teal}{\thesection}}{.6em}{}[{\vspace{1pt}\color{teal}\titlerule[.7pt]}]
+\titlespacing*{\section}{0pt}{9pt plus 2pt}{4pt}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{teal}}{\thesubsection}{.6em}{}\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{nosep,leftmargin=1.4em,itemsep=1.5pt,topsep=2pt}
+\setlist[itemize,1]{label=\textcolor{teal}{\textbullet}}\setlist[itemize,2]{label=\textcolor{teal}{--}}\setlist[enumerate,1]{label=\textcolor{teal}{\bfseries\arabic*.}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\tabcolsep}{4pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{5pt}\renewcommand{\arraystretch}{1.12}
+\captionsetup{font=small,labelfont={bf,color=navy},skip=4pt}
+\emergencystretch=2em \raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}\textbf{MNT-RH Assistant}}\fancyhead[R]{\small\sffamily\color{black!60}Technical report}
+\fancyfoot[L]{\footnotesize\sffamily\color{black!60}Team 2bsy\enspace\textcolor{teal}{/}\enspace AXA HackShield 2026\enspace\textcolor{teal}{/}\enspace Data \& AI}\fancyfoot[R]{\small\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrule}{{\color{teal}\hrule height .7pt}}
+\setcounter{section}{-1}\setcounter{tocdepth}{2}
+\graphicspath{{./}{../}}
+\begin{document}
+\pagenumbering{Alph}\input{cover.tex}
+\pagenumbering{roman}
+\renewcommand{\contentsname}{Contents}
+{\hypersetup{linkcolor=navy}\setlength{\parskip}{2.5pt}\tableofcontents}
+\clearpage\pagenumbering{arabic}
+\section*{At a glance}\addcontentsline{toc}{section}{At a glance}
+\input{body.tex}
+\end{document}

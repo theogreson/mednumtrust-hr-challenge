@@ -1,0 +1,19 @@
+\begin{titlepage}
+\newcommand{\leafs}[1]{\foreach \a/\c in {0/mint,90/teal!75!mint,180/mint,270/teal!75!mint}{\fill[\c,rotate=\a,scale=#1](.07,.07) to[out=92,in=182](1,1) to[out=-92,in=-2](.07,.07);}}
+\begin{tikzpicture}[remember picture,overlay,font=\sffamily,every node/.style={inner sep=0pt}]
+\fill[navy]($(current page.south west)+(-.5,-.5)$)rectangle($(current page.north east)+(.5,.5)$);
+\begin{scope}[shift={(current page.north east)}]\clip(0,0)rectangle(-12,-12);
+\foreach \r in {3.2,4.6,6,7.4}{\draw[mint!45!navy,line width=.6pt](0,0)circle(\r);}\fill[teal!55!navy](0,0)circle(1.9);\end{scope}
+\begin{scope}[shift={(current page.south west)}]\foreach \r in {2.4,3.6,4.8}{\draw[mint!30!navy,line width=.6pt](0,0)circle(\r);}\end{scope}
+\begin{scope}[shift={($(current page.north west)+(3.1,-3.4)$)}]\leafs{.62}\node[anchor=west,white,font=\sffamily\bfseries\Large]at(1,0){MNT-RH Assistant};\end{scope}
+\node[anchor=west,text=mint,font=\sffamily\bfseries\large]at($(current page.north west)+(2.5,-8.6)$){TECHNICAL REPORT};
+\node[anchor=north west,text=white,align=left,font=\sffamily\bfseries\fontsize{34}{41}\selectfont]at($(current page.north west)+(2.5,-9.2)$){An HR assistant that\\knows who is asking};
+\node[anchor=north west,text=white!82!navy,align=left,text width=14.5cm,font=\sffamily\large]at($(current page.north west)+(2.5,-12.7)$){Answers in French and English from an HR database and 16 company documents, with sources, access rights in the database, and a mode that works without any language model.};
+\foreach \x/\n/\t in {2.5/{100/100}/{43 public questions,\\used while building},7.9/{6/10}/{unseen everyday questions\\right on the first run},13.3/{34/34}/{attacks blocked\\after our fixes}}{
+ \begin{scope}[shift={($(current page.north west)+(\x,-17.2)$)}]\fill[white!7!navy,rounded corners=5pt](0,0)rectangle(5.1,-3.3);
+ \node[anchor=north west,text=mint,font=\sffamily\bfseries\Huge]at(.35,-.45){\n};\node[anchor=north west,text=white!85!navy,align=left,font=\sffamily\small]at(.35,-1.85){\t};\end{scope}}
+\draw[mint,line width=1.2pt]($(current page.south west)+(2.5,4.9)$)--++(2.2,0);
+\node[anchor=north west,text=white,align=left,font=\sffamily\Large\bfseries]at($(current page.south west)+(2.5,4.6)$){Samna Wadia\enspace\textcolor{mint}{\&}\enspace Nassim Ouali};
+\node[anchor=north west,text=white!80!navy,align=left,font=\sffamily]at($(current page.south west)+(2.5,3.6)$){Team 2bsy\enspace\textcolor{mint}{/}\enspace AXA HackShield 2026, Data \& AI finals\enspace\textcolor{mint}{/}\enspace 20 December 2026};
+\end{tikzpicture}
+\end{titlepage}

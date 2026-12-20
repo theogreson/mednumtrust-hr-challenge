@@ -1,0 +1,23 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small\sffamily,>={Stealth[length=2.2mm]},
+ b/.style={draw=navy,rounded corners=2pt,fill=pale,align=center,minimum height=9mm,inner sep=4pt},
+ g/.style={b,fill=teal!14,draw=teal},m/.style={b,fill=orange!12,draw=orange!70!black},r/.style={b,fill=red!8,draw=red!60!black},
+ l/.style={font=\footnotesize\sffamily,text=black!70,inner sep=2pt}]
+\node[b](u) at (0,0){Question\\+ user}; \node[g](g1) at (2.3,0){Input\\filter}; \node[b](mem) at (5.5,0){Memory: follow-ups,\\preferences, learned terms}; \node[b](t) at (8.9,0){Router\\(rules)};
+\node[r](ref) at (2.3,-1.8){Refusal};
+\node[b](k) at (12.3,1.1){Datrics retrieval: 3\\examples, column notes}; \node[m](l1) at (15.7,1.1){Model\\writes SQL}; \node[g](v) at (18.7,1.1){SQL checker,\\5-person rule};
+\node[g](d) at (18.7,-.5){PostgreSQL: read-only\\role, filtered views};
+\node[b](s) at (12.3,-2.1){Words + meaning\\search}; \node[b](x) at (15.1,-2.1){Reranker}; \node[m](l2) at (18.7,-2.1){Model answers\\with citations};
+\node[g](o) at (15.1,-3.9){Output\\filter}; \node[b](a) at (12.3,-3.9){Answer + SQL\\+ sources}; \node[b](f) at (8.9,-3.9){Feedback}; \node[g](c) at (5.5,-3.9){Poisoning\\check};
+\draw[->](u)--(g1); \draw[->](g1)--(mem); \draw[->](g1)--node[l,right]{attack or private data}(ref); \draw[->](mem)--(t);
+\draw[->](t.east)--++(5mm,0)|-(k.west); \draw[->](t.east)--++(5mm,0)|-(s.west);
+\node[l,anchor=south] at (10.05,1.15){data}; \node[l,anchor=north] at (10.2,-2.15){documents};
+\draw[->](k)--(l1); \draw[->](l1)--(v); \draw[->](v)--(d);
+\draw[->](v.north)--++(0,4mm)-|node[l,pos=.25,above]{error, at most twice}(l1.north);
+\draw[->](s)--(x); \draw[->](x)--(l2); \draw[->](d)--node[l,left]{both: own facts}(l2);
+\draw[->](l2.south)|-([yshift=1.5mm]o.east); \draw[->](d.east)--++(4mm,0)|-node[l,pos=.75,below]{data}([yshift=-1.5mm]o.east);
+\draw[->](o)--(a); \draw[->](a)--(f); \draw[->](f)--(c); \draw[->](c)--(mem);
+\end{tikzpicture}}
+\caption{From question to answer. Green: protections. Orange: steps that call the model (rewriting a follow-up can need one more call).}
+\end{figure}

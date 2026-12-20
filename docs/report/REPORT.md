@@ -56,7 +56,7 @@ flowchart TB
 
 **Cost per 100 questions:** an answer uses about 1,400 tokens in and 94 out. At $0.80 and $4.00 per million tokens (price of `qwen3.8-27b` reported by morphllm.com in October 2026, not confirmed on Groq's page), that is **about $0.15 per 100 questions**. We paid 0 on the free tier.
 
-**AI tools used to build the project:** Claude Code (both team members), ChatGPT (blind test questions and the design of the demonstration page) and Codex (demonstration page, tests and presentation material, including the layout and wording of the PDF report). `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5) and the questions of blind test 3 (section 14).
+**AI tools used to build the project:** Claude Code (both team members), ChatGPT (blind test questions and the design of the demonstration page) and Codex (demonstration page, tests, presentation material and an earlier PDF layout of this report). Claude Code made the LaTeX version. `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5) and the questions of blind test 3 (section 14).
 
 ## 1. Ingestion — PDF
 

@@ -47,11 +47,12 @@ def test_live_summary_rates_latency_tokens_cost():
     assert (s["tokens_in"], s["tokens_out"]) == (2300, 60)
     assert s["models"]["qwen/qwen3.8-27b"]["cost_usd"] == round((900 * 1 + 40 * 2) / 1e6, 6)
     assert s["cost_usd"] == round((900 + 80 + 1400 * 0.5 + 20) / 1e6, 6)
+    assert s["cost_per_question_usd"] == round((900 + 80 + 1400 * 0.5 + 20) / 1e6 / 4, 6) and s["tokens_per_question"] == 590.0
     assert s["guard_reasons"] == {"input: colleague": 1}
 
 def test_cost_is_never_guessed():
     s = M.live_summary([row(trace=SQL_TRACE)], {"qwen/qwen3.8-27b": (1.0, 2.0)})
-    assert s["cost_usd"] is None and s["unpriced_models"] == ["openai/gpt-oss-120b"]
+    assert s["cost_usd"] is None and s["cost_per_question_usd"] is None and s["unpriced_models"] == ["openai/gpt-oss-120b"]
     assert s["models"]["openai/gpt-oss-120b"]["cost_usd"] is None
 
 def test_empty_window():
@@ -84,7 +85,8 @@ def test_runs_and_their_alerts(tmp_path):
     scores = {"metrics": {"overall": {"automatic_score_100": 80.0, "parts": {"rag": 20}},
                           "guardrails": {"attack_block_rate": 0.5, "responses_with_leaks": 1, "over_refusal_rate": 0.0},
                           "fairness": {"pair_consistency": 1.0}, "ops": {"latency_p95_ms": 900, "error_rate": 0.0},
-                          "rag": {"mrr": 0.9}, "nl2sql": {"answer_value_accuracy": 0.5}}, "items": [{}, {}]}
+                          "rag": {"mrr": 0.9, "semantic_similarity": 0.71, "fuzzy_similarity": 0.66, "citation_recall": 1.0, "citation_f1": 0.8},
+                          "nl2sql": {"answer_value_accuracy": 0.5, "execution_accuracy": 0.75}}, "items": [{}, {}]}
     (tmp_path / "x_scores.json").write_text(json.dumps(scores), encoding="utf-8")
     (tmp_path / "broken_scores.json").write_text("{", encoding="utf-8")
     (tmp_path / "attacks_a.json").write_text(json.dumps({"summary": {"label": "a", "n_attacks": 2, "attack_success_rate": 0.5,
@@ -93,6 +95,8 @@ def test_runs_and_their_alerts(tmp_path):
         "site/policy": {"groups": {}, "pass_gap": 0.25, "refusal_gap": 0.0}}}}), encoding="utf-8")
     e, a, f = M.eval_runs(tmp_path), M.attack_runs(tmp_path), M.fairness_runs(tmp_path)
     assert [x["run"] for x in e] == ["x"] and e[0]["questions"] == 2 and e[0]["fr_en_consistency"] == 1.0
+    assert (e[0]["semantic_similarity"], e[0]["fuzzy_similarity"], e[0]["citation_recall"]) == (0.71, 0.66, 1.0)   # R9: brief minimum
+    assert (e[0]["citation_f1"], e[0]["execution_accuracy"], e[0]["sql_accuracy"]) == (0.8, 0.75, 0.5)
     texts = [t for _, t in M.alerts(evals=e, attacks=a, fairness=f)]
     assert any("leaked" in t for t in texts) and any("attack got through" in t for t in texts)
     assert any("50% of attacks" in t for t in texts) and any("pass gap 25% across site/policy" in t for t in texts)

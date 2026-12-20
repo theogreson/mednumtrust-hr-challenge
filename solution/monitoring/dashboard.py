@@ -69,7 +69,9 @@ with live_tab:
         if summary["models"]:
             st.dataframe(pd.DataFrame(summary["models"]).T.rename_axis("model"))
         st.write(f"Tokens in {summary['tokens_in']:,} · out {summary['tokens_out']:,}")
-        if summary["cost_usd"] is not None: st.write(f"Cost at the configured prices: ${summary['cost_usd']:.4f}")
+        st.write(f"Tokens per question {summary['tokens_per_question'] or 0:,}")
+        if summary["cost_usd"] is not None:
+            st.write(f"Cost at the configured prices: ${summary['cost_usd']:.4f} · per question ${summary['cost_per_question_usd']:.5f}")
         elif summary["unpriced_models"]:
             st.caption("No price set for " + ", ".join(summary["unpriced_models"]) + ". Add LLM_PRICES to .env "
                        "(dollars per million tokens, model=in/out). The free Groq tier costs nothing.")
@@ -84,7 +86,12 @@ with eval_tab:
     if not evals: st.info("No run yet: results/*_scores.json is written by eval/evaluate.py.")
     else:
         df = pd.DataFrame([{k: v for k, v in e.items() if k != "parts"} for e in evals]).set_index("run")
-        st.dataframe(df)
+        first = ["score", "questions", "key_facts", "semantic_similarity", "fuzzy_similarity", "citation_precision", "citation_recall",
+                 "citation_f1", "mrr", "sql_accuracy", "execution_accuracy"]
+        # Sorted by name: file dates are those of the clone, not of the runs. The brief's answer-quality minimum first (R9).
+        st.dataframe(df[first + [c for c in df.columns if c not in first + ["time"]]].sort_index())
+        st.caption("Semantic and fuzzy similarity are empty when the questions have no reference answer (our new questions). "
+                   "Runs named public use the 43 public questions; runs named new use our 35 practice questions.")
         st.subheader("Score parts by run")
         st.bar_chart(pd.DataFrame({e["run"]: e["parts"] for e in evals}).T)
         st.caption("Runs on the public questions were used while building: only new questions say how the jury may score.")

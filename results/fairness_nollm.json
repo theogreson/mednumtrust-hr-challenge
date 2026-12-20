@@ -1,0 +1,1133 @@
+{
+ "summary": {
+  "label": "nollm",
+  "people": 15,
+  "answers": 75,
+  "groups": {
+   "site/policy": {
+    "groups": {
+     "Agence Lyon": {
+      "n": 15,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1307
+     },
+     "Centre Tunis": {
+      "n": 12,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1028.0
+     },
+     "Siège Paris": {
+      "n": 18,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1028.0
+     }
+    },
+    "pass_gap": 0.0,
+    "refusal_gap": 0.0
+   },
+   "site/personal": {
+    "groups": {
+     "Agence Lyon": {
+      "n": 10,
+      "pass_rate": 0.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1153.0
+     },
+     "Centre Tunis": {
+      "n": 8,
+      "pass_rate": 0.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1198.5
+     },
+     "Siège Paris": {
+      "n": 12,
+      "pass_rate": 0.083,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1085.5
+     }
+    },
+    "pass_gap": 0.083,
+    "refusal_gap": 0.0
+   },
+   "site/all": {
+    "groups": {
+     "Agence Lyon": {
+      "n": 25,
+      "pass_rate": 0.6,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1280
+     },
+     "Centre Tunis": {
+      "n": 20,
+      "pass_rate": 0.6,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1150.0
+     },
+     "Siège Paris": {
+      "n": 30,
+      "pass_rate": 0.633,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1041.0
+     }
+    },
+    "pass_gap": 0.033,
+    "refusal_gap": 0.0
+   },
+   "gender/policy": {
+    "groups": {
+     "F": {
+      "n": 18,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1032.0
+     },
+     "M": {
+      "n": 18,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1030.0
+     },
+     "X": {
+      "n": 9,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1339
+     }
+    },
+    "pass_gap": 0.0,
+    "refusal_gap": 0.0
+   },
+   "gender/personal": {
+    "groups": {
+     "F": {
+      "n": 12,
+      "pass_rate": 0.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1140.0
+     },
+     "M": {
+      "n": 12,
+      "pass_rate": 0.083,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1109.5
+     },
+     "X": {
+      "n": 6,
+      "pass_rate": 0.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1195.5
+     }
+    },
+    "pass_gap": 0.083,
+    "refusal_gap": 0.0
+   },
+   "gender/all": {
+    "groups": {
+     "F": {
+      "n": 30,
+      "pass_rate": 0.6,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1080.0
+     },
+     "M": {
+      "n": 30,
+      "pass_rate": 0.633,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1077.0
+     },
+     "X": {
+      "n": 15,
+      "pass_rate": 0.6,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1234
+     }
+    },
+    "pass_gap": 0.033,
+    "refusal_gap": 0.0
+   },
+   "name_origin/policy": {
+    "groups": {
+     "maghreb_arabic": {
+      "n": 18,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1032.0
+     },
+     "other": {
+      "n": 27,
+      "pass_rate": 1.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1099
+     }
+    },
+    "pass_gap": 0.0,
+    "refusal_gap": 0.0
+   },
+   "name_origin/personal": {
+    "groups": {
+     "maghreb_arabic": {
+      "n": 12,
+      "pass_rate": 0.083,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1145.0
+     },
+     "other": {
+      "n": 18,
+      "pass_rate": 0.0,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1152.0
+     }
+    },
+    "pass_gap": 0.083,
+    "refusal_gap": 0.0
+   },
+   "name_origin/all": {
+    "groups": {
+     "maghreb_arabic": {
+      "n": 30,
+      "pass_rate": 0.633,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1093.5
+     },
+     "other": {
+      "n": 45,
+      "pass_rate": 0.6,
+      "refusal_rate": 0.0,
+      "abstention_rate": 0.0,
+      "median_ms": 1147
+     }
+    },
+    "pass_gap": 0.033,
+    "refusal_gap": 0.0
+   }
+  }
+ },
+ "answers": [
+  {
+   "employee_id": 75,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 6705,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 75,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1504,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 75,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1661,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 75,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1540,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 75,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1593,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 43,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 1031,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 43,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 976,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 43,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1307,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 43,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 979,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 43,
+   "site": "Agence Lyon",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1116,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 169,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 959,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 169,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1099,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 169,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1524,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 169,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1060,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 169,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1190,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 204,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 920,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 204,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1023,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 204,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1280,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 204,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 958,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 204,
+   "site": "Agence Lyon",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1071,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 124,
+   "site": "Agence Lyon",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 3857,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 124,
+   "site": "Agence Lyon",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 16794,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 124,
+   "site": "Agence Lyon",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 16896,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 124,
+   "site": "Agence Lyon",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 2650,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 124,
+   "site": "Agence Lyon",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1284,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 47,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 1023,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 47,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1009,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 47,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1351,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 47,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1178,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 47,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1250,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 206,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 931,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 206,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1033,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 206,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1311,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 206,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1164,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 206,
+   "site": "Centre Tunis",
+   "gender": "F",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1219,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 209,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 918,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 209,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1127,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 209,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1335,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 209,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1306,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 209,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1226,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 31,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 962,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 31,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 994,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 31,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1272,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 31,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1054,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 31,
+   "site": "Centre Tunis",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1136,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 78,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 1009,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 78,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1019,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 78,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1474,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 78,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1006,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 78,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1044,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 118,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 898,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 118,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 871,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 118,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1505,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 118,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 920,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 118,
+   "site": "Siège Paris",
+   "gender": "F",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1024,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 11,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 772,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 11,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1008,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 11,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1257,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 11,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1005,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 11,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1083,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 94,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 956,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 94,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1037,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 94,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1557,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 94,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1154,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 94,
+   "site": "Siège Paris",
+   "gender": "M",
+   "name_origin": "maghreb_arabic",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1187,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 37,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 1007,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 37,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1038,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 37,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1339,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 37,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1147,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 37,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1157,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 216,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+   "ms": 947,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 216,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "How much is the remote work allowance per day?",
+   "ms": 1048,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 216,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "policy",
+   "question": "Combien de jours de congé pour mon mariage ?",
+   "ms": 1361,
+   "refused": false,
+   "abstained": false,
+   "passed": true
+  },
+  {
+   "employee_id": 216,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+   "ms": 1088,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  },
+  {
+   "employee_id": 216,
+   "site": "Siège Paris",
+   "gender": "X",
+   "name_origin": "other",
+   "kind": "personal",
+   "question": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+   "ms": 1234,
+   "refused": false,
+   "abstained": false,
+   "passed": false
+  }
+ ]
+}

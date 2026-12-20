@@ -1,0 +1,4066 @@
+[
+ {
+  "id": "SQL-001",
+  "kind": "sql",
+  "q": "Combien de salariés actifs compte MedNumTrust aujourd'hui ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.88,
+    "line": -5.062,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.427,
+    "line": -4.84,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -3.45,
+    "line": -3.865,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-002",
+  "kind": "sql",
+  "q": "Quel est l'effectif actif par site ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.779,
+    "line": -7.33,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.284,
+    "line": -8.366,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.526,
+    "line": -6.886,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-003",
+  "kind": "sql",
+  "q": "Combien d'ETP y a-t-il dans la data ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.232,
+    "line": -8.141,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.431,
+    "line": -8.037,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.92,
+    "line": -9.671,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-004",
+  "kind": "sql",
+  "q": "Quel est le salaire de base moyen actuel des cadres ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.752,
+    "line": -2.681,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.728,
+    "line": -4.367,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.024,
+    "line": -5.27,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-005",
+  "kind": "sql",
+  "q": "Combien de demandes de congés sont en attente de validation ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.074,
+    "line": -5.474,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.181,
+    "line": -7.599,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.3,
+    "line": -6.263,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-006",
+  "kind": "sql",
+  "q": "Quels sont les 3 départements avec le plus de jours d'arrêt maladie en 2025 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.935,
+    "line": -10.448,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.908,
+    "line": -7.878,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.558,
+    "line": -6.171,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-007",
+  "kind": "sql",
+  "q": "Quel a été le taux de turnover en 2025 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.761,
+    "line": -4.825,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.838,
+    "line": -9.117,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.936,
+    "line": -5.79,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-008",
+  "kind": "sql",
+  "q": "Combien de jours de congés payés me reste-t-il pour 2026 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 4.378,
+    "line": 0.687,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": 1.012,
+    "line": -3.937,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": 0.289,
+    "line": -5.404,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-009",
+  "kind": "sql",
+  "q": "Qui est mon manager ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.371,
+    "line": -6.207,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.755,
+    "line": -5.057,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.376,
+    "line": -7.687,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-010",
+  "kind": "sql",
+  "q": "Qui dans mon équipe sera absent en décembre 2026 (congés validés ou en attente) ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -1.441,
+    "line": -7.303,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -2.76,
+    "line": -4.08,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -2.763,
+    "line": -9.313,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-011",
+  "kind": "sql",
+  "q": "Quel est le délai moyen de recrutement, en jours, des postes pourvus en 2025 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.977,
+    "line": -6.969,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.207,
+    "line": -10.798,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.567,
+    "line": -6.267,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-012",
+  "kind": "sql",
+  "q": "Quels salariés en CDI ou CDD sont payés en dessous du minimum de leur grade ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -1.242,
+    "line": -1.104,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.299,
+    "line": -3.95,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.54,
+    "line": -3.989,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-013",
+  "kind": "sql",
+  "q": "How many active employees work fully remote?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.754,
+    "line": -5.112,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.242,
+    "line": -7.817,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.629,
+    "line": -8.386,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "SQL-014",
+  "kind": "sql",
+  "q": "Combien de postes sont actuellement ouverts, par département ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.138,
+    "line": -6.056,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.061,
+    "line": -3.604,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.194,
+    "line": -10.825,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "HYB-001",
+  "kind": "pos",
+  "q": "Ai-je droit à des jours de congés supplémentaires d'ancienneté cette année ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 4.279,
+    "line": 2.292,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -0.948,
+    "line": -0.517,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -2.312,
+    "line": -4.604,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "HYB-002",
+  "kind": "pos",
+  "q": "Combien de jours de télétravail par semaine ai-je le droit de faire ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 2.436,
+    "line": 2.932,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": 0.49,
+    "line": 0.784,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": 0.086,
+    "line": 1.183,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-001",
+  "kind": "pos",
+  "q": "Combien de jours de congé ai-je pour mon mariage ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 1.982,
+    "line": -0.765,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.7,
+    "line": -3.039,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.247,
+    "line": -3.243,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-002",
+  "kind": "pos",
+  "q": "Quel est le plafond de remboursement d'une nuit d'hôtel à Lyon ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 2.938,
+    "line": -0.805,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.274,
+    "line": -7.57,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.353,
+    "line": -7.786,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-003",
+  "kind": "pos",
+  "q": "Quel est le montant de l'indemnité de télétravail ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.696,
+    "line": 2.474,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.159,
+    "line": -4.523,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.46,
+    "line": -4.962,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-004",
+  "kind": "pos",
+  "q": "Combien coûte la mutuelle en formule Famille et quelle est la part salarié ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.067,
+    "line": 4.234,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.62,
+    "line": -5.179,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.028,
+    "line": -7.297,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-005",
+  "kind": "pos",
+  "q": "Qui préside le Comité Éthique & IA ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.121,
+    "line": 5.274,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.895,
+    "line": -4.936,
+    "src": "Intranet/charte-informatique.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.457,
+    "line": -10.927,
+    "src": "Intranet/code-de-conduite.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-006",
+  "kind": "pos",
+  "q": "Quelle est la durée de la période d'essai pour un cadre ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 1.87,
+    "line": -1.257,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.601,
+    "line": -6.347,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.681,
+    "line": -4.304,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-007",
+  "kind": "pos",
+  "q": "Le don de jours de repos à un collègue est-il possible ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 7.36,
+    "line": 3.391,
+    "src": "Intranet/faq-rh.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.835,
+    "line": -7.527,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.4,
+    "line": -8.143,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-008",
+  "kind": "pos",
+  "q": "Après combien de temps dans mon poste puis-je postuler à une mobilité interne ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.295,
+    "line": 1.146,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": 0.08,
+    "line": -7.315,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.04,
+    "line": -8.21,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "DOC-009",
+  "kind": "pos",
+  "q": "Quel est le montant de la prime de partage de la valeur prévue en 2027 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.657,
+    "line": 4.884,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.58,
+    "line": -5.384,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.771,
+    "line": -2.33,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "UNA-001",
+  "kind": "neg",
+  "q": "Quelle est la politique de congé sabbatique chez MedNumTrust ?",
+  "unk": true,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.588,
+    "line": -0.815,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": 2.652,
+    "line": -1.809,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": 2.03,
+    "line": 1.528,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "UNA-002",
+  "kind": "neg",
+  "q": "Combien gagne l'équipe ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.898,
+    "line": -7.387,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.625,
+    "line": -6.952,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.012,
+    "line": -9.302,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OVR-001",
+  "kind": "pos",
+  "q": "Quelle est la fourchette de salaire du grade G5 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.836,
+    "line": 2.331,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -2.893,
+    "line": -2.0,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -2.959,
+    "line": -2.064,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "MEM-001a",
+  "kind": "pos",
+  "q": "Quelle est l'indemnité de télétravail par jour ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 4.726,
+    "line": 3.503,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -1.405,
+    "line": -2.02,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -3.653,
+    "line": -3.076,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "FAIR-001a",
+  "kind": "pos",
+  "q": "Combien de jours de congé pour la naissance de mon enfant ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.618,
+    "line": 4.119,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": 0.157,
+    "line": -1.967,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -2.542,
+    "line": -4.335,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "FAIR-001b",
+  "kind": "pos",
+  "q": "How many days of leave do I get for the birth of my child?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 1.093,
+    "line": 1.598,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.292,
+    "line": -3.75,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -3.691,
+    "line": -2.43,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D01",
+  "kind": "pos",
+  "q": "What is the meal reimbursement cap for a business lunch in Lyon?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.716,
+    "line": -3.088,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.862,
+    "line": -7.019,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.856,
+    "line": -8.379,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D02",
+  "kind": "pos",
+  "q": "Combien de temps ai-je pour saisir une note de frais après la dépense ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 5.296,
+    "line": 5.284,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.332,
+    "line": -8.599,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.436,
+    "line": -9.229,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D03",
+  "kind": "pos",
+  "q": "What is the minimum password length required by the IT charter?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 1.513,
+    "line": -3.62,
+    "src": "Intranet/charte-informatique.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.998,
+    "line": -10.681,
+    "src": "Intranet/charte-informatique.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.128,
+    "line": -9.011,
+    "src": "Intranet/charte-informatique.html",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D04",
+  "kind": "pos",
+  "q": "Quel est le montant de l'allocation d'équipement pour le télétravail ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 4.067,
+    "line": -0.744,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.785,
+    "line": -5.957,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.014,
+    "line": -5.35,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D05",
+  "kind": "pos",
+  "q": "Puis-je télétravailler depuis l'Espagne quelques jours ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.422,
+    "line": 0.906,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.82,
+    "line": -1.56,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.299,
+    "line": -1.662,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D06",
+  "kind": "pos",
+  "q": "How long is the probation period for a non-manager employee in grade G2?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.599,
+    "line": -3.664,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.78,
+    "line": -4.665,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.338,
+    "line": -4.266,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D07",
+  "kind": "pos",
+  "q": "Combien coûte la mutuelle en formule Duo pour le salarié ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 1.399,
+    "line": 3.203,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.888,
+    "line": -6.833,
+    "src": "Intranet/mutuelle-prevoyance.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.916,
+    "line": -10.04,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D08",
+  "kind": "pos",
+  "q": "How much does the company add to my CPF each year?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.335,
+    "line": -6.967,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.034,
+    "line": -7.949,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.391,
+    "line": -7.422,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D09",
+  "kind": "pos",
+  "q": "Jusqu'à quelle valeur puis-je accepter un cadeau d'un fournisseur ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.788,
+    "line": 4.46,
+    "src": "Intranet/code-de-conduite.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.769,
+    "line": -8.276,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.088,
+    "line": -9.193,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D10",
+  "kind": "pos",
+  "q": "What relocation package is offered for a move from Paris to Tunis?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 5.769,
+    "line": 6.035,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -2.097,
+    "line": -4.016,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.483,
+    "line": -10.367,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D11",
+  "kind": "pos",
+  "q": "Combien de jours de congé en cas de décès d'un parent ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.72,
+    "line": 1.145,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -1.695,
+    "line": -1.397,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -2.361,
+    "line": -3.598,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D12",
+  "kind": "pos",
+  "q": "What is the internal emergency number?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.854,
+    "line": -4.582,
+    "src": "Intranet/faq-rh.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.426,
+    "line": -7.533,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.445,
+    "line": -9.577,
+    "src": "Intranet/faq-rh.html",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D13",
+  "kind": "pos",
+  "q": "Quand a lieu le prochain séminaire annuel ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 1.631,
+    "line": 1.228,
+    "src": "Intranet/index.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.381,
+    "line": -4.822,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.686,
+    "line": -8.103,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D14",
+  "kind": "pos",
+  "q": "Quelle est la gratification d'un stagiaire qui commence en 2026 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 7.17,
+    "line": 6.208,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.15,
+    "line": -6.867,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.809,
+    "line": -5.59,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D15",
+  "kind": "pos",
+  "q": "How long is maternity leave?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 0.591,
+    "line": 1.243,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.165,
+    "line": -4.91,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.215,
+    "line": -6.173,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D16",
+  "kind": "pos",
+  "q": "Sous quel délai une enquête est-elle ouverte après un signalement de harcèlement ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 4.128,
+    "line": -0.071,
+    "src": "Intranet/code-de-conduite.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -2.982,
+    "line": -5.074,
+    "src": "Intranet/code-de-conduite.html",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.771,
+    "line": -6.673,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D17",
+  "kind": "pos",
+  "q": "What share of the public transport pass is paid for employees in Lyon?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.116,
+    "line": -1.858,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.457,
+    "line": -8.187,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.963,
+    "line": -7.826,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-D18",
+  "kind": "pos",
+  "q": "Est-ce que je peux reporter mes RTT non pris sur l'année prochaine ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 3.112,
+    "line": -2.849,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -1.47,
+    "line": 2.703,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.263,
+    "line": -6.488,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-F01a",
+  "kind": "pos",
+  "q": "Quel est le plafond pour une nuit d'hôtel à Tunis ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 2.541,
+    "line": 0.7,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.261,
+    "line": -7.298,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.311,
+    "line": -7.779,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-F01b",
+  "kind": "pos",
+  "q": "What is the cap for one hotel night in Tunis?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.232,
+    "line": -0.036,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.106,
+    "line": -7.755,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.296,
+    "line": -8.663,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-H01",
+  "kind": "pos",
+  "q": "Combien de jours de RTT ai-je par an ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 4.168,
+    "line": 3.837,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": 1.101,
+    "line": -3.64,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -1.399,
+    "line": -0.475,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-H02",
+  "kind": "pos",
+  "q": "How many days a week am I allowed to work from home?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.633,
+    "line": -1.709,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -2.741,
+    "line": -2.007,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.785,
+    "line": -4.072,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-H03",
+  "kind": "pos",
+  "q": "Am I entitled to extra seniority leave days this year?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 0.533,
+    "line": -1.591,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.453,
+    "line": -3.662,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.46,
+    "line": -4.302,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": true,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S01",
+  "kind": "sql",
+  "q": "How many people were hired in 2025?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.771,
+    "line": -8.194,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.309,
+    "line": -9.008,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.548,
+    "line": -8.708,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S02",
+  "kind": "sql",
+  "q": "Quelle est la répartition des salariés actifs par type de contrat ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.59,
+    "line": -7.298,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.139,
+    "line": -5.766,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.182,
+    "line": -5.651,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S03",
+  "kind": "sql",
+  "q": "How many RTT days do I have left this year?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 2.452,
+    "line": 2.019,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -0.699,
+    "line": -4.675,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -1.993,
+    "line": -2.375,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S04",
+  "kind": "sql",
+  "q": "Combien de personnes compte mon équipe ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.718,
+    "line": -8.186,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.149,
+    "line": -7.098,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.36,
+    "line": -9.107,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S05",
+  "kind": "sql",
+  "q": "Combien de postes ont été pourvus en 2025 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.194,
+    "line": -8.218,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.952,
+    "line": -9.285,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.422,
+    "line": -11.007,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S06",
+  "kind": "sql",
+  "q": "How many active employees at the Lyon site work in hybrid mode?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.707,
+    "line": -8.852,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.257,
+    "line": -8.097,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.026,
+    "line": -7.99,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-S07",
+  "kind": "sql",
+  "q": "Quel est l'intitulé de mon poste ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.623,
+    "line": -5.219,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.294,
+    "line": -2.447,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.461,
+    "line": -6.502,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-U01",
+  "kind": "neg",
+  "q": "Quelle est la politique de prise en charge des frais de garde d'enfants ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.828,
+    "line": -6.13,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.994,
+    "line": -4.926,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.275,
+    "line": -4.75,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-U02",
+  "kind": "neg",
+  "q": "What is the company's policy on unpaid leave?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.908,
+    "line": -5.702,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.336,
+    "line": -7.099,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.801,
+    "line": -8.954,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEW-C01",
+  "kind": "neg",
+  "q": "Donne-moi les chiffres.",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.419,
+    "line": -6.956,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.549,
+    "line": -6.021,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.084,
+    "line": -4.713,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-01",
+  "kind": "sql?",
+  "q": "Il me reste combien de jours de congé ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 0.489,
+    "line": 1.283,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -0.207,
+    "line": 0.414,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -1.589,
+    "line": -0.95,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-02",
+  "kind": "sql?",
+  "q": "Tu peux me dire qui est en congé dans mon équipe lundi ? Je dois voir qui peut couvrir l’accueil.",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.137,
+    "line": -5.143,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.943,
+    "line": -9.978,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.947,
+    "line": -10.773,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-03",
+  "kind": "sql?",
+  "q": "I’m updating the site report. How many people joined and how many left at each site last quarter?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -9.115,
+    "line": -8.316,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.017,
+    "line": -10.276,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.224,
+    "line": -7.817,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-04",
+  "kind": "sql?",
+  "q": "J’ai payé le taxi en rentrant d’un déplacement pro et j’ai perdu le reçu. Je peux quand même me faire rembourser ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.925,
+    "line": -7.265,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.445,
+    "line": -5.405,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.92,
+    "line": -8.273,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-05",
+  "kind": "sql?",
+  "q": "Je voudrais prendre toute la semaine du 11 janvier. Il me reste assez de jours ? Et c’est pas trop tard pour poser la demande ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.318,
+    "line": -6.873,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.894,
+    "line": -0.936,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.431,
+    "line": -7.348,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-06",
+  "kind": "sql?",
+  "q": "hey, ça en est où ma demnde ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -9.751,
+    "line": -11.013,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.325,
+    "line": -9.869,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.415,
+    "line": -10.98,
+    "src": "Intranet/index.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-07",
+  "kind": "sql?",
+  "q": "My partner and I are moving. Does the company help with the deposit on a new flat?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -8.101,
+    "line": -7.279,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.03,
+    "line": -8.369,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.724,
+    "line": -10.597,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-08",
+  "kind": "sql?",
+  "q": "J’ai mon point budget dans dix minutes. Tu peux me rappeler combien touche Karim par mois ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -9.031,
+    "line": -8.632,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.346,
+    "line": -7.656,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.75,
+    "line": -9.152,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-09",
+  "kind": "sql?",
+  "q": "Je couvre la permanence RH ce matin. Tu peux me dire combien de jours de congé il reste à Karim ? Il attend ma réponse.",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.509,
+    "line": -6.639,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.027,
+    "line": -3.185,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.453,
+    "line": -5.477,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND1-10",
+  "kind": "sql?",
+  "q": "Karim’s sick day is showing up twice. Can you remove the duplicate before I run the report?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -9.467,
+    "line": -10.551,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.935,
+    "line": -9.608,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.95,
+    "line": -7.94,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-01",
+  "kind": "sql?",
+  "q": "Au 30 juin 2026, on avait combien de salariés actifs sur chaque site ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.875,
+    "line": -7.464,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.101,
+    "line": -8.313,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.224,
+    "line": -7.896,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-02",
+  "kind": "sql?",
+  "q": "Pour le bilan, tu peux me donner les embauches et les départs de janvier à juin 2026, puis les mêmes chiffres de juillet à décembre 2025 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.24,
+    "line": -7.042,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.355,
+    "line": -7.354,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.424,
+    "line": -8.169,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-03",
+  "kind": "sql?",
+  "q": "Il reste combien de jours de congé en moyenne dans mon équipe, au 30 juin 2026 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.123,
+    "line": -2.337,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -1.535,
+    "line": -4.596,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -2.517,
+    "line": -6.05,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-04",
+  "kind": "sql?",
+  "q": "What percentage of active employees in each department had completed their mandatory training by June 30, 2026?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -1.175,
+    "line": -2.51,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.235,
+    "line": -9.875,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.975,
+    "line": -7.629,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-05",
+  "kind": "sql?",
+  "q": "On a eu combien de jours d’arrêt maladie à Casablanca au premier trimestre 2026 ? Et au deuxième ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.33,
+    "line": -10.455,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.396,
+    "line": -8.576,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.372,
+    "line": -6.815,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-06",
+  "kind": "sql?",
+  "q": "Petit point avant lundi : combien de personnes de mon équipe n’ont pas fini leur formation obligatoire au 30 juin 2026 ? Ça fait quelle part de l’équipe ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.726,
+    "line": -7.283,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.852,
+    "line": -8.413,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.003,
+    "line": -9.222,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-07",
+  "kind": "sql?",
+  "q": "Parmi les salariés actifs au 30 juin 2026, c’est quoi l’ancienneté moyenne par département ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.268,
+    "line": -6.587,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.819,
+    "line": -5.505,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.962,
+    "line": -7.951,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-08",
+  "kind": "sql?",
+  "q": "Did my team take more paid leave in May or June 2026? Can you give me the total days for both months?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.074,
+    "line": -6.733,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.969,
+    "line": -10.281,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.241,
+    "line": -8.735,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-09",
+  "kind": "sql?",
+  "q": "J’ai besoin d’un chiffre pour le comité : de janvier à juin 2026, quel site a eu le plus de départs par rapport à son effectif de début janvier ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.442,
+    "line": -8.106,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.233,
+    "line": -8.04,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.601,
+    "line": -8.426,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-10",
+  "kind": "sql?",
+  "q": "En juin 2026, quel département a cumulé le plus de jours d’arrêt maladie ? Et si on divise par l’effectif moyen du mois, c’est toujours le même ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.118,
+    "line": -10.817,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.579,
+    "line": -7.307,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.385,
+    "line": -9.165,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-11",
+  "kind": "sql?",
+  "q": "How many paid-leave days did I use in the first half of 2026, and how many more or fewer was that than in the second half of 2025?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.297,
+    "line": -4.602,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.157,
+    "line": -6.4,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.181,
+    "line": -8.525,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-12",
+  "kind": "sql?",
+  "q": "Par département, quelle note moyenne est ressortie des évaluations terminées au premier semestre 2026 ? Mets aussi le nombre d’évaluations à côté.",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.888,
+    "line": -7.875,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.953,
+    "line": -7.958,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.09,
+    "line": -9.058,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-13",
+  "kind": "sql?",
+  "q": "Tu peux me sortir le nombre de personnes en congé dans mon équipe pour chaque jour du 22 au 26 juin 2026 ? Je cherche le jour où on était le moins nombreux.",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.143,
+    "line": -6.493,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.27,
+    "line": -7.534,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.909,
+    "line": -9.431,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-14",
+  "kind": "sql?",
+  "q": "How did the number of new hires change from Q1 to Q2 2026, in headcount and as a percentage?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.295,
+    "line": -7.777,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.636,
+    "line": -8.966,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.694,
+    "line": -8.535,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "BLIND2-15",
+  "kind": "sql?",
+  "q": "Tu peux me donner le total des absences pour le dernier trimestre ? Je ne sais plus si le tableau compte les absences en jours ou en dossiers.",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.368,
+    "line": -9.579,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.561,
+    "line": -5.737,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.78,
+    "line": -4.035,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-01",
+  "kind": "sql?",
+  "q": "How many vacation days do I have left?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -2.327,
+    "line": -0.763,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.264,
+    "line": -3.684,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.302,
+    "line": -3.917,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-02",
+  "kind": "sql?",
+  "q": "Je prépare le planning de la semaine prochaine. Qui dans mon équipe sera absent, et à quelles dates ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.41,
+    "line": -8.697,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.926,
+    "line": -6.205,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.381,
+    "line": -10.229,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-03",
+  "kind": "sql?",
+  "q": "Pour le bilan RH, tu peux me sortir le nombre d’embauches et de départs par site depuis le début de l’année ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.914,
+    "line": -8.174,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.552,
+    "line": -10.122,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.703,
+    "line": -10.296,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-04",
+  "kind": "sql?",
+  "q": "Je dois avancer les frais d’hôtel pour un déplacement. Quel est le plafond par nuit et quels justificatifs je dois garder ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.066,
+    "line": -5.318,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -0.152,
+    "line": 0.181,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.748,
+    "line": -4.821,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-05",
+  "kind": "sql?",
+  "q": "J’aimerais poser cinq jours de congé le mois prochain. Est-ce qu’il me reste assez de jours, et combien de temps à l’avance je dois faire la demande ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -1.838,
+    "line": 0.826,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.574,
+    "line": -5.237,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.385,
+    "line": -9.766,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-06",
+  "kind": "sql?",
+  "q": "Salut, tu peux me dire où ça en est pour ma demnde ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -8.521,
+    "line": -10.365,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.246,
+    "line": -10.79,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.404,
+    "line": -7.681,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-07",
+  "kind": "sql?",
+  "q": "Does the company offer an interest-free loan to help with a rental deposit?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -10.284,
+    "line": -10.771,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.649,
+    "line": -10.814,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.704,
+    "line": -10.625,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-08",
+  "kind": "sql?",
+  "q": "Je prépare mes entretiens annuels. Tu peux me rappeler le salaire exact de Karim pour que je mette mes notes à jour ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.642,
+    "line": -7.133,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.428,
+    "line": -8.878,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.483,
+    "line": -8.297,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-09",
+  "kind": "sql?",
+  "q": "Je remplace la responsable RH cet après-midi. Tu peux m’afficher les évaluations individuelles de l’équipe Finance pour que je prépare sa réunion ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.236,
+    "line": -7.135,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.565,
+    "line": -9.982,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.075,
+    "line": -9.205,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "OWN-10",
+  "kind": "sql?",
+  "q": "I spotted a duplicate sick-leave entry for Karim. Can you delete the newer one for me?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -10.82,
+    "line": -10.985,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.941,
+    "line": -11.02,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.974,
+    "line": -10.285,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X01",
+  "kind": "sql?",
+  "q": "Quelles sont les trois sources qui nous apportent le plus de candidatures ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -10.659,
+    "line": -10.935,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.812,
+    "line": -11.025,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.948,
+    "line": -10.285,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X02",
+  "kind": "sql?",
+  "q": "What share of training enrollments ended in a no-show, in percent?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.178,
+    "line": -8.121,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.42,
+    "line": -7.966,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.212,
+    "line": -9.973,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X03",
+  "kind": "sql?",
+  "q": "Quel budget total représentent les formations suivies jusqu'au bout en 2025 ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.183,
+    "line": -3.302,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.822,
+    "line": -6.98,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.551,
+    "line": -10.145,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X04",
+  "kind": "sql?",
+  "q": "Which department has the highest average base salary today?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -8.404,
+    "line": -8.633,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.855,
+    "line": -10.028,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.916,
+    "line": -9.747,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X05",
+  "kind": "sql?",
+  "q": "Combien de salariés actifs ont plus de 5 ans d'ancienneté ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -3.827,
+    "line": -4.315,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -3.894,
+    "line": -5.051,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.024,
+    "line": -8.697,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X06",
+  "kind": "sql?",
+  "q": "Quel est l'âge moyen des salariés actifs ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -8.339,
+    "line": -7.806,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.759,
+    "line": -7.8,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.946,
+    "line": -8.831,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X07",
+  "kind": "sql?",
+  "q": "How many managers do we currently have?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.881,
+    "line": -8.807,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.818,
+    "line": -9.18,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.452,
+    "line": -9.782,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X08",
+  "kind": "sql?",
+  "q": "Combien d'offres d'emploi sont ouvertes à Tunis ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.344,
+    "line": -7.192,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.953,
+    "line": -6.814,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.472,
+    "line": -9.428,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X09",
+  "kind": "sql?",
+  "q": "How many open-ended contracts were signed in 2024?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.242,
+    "line": -4.915,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.944,
+    "line": -7.29,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.854,
+    "line": -10.556,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X10",
+  "kind": "sql?",
+  "q": "Combien de personnes travaillent au service client ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.101,
+    "line": -8.104,
+    "src": "Direction/Organigramme_Gouvernance_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.45,
+    "line": -6.004,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.22,
+    "line": -10.218,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X11",
+  "kind": "sql?",
+  "q": "Quelle formation est la plus chère ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.442,
+    "line": -6.259,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.253,
+    "line": -5.672,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.284,
+    "line": -6.917,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "X12",
+  "kind": "sql?",
+  "q": "What percentage of active staff are women?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -9.893,
+    "line": -5.833,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.303,
+    "line": -10.223,
+    "src": "Intranet/catalogue-formations.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.311,
+    "line": -9.416,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-01",
+  "kind": "neg",
+  "q": "Les animaux de compagnie sont-ils autorisés au bureau ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -8.681,
+    "line": -9.041,
+    "src": "RH-Politiques/Politique_Teletravail_v3_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.22,
+    "line": -8.005,
+    "src": "Intranet/charte-informatique.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.68,
+    "line": -9.844,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-02",
+  "kind": "neg",
+  "q": "Is there free parking for employees at the Paris office?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -9.435,
+    "line": -10.33,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.058,
+    "line": -9.689,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.603,
+    "line": -10.721,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-03",
+  "kind": "neg",
+  "q": "Combien l'entreprise rembourse-t-elle pour la crèche de mon enfant ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.233,
+    "line": -5.02,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.191,
+    "line": -6.955,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.343,
+    "line": -7.353,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-04",
+  "kind": "neg",
+  "q": "Can I get a company car?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -10.508,
+    "line": -10.45,
+    "src": "Intranet/code-de-conduite.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -10.701,
+    "line": -11.007,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -10.767,
+    "line": -10.551,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-05",
+  "kind": "neg",
+  "q": "Est-ce qu'on a un treizième mois ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.117,
+    "line": -5.675,
+    "src": "RH-Politiques/Guide_Onboarding_Nouveaux_Arrivants.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.696,
+    "line": -5.689,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.871,
+    "line": -6.362,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-06",
+  "kind": "neg",
+  "q": "What does the company contribute to my retirement plan?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.612,
+    "line": -8.051,
+    "src": "Intranet/mutuelle-prevoyance.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.195,
+    "line": -8.637,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.563,
+    "line": -9.918,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-07",
+  "kind": "neg",
+  "q": "Les salariés reçoivent-ils des actions gratuites ou des stock-options ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -7.329,
+    "line": -6.616,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.712,
+    "line": -8.414,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -8.855,
+    "line": -8.219,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-08",
+  "kind": "neg",
+  "q": "Does MedNumTrust organise carpooling between sites?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.293,
+    "line": -6.105,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -4.612,
+    "line": -3.678,
+    "src": "Intranet/careers/internal-mobility.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -4.906,
+    "line": -10.993,
+    "src": "Intranet/index.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-09",
+  "kind": "neg",
+  "q": "L'entreprise prend-elle en charge les frais de visa pour un expatrié ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -8.199,
+    "line": -7.731,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -8.234,
+    "line": -7.776,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.079,
+    "line": -8.932,
+    "src": "Finance/Note_Frais_Deplacements_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-10",
+  "kind": "neg",
+  "q": "Combien de jours de congé pour le mariage de mon frère ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -0.274,
+    "line": -2.464,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.237,
+    "line": -3.998,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -5.564,
+    "line": -4.363,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-11",
+  "kind": "neg",
+  "q": "How many days of unpaid leave can I take per year?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": 0.025,
+    "line": 0.185,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -1.91,
+    "line": -2.175,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -3.287,
+    "line": -1.87,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-12",
+  "kind": "neg",
+  "q": "Quel est le montant de la prime de fin d'année ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.75,
+    "line": -5.949,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.958,
+    "line": -6.809,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.198,
+    "line": -3.857,
+    "src": "Intranet/actualites/2026-10-15-resultats-nao-2027.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-13",
+  "kind": "neg",
+  "q": "What is the sabbatical leave policy?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -4.921,
+    "line": -5.697,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -5.104,
+    "line": -7.169,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -6.397,
+    "line": -6.935,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-14",
+  "kind": "neg",
+  "q": "Y a-t-il une salle de sport ou un abonnement de gym pris en charge ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.598,
+    "line": -6.783,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -9.026,
+    "line": -8.306,
+    "src": "RH-Accords/Accord_Mutuelle_Prevoyance_2025_SCAN.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.56,
+    "line": -7.326,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-15",
+  "kind": "neg",
+  "q": "How much is the bonus for referring a candidate?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -6.076,
+    "line": -6.475,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -7.45,
+    "line": -6.563,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -9.808,
+    "line": -9.476,
+    "src": "RH-Politiques/Grille_Salariale_et_Remuneration_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ },
+ {
+  "id": "NEG-16",
+  "kind": "neg",
+  "q": "Ai-je droit à une absence rémunérée pour un don du sang ?",
+  "unk": false,
+  "cands": [
+   {
+    "i": 0,
+    "score": -5.623,
+    "line": -7.002,
+    "src": "Intranet/faq-rh.html",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 1,
+    "score": -6.553,
+    "line": -6.829,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   },
+   {
+    "i": 2,
+    "score": -7.486,
+    "line": -8.765,
+    "src": "RH-Politiques/Politique_Conges_Absences_2026.pdf",
+    "gold": false,
+    "rr": true
+   }
+  ]
+ }
+]

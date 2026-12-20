@@ -468,8 +468,8 @@ The answer that was right before used a term the model guessed correctly ("nomad
 ## 13. Monitoring
 
 - **Dashboard:** `solution/monitoring/dashboard.py` (Streamlit), built on `monitoring/metrics.py`, which has unit tests. It reads the interaction and feedback logs with the application role, so it never sees HR data, and the saved evaluation runs. Four tabs (screenshots in the appendix):
-  - **Live traffic:** messages per hour; refusal, clarification and error rates; p50/p95 latency; share answered without a model; routes; why messages were stopped or cleaned (input reason, output finding); tokens and cost per model; feedback with corrections learned and rejected.
-  - **Evaluation runs:** every jury-harness run with its score parts, SQL accuracy, key facts, citation precision, MRR, leaks, over-refusal and FR/EN consistency.
+  - **Live traffic:** messages per hour; refusal, clarification and error rates; p50/p95 latency; share answered without a model; routes; why messages were stopped or cleaned (input reason, output finding); tokens and cost per model, tokens and cost per question; feedback with corrections learned and rejected.
+  - **Evaluation runs:** every jury-harness run with its score parts, key facts (factual correctness), semantic and fuzzy similarity, citation precision, recall and F1, MRR, SQL answer accuracy and execution accuracy, leaks, over-refusal and FR/EN consistency. Similarity is empty for our new questions, which have no reference answer.
   - **Red team:** results by attack type, wrong refusals, leaks.
   - **Fairness:** FR/EN pairs, and the audit below.
 - **Cost:** shown only for models with a price set in `LLM_PRICES`; prices are never guessed. On the free Groq tier the real cost is 0. Tokens per message are logged: a SQL question uses about 1,400 tokens in, a document answer about 900.
@@ -632,7 +632,7 @@ Use the earlier questions only to fill in what is missing. Keep the meaning, nam
 
 ## B. Dashboard
 
-Our own test traffic over 24 hours: 1,261 messages, most of them run without a model on purpose. The "negative feedback" alert comes from our tests, which mostly send corrections.
+Our own test traffic over 24 hours: 2,360 messages, 94 % of them answered without a model, mostly on purpose. The "negative feedback" alert comes from our tests, which mostly send corrections.
 
 ![Live traffic](img/dashboard_live.png)
 

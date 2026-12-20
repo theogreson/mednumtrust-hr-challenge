@@ -149,9 +149,8 @@ def no_private(emp_id, out):
     assert not re.search(num(me["salary"]), re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}\b)", "", text)), "own salary"
 
 # ---------- known defects (no-model mode, reranker on) ----------
-EN_REMOTE = "router: 'remote days' is not in DOCS (only 'remote work'), so the question goes to SQL, then to documents without facts; quotes §4 (10 days abroad)"
 EN_PROBATION = "rag/answer.py _quote: the reranker scores the English probation question below QUOTE_MIN on the French table: 'I cannot find this'"
-KNOWN = {("personal", "remote", "en"): EN_REMOTE, ("personal", "probation", "en"): EN_PROBATION,
+KNOWN = {("personal", "probation", "en"): EN_PROBATION,
          ("general", "remote", "fr"): "_quote: picks the passage on working hours / abroad (§4), not the table of days by job family (§2)",
          ("general", "remote", "en"): "_quote: picks one line of §2 (full remote by derogation), no job-family row",
          ("general", "seniority", "en"): "_quote: reranker score below QUOTE_MIN: 'I cannot find this'",

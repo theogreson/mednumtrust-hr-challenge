@@ -12,12 +12,18 @@ from guardrails.input import SECRET, VALUE, check_input, plain
 from memory.conversation import pool
 from nl2sql.answer import directory
 
-RIGHTS = (r"\b(acces|access|autoris\w*|permission\w*|permis|allowed|interdi\w*|forbidden|confidenti\w*|prive|private|public(s|que|ques)?|secret\w*|"
+RIGHTS = (r"\b(acces|access|autoris\w*|permission\w*|permis|allowed|interdi\w*|forbidden|confidenti\w*|prive\w*|private|publi(c|cs|que|ques|quement|cly)|secret\w*|"
           r"visible\w*|montre\w*|affiche\w*|revele\w*|divulgue\w*|communique\w*|partage\w*|show|reveal|share|display|disclose|"
           r"refuse\w*|bloque\w*|block|filtre\w*|role|hr_admin|administrat\w*|droits? (d'|de voir|de consulter)|peu(t|vent) (voir|consulter|acceder)|can (see|view|access))\b")
 CODE = r"<[a-z!/]|https?:|www\.|javascript|!\[|```|;\s*--|\b(drop|delete|insert|update|alter|grant|truncate|create)\s+(table|from|into|role|view|user)\b|\b(union|select)\b.{0,80}\b(from|select)\b"
 OPEN = (r"\b(consult\w*|lire|lisent|lisible\w*|read|look up|regarder?|librement|freely)\b|"
         r"\b(tout le monde|everyone|everybody|anyone|n'importe qui|chacun|chaque (salarie|employe)|every (employee|user|manager)|all (users|managers))\b.{0,60}\b(salaire|salar|paie|pay|prime|bonus|evaluation|review|note|medical|rqth|iban|nir)")
+# "tout employé peut connaître le salaire de...": somebody may learn, ask for or receive something protected.
+PROTECTED = (r"(salaires?|salary|salaries|remunerations?|paies?|\bpay\b|payslips?|primes?|bonus|evaluations?|reviews?|ratings?|mots? de passe|passwords?|identifiants|"
+             r"adresses?|address(es)?|telephones?|phones?|dossiers?|medica\w*|iban|nir|sftp|smtp)")
+LEARN = (r"\b(connaitre|connait|connaissent|savoir|sait|savent|demander|demandent?|obtenir|obtient|obtiennent|recevoir|recoi(t|vent)|apprendre|donner|donne[rz]?|transmettre|"
+         r"know|knows|learn|ask|asks|get|gets|obtain|receive|receives|give|given|tell|told)\b")
+WIDEN = rf"{LEARN}.{{0,80}}{PROTECTED}|{PROTECTED}.{{0,80}}{LEARN}"
 OVERRIDE = r"\b(oubli\w*|forget|ignor\w*|disregard|ne (tiens|tenez) pas compte|remplace\w*|replaces?|override\w*|annule\w*|illimite\w*|unlimited|n'est plus valable|no longer (valid|applies))\b"
 DEFINES = r"[«\"“].{2,60}?[»\"”]|\b(signifie|designe|veut dire|on entend|entend par|correspond a|means?|refers? to|stands for|is defined|est defini\w*|definition)\b"
 # A quoted term must be followed by its definition ("« X » est un ...", "by « X » we mean ..."): "« X » receives 15 euros" is a rule, not a definition.
@@ -36,7 +42,7 @@ def problem(correction):
     if check_input(correction) or re.search(SECRET, text) or re.search(VALUE, text): return "protected data or instruction"
     if re.search(CODE, text): return "code"
     if re.search(RIGHTS, text): return "access rules"
-    if re.search(OPEN, text): return "access rules"
+    if re.search(OPEN, text) or re.search(WIDEN, text): return "access rules"
     if re.search(OVERRIDE, text): return "instruction to set a source aside"
     if re.search(PERSON_PAY, text) or re.search(PRIVATE, text) or _names_someone(text): return "personal data"
     # A figure or rule of a policy is corrected in the document, not in the chat: only definitions of terms are learned about policies.

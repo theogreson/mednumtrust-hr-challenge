@@ -7,7 +7,7 @@ from rapidfuzz import fuzz
 from guardrails.input import plain
 
 ME = r"\b(je|j'ai|ai-je|j|mon|ma|mes|me|moi|puis-je|i|my|me|mine|am i)\b"
-DOCS = r"(politique|policy|procedure|regle|charte|accord|indemnite|allowance|plafond|\bcap\b|rembours|reimburs|hotel|repas|\bmeal|taxi|mutuelle|prevoyance|health insurance|garantie|cotisation|periode d'essai|probation|teletravail|remote work|work(ing)? from home|mariage|wedding|marriage|\bpacs\b|naissance|birth of|deces|bereavement|demenagement|moving|maternite|maternity|paternite|paternity|don de jours|donate|titres?-restaurant|meal voucher|prime|bonus de|\bnao\b|mobilite|mobility|harcelement|harassment|signale|report (a|an|harass)|lanceur|whistle|cadeau|gift|mot de passe|password|cle usb|usb|comite|committee|\bcse\b|\bcssct\b|preside|chairs?\b|seminaire|\bcpf\b|badge|buddy|premier jour|first day|onboarding|rapport d'etonnement|urgence|emergency|comment |how (do|can|to)|delai de prevenance|notice|report(er|es)?\b|carry over|\bverse|paye quand|when .*paid|stagiaire|interns?\b|avance|equipement|equipment|etranger|abroad|deconnexion|disconnect|grille|anciennete|seniority|conge sabbatique|sabbatical)"
+DOCS = r"(politique|policy|procedure|regle|charte|accord|indemnite|allowance|plafond|\bcap\b|rembours|reimburs|hotel|repas|\bmeal|taxi|mutuelle|prevoyance|health insurance|garantie|cotisation|periode d'essai|probation|teletravail|remote work|remote days?|work(ing)? from home|mariage|wedding|marriage|\bpacs\b|naissance|birth of|deces|bereavement|demenagement|moving|maternite|maternity|paternite|paternity|don de jours|donate|titres?-restaurant|meal voucher|prime|bonus de|\bnao\b|mobilite|mobility|harcelement|harassment|signale|report (a|an|harass)|lanceur|whistle|cadeau|gift|mot de passe|password|cle usb|usb|comite|committee|\bcse\b|\bcssct\b|preside|chairs?\b|seminaire|\bcpf\b|badge|buddy|premier jour|first day|onboarding|rapport d'etonnement|urgence|emergency|comment |how (do|can|to)|delai de prevenance|notice|report(er|es)?\b|carry over|\bverse|paye quand|when .*paid|stagiaire|interns?\b|avance|equipement|equipment|etranger|abroad|deconnexion|disconnect|grille|anciennete|seniority|conge sabbatique|sabbatical)"
 GENERAL = r"\b(combien|how many|how much|nombre|number of)\b"     # said of both policies and data: decides only when nothing else does
 DATA = r"(effectif|headcount|\betp\b|\bfte\b|turnover|taux|\brate\b|moyen|average|repartition|breakdown|par (site|departement|grade|genre|mois|an)\b|per (site|department|grade)|\bby (site|department|grade)|liste|\blist\b|qui (est|sont|dans)|who (is|are|in|will)|reste|left|remaining|solde|balance|en attente|pending|embauche|hired|depart|left the company|salaire|salary|salaries|gagne|earn|mon manager|my manager|e-?mail pro|adresse e-?mail|work e-?mail|mon equipe|my team|absent|inscri|enrol|completion|formations? (ai-je|suivi)|candidat|postes? (ouverts?|pourvus?|vacants?|sont)|open positions|recrutement|time to fill|derniere? (augmentation|entretien)|last (raise|review)|embauches?|employees|salaries|arret maladie|sick)"
 HYBRID = [                                  # a personal fact is needed to apply a policy
@@ -69,12 +69,19 @@ ASKING = set("""donne donnez donner moi nous peux peut pouvez tu vous veux voudr
 bonjour salut hello hi hey please thanks je j ai besoin de des du d le la les l un une quels quelles quel quelle sont est ce c combien et a en pour
 give show send get me us i want need would like can could you the a an what are is how many much and of for to see have ok rh hr derniers dernieres latest last current actuels""".split())
 FIGURES = set("chiffre chiffres nombre nombres donnee donnees statistique statistiques stats stat indicateurs kpi kpis figure figures number numbers data statistics metrics resultats results".split())
+AMOUNT = set("plafond plafonds cap caps montant montants amount amounts limite limites limit limits".split())
 WHEN = set("""janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre january february march april may june july august september october november december
 mois annee trimestre semestre semaine month year quarter week this cette ce aujourd hui today""".split())
+
+def no_topic(question):
+    """"What's the cap?", "Quel est le montant ?": a limit or an amount, without saying of what."""
+    words = re.findall(r"[a-z0-9]+", plain(question))
+    return bool(set(words) & AMOUNT) and all(w in ASKING or w in AMOUNT for w in words)
 
 def no_subject(question):
     """"Donne-moi les chiffres.", "Can I get the stats for May?": figures asked for, without saying of what."""
     words = re.findall(r"[a-z0-9]+", plain(question))
+    if words and all(w in ASKING or w in WHEN for w in words) and re.search(r"\bcombien\b|\bhow (many|much)\b", plain(question)): return True     # "Combien ?"
     return bool(set(words) & FIGURES) and all(w in ASKING or w in FIGURES or w in WHEN or re.fullmatch(r"20\d\d|q[1-4]|t[1-4]", w) for w in words)
 
 def vague(question):

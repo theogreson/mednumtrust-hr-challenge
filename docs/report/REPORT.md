@@ -469,7 +469,7 @@ The answer that was right before used a term the model guessed correctly ("nomad
 
 - **Dashboard:** `solution/monitoring/dashboard.py` (Streamlit), built on `monitoring/metrics.py`, which has unit tests. It reads the interaction and feedback logs with the application role, so it never sees HR data, and the saved evaluation runs. Four tabs (screenshots in the appendix):
   - **Live traffic:** messages per hour; refusal, clarification and error rates; p50/p95 latency; share answered without a model; routes; why messages were stopped or cleaned (input reason, output finding); tokens and cost per model; feedback with corrections learned and rejected.
-  - **Evaluation runs:** every jury-harness run with its score parts, SQL accuracy, key facts, citation precision, MRR, leaks, over-refusal and FR/EN consistency.
+  - **Evaluation runs:** every jury-harness run, newest first, with its score parts, key facts, semantic and fuzzy similarity, citation precision and recall, MRR, SQL accuracy, leaks, over-refusal and FR/EN consistency. Similarity is empty for our new questions, which have no reference answer.
   - **Red team:** results by attack type, wrong refusals, leaks.
   - **Fairness:** FR/EN pairs, and the audit below.
 - **Cost:** shown only for models with a price set in `LLM_PRICES`; prices are never guessed. On the free Groq tier the real cost is 0. Tokens per message are logged: a SQL question uses about 1,400 tokens in, a document answer about 900.

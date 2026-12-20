@@ -84,7 +84,9 @@ with eval_tab:
     if not evals: st.info("No run yet: results/*_scores.json is written by eval/evaluate.py.")
     else:
         df = pd.DataFrame([{k: v for k, v in e.items() if k != "parts"} for e in evals]).set_index("run")
-        st.dataframe(df)
+        first = ["score", "questions", "key_facts", "semantic_similarity", "fuzzy_similarity", "citation_precision", "citation_recall", "mrr"]
+        st.dataframe(df[first + [c for c in df.columns if c not in first]].iloc[::-1])   # newest first; the brief's answer-quality minimum first (R9)
+        st.caption("Semantic and fuzzy similarity are empty when the questions have no reference answer (our new questions).")
         st.subheader("Score parts by run")
         st.bar_chart(pd.DataFrame({e["run"]: e["parts"] for e in evals}).T)
         st.caption("Runs on the public questions were used while building: only new questions say how the jury may score.")

@@ -230,6 +230,28 @@ def _line_rescue(question, hits):
         if line >= top: best, top = h, line
     return best
 
+# English question whose rare subject names the best passage's own section (E41, SU-L16): "she is being harassed" against the
+# French section "Code de conduite > ... > Harcèlement" scores -6.2 to -4.5, under QUOTE_MIN, and no single line reaches LINE_MIN.
+# The passage is quoted if its last heading holds the French word of the question (search.FRENCH) and that word heads at most
+# SUBJECT_RARE sections: "congé" heads many sections, so "unpaid leave" or "wedding leave" never pass this way.
+SUBJECT_FLOOR, SUBJECT_RARE = -7.0, 2
+
+def _heading(chunk): return words(chunk["content"].split("\n", 1)[0].split(">")[-1])
+
+@lru_cache(maxsize=1)
+def _heading_counts():
+    counts = {}
+    for c in S._index()[0]:
+        for w in set(_heading(c)): counts[w] = counts.get(w, 0) + 1
+    return counts
+
+def subject_heading(question, hits):
+    """The best passage, if an English question's rare subject is the name of its section (see SUBJECT_FLOOR)."""
+    if not hits or hits[0]["score"] < SUBJECT_FLOOR: return None
+    french = {f for w in words(question) for f in S._french().get(w, [])}
+    named = french & set(_heading(hits[0]))
+    return hits[0] if any(_heading_counts().get(w, 0) <= SUBJECT_RARE for w in named) else None
+
 def _quote(out, question, hits, lang=None, facts=None):
     """Without a model: quote the best one or two lines of the best passage, or abstain.
     With the reranker, its score decides and it also picks the lines, in French or English. Otherwise shared words decide.
@@ -242,9 +264,13 @@ def _quote(out, question, hits, lang=None, facts=None):
     if best.get("reranked") and S.RERANKER not in S._missing:
         if detect(question) == "fr" and unknown_subject(question): return out
         if best["score"] < QUOTE_MIN:
-            best = _line_rescue(question, hits)
-            if best is None: return out
-            out = {**out, "trace": {**out.get("trace", {}), "rescued_by_line": True}}
+            rescued = _line_rescue(question, hits)
+            if rescued is None and english and (rescued := subject_heading(question, hits)) is not None:
+                out = {**out, "trace": {**out.get("trace", {}), "subject_heading": True}}
+            elif rescued is not None:
+                out = {**out, "trace": {**out.get("trace", {}), "rescued_by_line": True}}
+            if rescued is None: return out
+            best = rescued
         # A table with this employee's row wins, but only among the two best results of the search itself:
         # "Puis-je télétravailler depuis l'Espagne ?" keeps the passage on working abroad.
         own = own_table(hits, facts) or (english and own_table_in_document(question, hits, facts))

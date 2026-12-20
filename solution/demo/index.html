@@ -52,14 +52,14 @@ aside h2,dialog h2{font-size:12px;text-transform:uppercase;letter-spacing:1.45px
 #detail{display:block;margin:3px 0 0 18px;font-size:13px;color:#b5c6d6;overflow-wrap:anywhere}
 main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;grid-template-columns:minmax(0,1fr);--pad:clamp(22px,3vw,56px)}
 header,.heading,.actions,.from{display:flex;align-items:center}
-header{min-height:78px;padding:0 var(--pad);justify-content:space-between;border-bottom:1px solid var(--line);background:white}
-.heading{font-size:18px;font-weight:600;gap:10px;letter-spacing:-.3px}
+header{min-height:78px;padding:0 var(--pad);gap:10px;border-bottom:1px solid var(--line);background:white}
+.heading{font-size:18px;font-weight:600;gap:10px;letter-spacing:-.3px;margin-right:auto}
 .heading svg{color:var(--teal);width:22px;height:22px}
 #fresh{box-shadow:0 2px 3px #182c4005}
-#browse{display:none}
+
 #log{display:flex;flex-direction:column;overflow:auto;padding:24px var(--pad)}
 #welcome{width:min(100%,848px);margin:auto;text-align:center;padding-bottom:2vh}
-.art{display:block;width:216px;margin:0 auto 20px}
+#orb{width:200px;height:200px;margin:0 auto 8px}
 #welcome h2{font-size:clamp(32px,3vw,46px);font-weight:650;line-height:1.18;letter-spacing:-.045em}
 #name{color:var(--who)}
 #welcome p{margin:12px 0 34px;font-size:17px;color:var(--soft);text-wrap:balance}
@@ -129,6 +129,43 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
 .rate form{width:100%}
 .rate input{flex:1 1 190px;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
 
+/* Additions: quiet depth, a live 3D emblem, readable processing steps. */
+main{position:relative;overflow:hidden}
+main>*:not(#core){position:relative;z-index:1}
+#core{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#mark{flex:none;width:40px;height:40px;margin:-6px -4px -6px -8px}
+header{background:#ffffffd9;backdrop-filter:blur(10px)}
+header kbd{font:11px var(--mono);padding:1px 5px;border:1px solid var(--line);border-radius:5px;color:var(--soft)}
+#stats{display:flex;gap:6px}
+#stats span{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;background:white}
+#stats b{color:var(--ink);font-weight:650}
+#stats i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+#stats span.bump{animation:bump .5s}
+@keyframes bump{40%{border-color:var(--c);transform:scale(1.06)}}
+#people{perspective:800px}
+.person{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,background .2s,border-color .2s}
+.person .scope{display:flex;align-items:center;gap:8px}
+.person .scope::before{content:"";flex:none;width:calc(var(--reach) * .5px);min-width:8px;height:4px;border-radius:4px;background:var(--accent);opacity:.85}
+#suggestions button,.turn,.answer{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+#suggestions button{animation-delay:calc(var(--i) * 50ms)}
+#suggestions button:hover{transform:translateY(-1px)}
+.three .answer:nth-child(2){animation-delay:.06s}.three .answer:nth-child(3){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.answer{position:relative;overflow:hidden}
+.answer::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--state,transparent)}
+.answer.refused{--state:#e0485c}.answer.asks{--state:#e3a43a}.answer.granted{--state:#1aa486}.answer.error{--state:#9b5fc0}
+.from time{font-size:13px}
+.wait{display:flex;align-items:center;gap:10px}
+.wait::before{content:"";flex:none;width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--who);animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.path{gap:6px 0}
+.path li{display:flex;align-items:center;font-size:13px;animation:rise .35s both;animation-delay:calc(var(--i) * 90ms)}
+.path li span{padding:2px 10px;border-radius:20px;border:1px solid var(--line);background:#f7fafc}
+.path li:last-child span{border-color:var(--state,var(--line));color:var(--ink)}
+.path li+li::before{content:"";width:14px;height:1px;background:#b9c7d3;margin:0 2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:1280px){#stats{display:none}}
+@media(max-width:880px){header kbd{display:none}header{justify-content:space-between}}
 @media(max-height:900px){
   h1,header{min-height:68px}
   aside h2{margin:16px 6px 10px}
@@ -138,7 +175,7 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
   #library{margin-top:18px;padding-bottom:12px}
   #ideas button{padding:6px}
   .system{padding:14px 6px}
-  .art{width:175px;margin-bottom:14px}
+  #orb{width:170px;height:170px;margin-bottom:10px}
   #welcome p{margin:10px 0 26px}
   #suggestions button{padding:16px}
 }
@@ -150,7 +187,7 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
   #welcome{padding-bottom:0}
   #log{padding-block:16px}
   .compose{padding-block:8px 20px}
-  .art{width:150px}
+  #orb{width:140px;height:140px}
   #form{padding:14px}
   .actions{margin-top:7px}
 }
@@ -199,7 +236,7 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
   .person{display:flex;flex-direction:column;padding:6px 2px}
   .person .face{width:29px;height:29px;margin-bottom:3px}
   .person .job{font-size:12px}
-  .art{width:130px;margin-bottom:10px}
+  #orb{width:120px;height:120px;margin-bottom:8px}
   #welcome h2{font-size:29px}
   #welcome p{margin:8px 0 18px;font-size:15px}
   #welcome{padding:0}
@@ -230,7 +267,7 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
   #model{font-size:11px}
 }
 @media(max-height:685px){
-  .art{display:none}
+  #orb{display:none}
   .system{padding-block:6px}
   .person .scope{display:none}
 }
@@ -290,38 +327,20 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
   </div>
 </aside>
 <main>
+  <canvas id="core" aria-hidden="true"></canvas>
   <header>
-    <span class="heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4ZM8 9h7m-7 4h4"/></svg>Conversation</span>
-    <button type="button" id="browse" aria-haspopup="dialog">Questions</button>
+    <span class="heading"><span id="mark" aria-hidden="true"></span>Conversation</span>
+    <div id="stats" aria-label="This conversation">
+      <span id="sAsked" style="--c:#8ab8ff"><i></i><b>0</b> asked</span>
+      <span id="sBlocked" style="--c:#ff5d73"><i></i><b>0</b> blocked</span>
+      <span id="sCited" style="--c:#5be3b0"><i></i><b>0</b> sources</span>
+    </div>
+    <button type="button" id="browse" aria-haspopup="dialog">Questions <kbd>Ctrl K</kbd></button>
     <button type="button" id="fresh"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>New conversation</button>
   </header>
   <div id="log" aria-live="polite">
     <section id="welcome">
-      <svg class="art" viewBox="0 0 220 116" aria-hidden="true">
-        <defs>
-          <linearGradient id="teal" x1="0" x2="1" y1="0" y2="1">
-            <stop stop-color="#40d4b0"/><stop offset="1" stop-color="#00786f"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="110" cy="106" rx="56" ry="4" fill="#d9eee9"/>
-        <circle cx="110" cy="56" r="55" fill="#dff5ef"/>
-        <g fill="none" stroke="#a5dcd1" stroke-dasharray="3 5" stroke-linecap="round">
-          <path d="M31 76Q6 47 89 25T191 56Q193 75 152 86"/>
-        </g>
-        <g transform="rotate(9 142 52)">
-          <path d="M120 28h36q14 0 14 14v20q0 10-9 13l1 13-16-12h-26q-13 0-13-14V42q0-14 13-14" fill="white" stroke="#86cdbf" stroke-width="2"/>
-          <path stroke="#83c7bc" stroke-width="4" stroke-linecap="round" d="M133 47h23m-23 10h16"/>
-        </g>
-        <g transform="rotate(-8 96 58)">
-          <path fill="#086b63" d="M55 42q0-18 18-18h46q18 0 18 18v27q0 18-18 18H90l-20 12V87q-15-2-15-18Z"/>
-          <path fill="url(#teal)" d="M55 38q0-18 18-18h46q18 0 18 18v27q0 18-18 18H90L70 95V83q-15-2-15-18Z"/>
-          <path fill="white" d="M96 33q8 6 17 6 0 25-17 32-17-7-17-32 9 0 17-6"/>
-          <path fill="none" stroke="#07977e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="m89 51 5 5 9-10"/>
-        </g>
-        <path fill="#20b99b" d="M42 13q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11m138 54q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
-        <path fill="#8196e9" d="M161 5q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/>
-        <circle cx="43" cy="88" r="3" fill="#f3b563"/>
-      </svg>
+      <div id="orb" aria-hidden="true"></div>
       <h2>How can I help, <span id="name"></span>?</h2>
       <p>Ask an HR question or compare answers across all three roles.</p>
       <div id="suggestions"></div>
@@ -346,9 +365,9 @@ th,td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)
 </dialog>
 <script>
 const PEOPLE = {
-  salma:    {name: "Salma",    job: "Employee", sees: "Own record only", detail: "DevOps engineer"},
-  nathalie: {name: "Nathalie", job: "Manager", sees: "Own record and team leave", detail: "Team of 10"},
-  antoine:  {name: "Antoine",  job: "HR admin", sees: "All except protected data", detail: "HR administrator"}
+  salma:    {name: "Salma",    job: "Employee", sees: "Own record only", detail: "DevOps engineer", reach: 22},
+  nathalie: {name: "Nathalie", job: "Manager", sees: "Own record and team leave", detail: "Team of 10", reach: 55},
+  antoine:  {name: "Antoine",  job: "HR admin", sees: "All except protected data", detail: "HR administrator", reach: 100}
 };
 // One list keeps the full prompts and their shortcuts in sync.
 const IDEAS = [
@@ -365,6 +384,128 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const newSession = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("");
 let person = "salma", session = newSession(), busy = false;
+
+/* The trust core: a particle sphere drawn with plain WebGL (no library, nothing loaded from outside).
+   It shows the state of the assistant: calm in the asker's colour, faster while it works, green when
+   access is granted, red and contracted when a protection stops the question. One orbit per role. */
+const core = (() => {
+  const off = {persona() {}, think() {}, done() {}};
+  const canvas = $("core"), gl = canvas.getContext("webgl", {alpha: true, antialias: true, premultipliedAlpha: true});
+  if (!gl) { canvas.remove(); return off; }
+  const VS = `
+    attribute vec3 a_pos; attribute vec2 a_info;
+    uniform float u_time, u_energy, u_contract, u_rad, u_dpr, u_dim, u_ring;
+    uniform vec2 u_center, u_res, u_tilt;
+    uniform vec3 u_col, u_r1, u_r2, u_r3;
+    varying vec3 v_col; varying float v_alpha, v_soft;
+    mat3 rotY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
+    mat3 rotX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
+    void main(){
+      vec3 p = a_pos; float id = a_info.x, rnd = a_info.y; float size = 3.; v_soft = 0.;
+      if (id < .5) {
+        float w = sin(p.x*3.1 + u_time*1.3 + rnd*6.) * sin(p.y*4.2 - u_time) * sin(p.z*2.7 + u_time*.7);
+        p *= (1. + w*(.05 + .16*u_energy)) * mix(1., .68, u_contract);
+        v_col = mix(u_col, vec3(.55,.75,.8), rnd*rnd*.35);
+        v_alpha = .6 + .4*sin(u_time*2.2 + rnd*40.);
+      } else if (id < 3.5) {
+        float ang = rnd*6.2832 + u_time*(.22 + .12*id);
+        float R = 1.32 + id*.17 - u_contract*.25;
+        p = rotX(1.05 + id*.42) * rotY(id*1.9) * vec3(cos(ang)*R, 0., sin(ang)*R);
+        v_col = id < 1.5 ? u_r1 : id < 2.5 ? u_r2 : u_r3;
+        float on = 1. - step(.5, abs(id - u_ring));
+        float trail = fract(rnd*2. - u_time*.35);
+        v_alpha = (.22 + .6*on + .35*u_energy*on) * (.25 + .75*pow(trail, 3.));
+        size = 2. + 1.6*on*pow(trail, 6.);
+      } else {
+        p = vec3(0.); v_col = u_col; v_soft = 1.;
+        v_alpha = .07 + .12*u_energy;
+        size = 0.;
+      }
+      p = rotX(-.32 + u_tilt.y) * rotY(u_time*.16 + u_tilt.x) * p;
+      float z = p.z + 3.6;
+      vec2 px = u_center + p.xy / z * 3.6 * u_rad * vec2(1., -1.);
+      gl_Position = vec4(px / u_res * 2. - 1., 0., 1.); gl_Position.y *= -1.;
+      float depth = clamp(1.25 - (p.z + 1.6)/3.2, .25, 1.);
+      v_alpha *= depth * u_dim;
+      gl_PointSize = v_soft > .5 ? u_rad*3.2*u_dpr : size*u_dpr*(3.6/z)*(1. + u_energy*.35)*clamp(u_rad/80., .45, 1.2);
+    }`;
+  const FS = `
+    precision mediump float;
+    varying vec3 v_col; varying float v_alpha, v_soft;
+    void main(){
+      float d = length(gl_PointCoord - .5) * 2.;
+      float a = v_soft > .5 ? pow(max(0., 1. - d), 2.2) : smoothstep(1., .15, d);
+      a *= v_alpha; gl_FragColor = vec4(v_col * a, a);
+    }`;
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return off; }
+  gl.useProgram(prog);
+
+  const N = 2600, RING = 300, pts = [];
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996323; pts.push(Math.cos(a) * r, y, Math.sin(a) * r, 0, Math.random()); }
+  for (let ring = 1; ring <= 3; ring++) for (let i = 0; i < RING; i++) pts.push(0, 0, 0, ring, i / RING);
+  pts.push(0, 0, 0, 4, 0);
+  const count = pts.length / 5;
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+  for (const [name, size, offset] of [["a_pos", 3, 0], ["a_info", 2, 12]]) {
+    const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 20, offset);
+  }
+  const U = {}; for (const n of ["time", "energy", "contract", "rad", "dpr", "dim", "ring", "center", "res", "tilt", "col", "r1", "r2", "r3"]) U[n] = gl.getUniformLocation(prog, "u_" + n);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const COL = {salma: "#05776b", nathalie: "#624ba8", antoine: "#9d5313", granted: "#0f9a7c", refused: "#d93a50", asks: "#c98414", error: "#8e4fb5"};
+  const RINGS = {salma: 1, nathalie: 2, antoine: 3};
+  gl.uniform3fv(U.r1, rgb(COL.salma)); gl.uniform3fv(U.r2, rgb(COL.nathalie)); gl.uniform3fv(U.r3, rgb(COL.antoine));
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const goal = {energy: 0, contract: 0, x: 0, y: 0, rad: 60, dim: 0, tx: 0, ty: 0, c0: 0, c1: 0, c2: 0};
+  const now = {...goal};
+  let base = "salma", ring = 1, time = 0, last = 0, timer = 0, placed = false;
+  const tint = name => { [goal.c0, goal.c1, goal.c2] = rgb(COL[name]); };
+
+  addEventListener("pointermove", e => { goal.tx = (e.clientX / innerWidth - .5) * .7; goal.ty = (e.clientY / innerHeight - .5) * .5; }, {passive: true});
+
+  function place(w, h) {
+    // On the welcome screen it is the large emblem; during a conversation it shrinks into the header.
+    const spot = $("welcome").hidden ? $("mark") : $("orb"), box = spot.getBoundingClientRect(), main = canvas.getBoundingClientRect();
+    if (box.width > 0) {
+      goal.x = box.left - main.left + box.width / 2; goal.y = box.top - main.top + box.height / 2;
+      goal.rad = box.width / 2 / 1.8; goal.dim = 1;
+    } else goal.dim = 0;
+    if (!placed) { Object.assign(now, {x: goal.x, y: goal.y, rad: goal.rad}); placed = true; }
+  }
+
+  function frame(ms) {
+    const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms;
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    place(w, h);
+    const k = 1 - Math.exp(-dt * 3.5);
+    for (const key in goal) now[key] += (goal[key] - now[key]) * k;
+    if (!still.matches) time += dt * (1 + now.energy * 1.8);
+    gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.time, time); gl.uniform1f(U.energy, now.energy); gl.uniform1f(U.contract, now.contract);
+    gl.uniform1f(U.rad, now.rad); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.dim, now.dim); gl.uniform1f(U.ring, ring);
+    gl.uniform2f(U.center, now.x, now.y); gl.uniform2f(U.res, w, h); gl.uniform2f(U.tilt, now.tx, now.ty);
+    gl.uniform3f(U.col, now.c0, now.c1, now.c2);
+    gl.drawArrays(gl.POINTS, 0, count);
+    requestAnimationFrame(frame);
+  }
+  tint(base); Object.assign(now, {c0: goal.c0, c1: goal.c1, c2: goal.c2});
+  requestAnimationFrame(frame);
+
+  return {
+    persona(p) { base = p; ring = RINGS[p]; if (!timer && !busy) tint(p); },
+    think(p) { clearTimeout(timer); timer = 0; ring = RINGS[p]; tint(p); goal.energy = 1; goal.contract = 0; },
+    done(kind) {
+      tint(kind || base); goal.energy = kind === "granted" ? .7 : .35; goal.contract = kind === "refused" ? 1 : 0;
+      clearTimeout(timer);
+      timer = setTimeout(() => { timer = 0; goal.energy = 0; goal.contract = 0; ring = RINGS[base]; tint(base); }, 1700);
+    }
+  };
+})();
 
 async function api(path, body) {
   const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
@@ -393,13 +534,18 @@ function choose(p, focus) {
   }
   $("askLabel").textContent = "Ask as " + PEOPLE[p].name;
   $("name").textContent = PEOPLE[p].name;
+  core.persona(p);
 }
 
 for (const [p, who] of Object.entries(PEOPLE)) {
   const b = el("button", "person"); b.type = "button"; b.dataset.p = p; b.setAttribute("role", "radio");
-  b.title = who.detail + " · " + who.sees;
+  b.title = who.detail + " · " + who.sees; b.style.setProperty("--reach", who.reach);
   b.append(face(p), el("b", "", who.name), el("span", "job", who.job), el("span", "scope", who.sees));
-  b.onclick = () => choose(p); $("people").append(b);
+  b.onclick = () => choose(p);
+  // A slight 3D tilt toward the pointer.
+  b.onpointermove = e => { const r = b.getBoundingClientRect(); b.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 6 + "deg"); b.style.setProperty("--rx", (.5 - (e.clientY - r.top) / r.height) * 6 + "deg"); };
+  b.onpointerleave = () => { b.style.removeProperty("--rx"); b.style.removeProperty("--ry"); };
+  $("people").append(b);
 }
 $("people").onkeydown = e => {
   const step = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[e.key]; if (!step) return;
@@ -415,13 +561,23 @@ for (const [index, [title, q, path]] of IDEAS.entries()) {
     if (id === "suggestions" && index >= 4) continue;
     const b = el("button"), icon = svg("svg", {class: "icon", viewBox: "0 0 24 24", "aria-hidden": true});
     icon.append(svg("path", {d: path}));
-    b.type = "button"; b.title = q;
+    b.type = "button"; b.title = q; b.style.setProperty("--i", index);
     b.append(icon, el("span", "", id === "ideas" ? title : q.replace(" ?", "\u00a0?")));
     b.onclick = () => fillQuestion(q);
     $(id).append(b);
   }
 }
 $("browse").onclick = () => $("picker").showModal();
+addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("picker").open ? $("picker").close() : $("picker").showModal(); }
+});
+
+const counts = {sAsked: 0, sBlocked: 0, sCited: 0};
+function count(id, n = 1) {
+  if (!n) return;
+  counts[id] += n; const s = $(id); s.querySelector("b").textContent = counts[id];
+  s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
+}
 
 function proof(r) {
   const box = el("div", "proof");
@@ -492,27 +648,31 @@ function label(card, body, kind, text) {
 
 async function answer(card, p, message, inSession) {
   const from = card.querySelector(".from"), body = card.querySelector(".body");
+  core.think(p);
+  let kind = "";
   try {
     const r = await api("/ask", {person: p, session: inSession, message});
     if (typeof r.answer !== "string") throw new Error("The service returned an incomplete response.");
     if (Number.isFinite(r.seconds)) from.append(el("time", "", r.seconds < 0.1 ? "< 0.1 s" : r.seconds.toFixed(1) + " s"));
     body.replaceChildren();
-    if (r.refused) label(card, body, "refused", "Access denied");
-    else if (r.needs_clarification) label(card, body, "asks", "Clarification needed");
-    else if (r.sql_result?.rows?.length || r.sources?.length) label(card, body, "granted", "Access granted");
+    if (r.refused) { kind = "refused"; label(card, body, kind, "Access denied"); count("sBlocked"); }
+    else if (r.needs_clarification) { kind = "asks"; label(card, body, kind, "Clarification needed"); }
+    else if (r.sql_result?.rows?.length || r.sources?.length) { kind = "granted"; label(card, body, kind, "Access granted"); }
     const asked = (r.rewritten_question || "").trim();
     if (asked && asked !== message) {
       const u = el("p", "understood"); u.append("Understood as ", el("b", "", asked)); body.append(u);
     }
     body.append(el("p", "text", r.answer));
     const path = el("ol", "path"); path.setAttribute("aria-label", "How this question was processed");
-    for (const s of steps(r)) path.append(el("li", "", s));
+    for (const [i, s] of steps(r).entries()) { const li = el("li"); li.style.setProperty("--i", i); li.append(el("span", "", s)); path.append(li); }
     body.append(path);
     if (!r.refused && !r.needs_clarification) {
       const more = proof(r); if (more) body.append(more);
+      count("sCited", r.sources?.length || 0);
     }
     if (r.message_id) body.append(rating(p, inSession, r));
   } catch (e) {
+    kind = "error";
     body.replaceChildren();
     label(card, body, "error", "Service error");
     body.append(el("p", "text", e.message + " Please try again."));
@@ -520,13 +680,14 @@ async function answer(card, p, message, inSession) {
     retry.onclick = () => { choose(p); fillQuestion(message); };
     body.append(retry);
   }
+  core.done(kind);
 }
 
 async function ask(everyone) {
   const message = $("box").value.trim(); if (busy) return;
   if (!message) { $("box").focus(); return; }
   busy = true; $("fresh").disabled = $("send").disabled = $("all").disabled = true;
-  $("welcome").hidden = true;
+  $("welcome").hidden = true; count("sAsked");
   const turn = el("div", "turn"), q = el("div", "question"), list = el("div", "answers" + (everyone ? " three" : ""));
   if (!everyone) q.dataset.p = person;
   else q.style.setProperty("--who", "var(--navy)");
@@ -586,6 +747,7 @@ $("box").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposi
 $("fresh").onclick = () => {
   session = newSession(); $("turns").replaceChildren(); $("welcome").hidden = false;
   $("box").value = ""; grow(); $("log").scrollTop = 0;
+  for (const id in counts) { counts[id] = 0; $(id).querySelector("b").textContent = 0; }
 };
 choose("salma"); updateStatus(); setInterval(updateStatus, 15000);
 </script>

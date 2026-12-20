@@ -7,7 +7,7 @@ A French and English HR chatbot that answers from an SQL database and 16 documen
 | Result | Value | Section |
 |---|---|---|
 | Jury harness, 43 public questions, **no model** (used while building, so optimistic) | **100.0 / 100** | 14 |
-| Same harness, real model, no saved answers, 31 public questions, mostly the backup model | 93.76 / 100 | 14 |
+| Same harness, same 43 questions, **real model**, no saved answers (93.76 on 31 of them before two fixes) | **100.0 / 100** | 14 |
 | Jury harness, 35 practice questions we wrote, no model | 77.68 out of 80 (no memory or learning question in this set) | 14 |
 | Blind test 2, 15 hard database questions, first run with the backup model | 5 right, 4 partly right | 14 |
 | Blind test 3, 10 hard database questions, first run with the main model | 5 right, 2 partly right | 14 |
@@ -55,7 +55,7 @@ flowchart TB
 
 **Cost per 100 questions:** an answer uses about 1,400 tokens in and 94 out. At $0.80 and $4.00 per million tokens (price of `qwen3.8-27b` reported by morphllm.com in October 2026, not confirmed on Groq's page), that is **about $0.15 per 100 questions**. We paid 0 on the free tier.
 
-**AI tools used to build the project:** Claude Code (both team members) and ChatGPT (blind test questions). `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5). **[TO CONFIRM BY BOTH MEMBERS BEFORE SUBMISSION]**
+**AI tools used to build the project:** Claude Code (both team members) and ChatGPT (blind test questions). No other AI assistant was used. `gpt-oss-120b` wrote the summaries, entities and paraphrases of the knowledge base (section 5) and the questions of blind test 3 (section 14).
 
 ## 1. Ingestion — PDF
 
@@ -503,7 +503,8 @@ The jury's harness (`eval/evaluate.py`, unchanged) was run on two sets:
 | No API key, reranker (public set rerun on `520332d`) | 98.82 | 76.02 | 17/17, 7/7 | 0 |
 | **No API key**, reranker, line rescue and question back, confirmed on the final code (`3827479`) | **100.0** | **77.68** | 17/17, 7/7 | 0 |
 | Groq `qwen3.8-27b` | 100, then 99.41 on a later version (two answers by the backup model left out a detail) | 73.84 (15 s between questions) | 7/7 (new) | 0 |
-| Groq, no saved answers, 31 of the 43 public questions (19 of 25 model answers by the backup `gpt-oss-120b`; two wrong answers, corrected afterwards, not rerun) | 93.76 | – | 8/10 | 0 |
+| Groq, no saved answers, 31 of the 43 public questions (19 of 25 model answers by the backup `gpt-oss-120b`; two wrong answers, then corrected) | 93.76 | – | 8/10 | 0 |
+| **Groq `qwen3.8-27b`, no saved answers, all 43, final code (`fb0decb`)**, 20 s between questions, p50 0.8 s, p95 2.0 s; the two corrected questions are also right with the backup model | **100.0** | – | 17/17 | 0 |
 | Groq, questions back to back (free tier) | – | 56.25 | 1/7 (new) | 0 |
 
 Scorecard summary, no API key, public questions:
@@ -532,7 +533,7 @@ Memory and self-improvement have no questions in this set, so their 20 points ar
 
 **Blind test 1:** 10 questions written by ChatGPT, run once before any fix: **7 of 10**. The three failures were corrected.
 
-**Blind test 2: 15 hard database questions.** Past dates, rates, comparisons and one value per day (`solution/benchmarks/blind2_questions.jsonl`). They were run once on a frozen version (`e4053ad`), and the answers were saved before any fix. Expected values come from separate SQL queries. We scored the answers by hand.
+**Blind test 2: 15 hard database questions written by ChatGPT.** Past dates, rates, comparisons and one value per day (`solution/benchmarks/blind2_questions.jsonl`). They were run once on a frozen version (`e4053ad`), and the answers were saved before any fix. Expected values come from separate SQL queries. We scored the answers by hand.
 
 | Run | Right | Partly right | Wrong or no answer |
 |---|---|---|---|

@@ -71,4 +71,5 @@ After changing `.env`, run `docker compose up` again. To erase everything, memor
 | `rag/`, `ingestion/` | document reading, search, cited answers |
 | `guardrails/`, `db/` | message filter, access rights in PostgreSQL |
 | `memory/` | follow-up questions, preferences, learning from feedback |
+| `demo/`, `monitoring/` | demonstration page, dashboard |
 | `benchmarks/`, `tests/` | our measurements and tests |

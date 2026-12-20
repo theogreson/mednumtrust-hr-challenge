@@ -23,7 +23,7 @@ leave holiday vacation=conge; holidays=jour ferie; remote telework home=teletrav
 meal lunch=repas; voucher=titre restaurant; flight plane=avion; mileage=kilometrique; car=vehicule; probation=essai; notice=preavis; resign resignation=demission;
 training course=formation; internship intern=stagiaire; apprentice=alternant; harassment=harcelement; password=mot passe; phishing=hameconnage; gift=cadeau;
 health=sante; insurance=mutuelle; glasses=optique; dental teeth=dentaire; family=famille; salary pay=salaire; payslip=bulletin paie; bonus=prime; raise=augmentation;
-overtime=heures supplementaires; seniority=anciennete; child children=enfant; maternity=maternite; paternity=paternite; unpaid=solde; council=cse; mobility=mobilite;
+overtime=heures supplementaires; seniority=anciennete; child children=enfant; maternity=maternite; paternity=paternite; council=cse; mobility=mobilite;
 apply=postuler; abroad=etranger; device=materiel; laptop=ordinateur; interview=entretien""".replace("\n", " ").split(";") for k, v in [line.strip().split("=")]}
 MIX = 60                           # usual constant of reciprocal rank fusion
 STRATEGY = "structure"

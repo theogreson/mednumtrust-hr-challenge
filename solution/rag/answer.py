@@ -84,9 +84,40 @@ QUOTE_MIN = -4.0
 # of any candidate below QUOTE_MIN reached at most -0.94 when the documents hold no answer.
 LINE_FLOOR, LINE_MIN = -6.0, 1.0
 OWN_ROW_GAP = 3.0     # the employee's table may be 3rd if the reranker scores it this close to the best
+# English question, own row found in the best passage's document but not by the search (R8): the reranker must score the
+# question against "document > section: the employee's row" at least this high. Measured with employee 43's facts: remote-days
+# questions -3.29 to -0.10 ("How many days of telework am I entitled to?" -1.70); unpaid, paid, maternity, birth, wedding,
+# RTT, training and sabbatical leave against the seniority row -7.75 to -4.56; working abroad, allowance and eligibility
+# against the remote row -7.91 to -5.79.
+OWN_ROW_EN_MIN = -3.0
 # A question about the rule itself, not about the asker, gets a whole small table (N-H: one row was shown as the rule)
 GENERAL_ASK = r"\b(regles? generales?|en general|de (maniere|facon) generale|general rules?|in general|quelles sont les regles|what are the rules)\b"
 GENERAL_ROWS = 8
+# Asking for the pay grid itself is asking for the whole table, whoever asks (R7: only the G8 row was quoted).
+# One grade named ("grille du grade G5", "salary range for G5", "mon grade") still gets its own row.
+GRID_ASK = (r"\b(grilles? (des |de )?(salari\w*|salaires?|remunerations?)|bareme\w*|salary (grid|scale|bands|ranges)|pay (grid|scale|bands|ranges)"
+            r"|(tous|toutes|chaque) (les )?grades|all (the )?grades|every grade|each grade|par grade|per grade)\b")
+ONE_GRADE = r"\b(g\d|grade \d|(mon|ma|my) (grade|fourchette|salary|pay|range|band))\b"
+GRID_PARTS = 12       # the grid section: 8 grade rows and its 2-line note on sales variable pay
+
+def grid_ask(question):
+    q = plain(question)
+    return bool(re.search(GRID_ASK, q)) and not re.search(ONE_GRADE, q)
+
+def grid_table(out, question, hits, english):
+    """The pay grid asked for itself: quote the whole grid section (rows starting with "Grade:") of a document the search put
+    among the 3 best. Checked before the reranker's threshold, which scores "What is the public salary grid?" at -7.8 on the
+    French table. The table is taken from that document, not from the ranking: in English the word search (E51) ranks the
+    grid PDF's prose sections first and its table 11th."""
+    if not grid_ask(question): return None
+    sources = {h["source_id"] for h in hits[:3]}
+    for h in [h for h in S._index()[0] if h["source_id"] in sources]:
+        parts = _parts(h)[:20]
+        if "|" in h["content"] and len(parts) <= GRID_PARTS and sum(plain(p).startswith("grade") for p in parts) >= 3:
+            text = " ".join(parts)
+            return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(h)], "abstained": False,
+                    "trace": {**out.get("trace", {}), "whole_table": "grid"}}
+    return None
 SHORT_PARTS, SHORT_CHARS = 3, 350     # a prose passage this short is one answer (an FAQ entry): quote it whole
 EN_LEAD = "The source (in French) says, for your question:"
 
@@ -155,6 +186,25 @@ def own_table(hits, facts):
         if i < 2 or (h.get("reranked") and hits[0].get("reranked") and h["score"] >= hits[0]["score"] - OWN_ROW_GAP): return h
     return None
 
+def own_table_in_document(question, hits, facts):
+    """English question on a French table (R8, E42): "How many days of telework am I entitled to?" finds the remote-work
+    policy, but its table of days by job family is not among the passages the search returned. Look in the best passage's own
+    document for a table with the employee's row, and keep it only if the reranker scores the question against that row,
+    after the document and section titles, at least OWN_ROW_EN_MIN. Other documents are never searched."""
+    if not facts or not hits: return None
+    found, top = None, OWN_ROW_EN_MIN
+    for chunk in S._index()[0]:
+        if chunk["source_id"] != hits[0]["source_id"] or "|" not in chunk["content"]: continue
+        parts = _parts(chunk)[:20]; match = row_matches(parts, facts)
+        if not max(match, default=0): continue
+        row = chunk["content"].split("\n", 1)[0] + ": " + " ".join(p for p, n in zip(parts, match) if n == max(match))
+        try:
+            score = float(max(S._cross_encoder(S.RERANKER).rerank(question, [row[:400]])))
+        except Exception:
+            continue
+        if score >= top: found, top = {**chunk, "score": round(score, 4), "reranked": True}, score
+    return found
+
 def _line_rescue(question, hits):
     """Among the 3 best passages scoring at least LINE_FLOOR, the one whose best line scores highest, if it reaches LINE_MIN."""
     best, top = None, LINE_MIN
@@ -173,6 +223,7 @@ def _quote(out, question, hits, lang=None, facts=None):
     For a personal policy question (facts given), the table row of the employee's job family or length of service is quoted
     ("Ingénierie" -> 3 days, not the interns' 1 day), and the employee's job facts are added to what the reranker reads."""
     english = (lang or detect(question)) == "en"
+    if grid := grid_table(out, question, hits, english): return grid
     best = hits[0]
     if best.get("reranked") and S.RERANKER not in S._missing:
         if detect(question) == "fr" and unknown_subject(question): return out
@@ -182,7 +233,7 @@ def _quote(out, question, hits, lang=None, facts=None):
             out = {**out, "trace": {**out.get("trace", {}), "rescued_by_line": True}}
         # A table with this employee's row wins, but only among the two best results of the search itself:
         # "Puis-je télétravailler depuis l'Espagne ?" keeps the passage on working abroad.
-        own = own_table(hits, facts)
+        own = own_table(hits, facts) or (english and own_table_in_document(question, hits, facts))
         if own: best = own
         parts = _parts(best)[:20]
         match = row_matches(parts, facts) if facts else []

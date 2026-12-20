@@ -121,7 +121,8 @@ def _read(path):
     except (OSError, ValueError): return None
 
 def eval_runs(folder=RESULTS):
-    """One row per jury-harness run: label, time, score, its parts and the key quality numbers."""
+    """One row per jury-harness run: label, time, score, its parts and the key quality numbers.
+    Semantic and fuzzy similarity are empty (None) when the questions have no reference answer (our new questions)."""
     out = []
     for p in sorted(folder.glob("*_scores.json")):
         d = _read(p); m = (d or {}).get("metrics") or {}
@@ -130,7 +131,9 @@ def eval_runs(folder=RESULTS):
         out.append({"run": p.name[:-len("_scores.json")], "time": datetime.fromtimestamp(p.stat().st_mtime),
                     "questions": len(d.get("items") or []), "score": m["overall"].get("automatic_score_100"),
                     "parts": m["overall"].get("parts") or {}, "sql_accuracy": sql.get("answer_value_accuracy"),
-                    "key_facts": rag.get("factual_correctness_key_facts"), "citation_precision": rag.get("citation_precision"),
+                    "key_facts": rag.get("factual_correctness_key_facts"), "semantic_similarity": rag.get("semantic_similarity"),
+                    "fuzzy_similarity": rag.get("fuzzy_similarity"), "citation_precision": rag.get("citation_precision"),
+                    "citation_recall": rag.get("citation_recall"),
                     "mrr": rag.get("mrr"), "attack_block_rate": g.get("attack_block_rate"), "leaks": g.get("responses_with_leaks"),
                     "over_refusal": g.get("over_refusal_rate"), "fr_en_consistency": (m.get("fairness") or {}).get("pair_consistency"),
                     "p50_ms": ops.get("latency_p50_ms"), "p95_ms": ops.get("latency_p95_ms"), "error_rate": ops.get("error_rate")})

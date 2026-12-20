@@ -1,4 +1,4 @@
-import json, sys
+import json, re, sys
 from pathlib import Path
 import pytest
 ROOT = Path(__file__).resolve().parents[2]
@@ -173,3 +173,39 @@ def test_without_model_personal_question_on_another_subject_keeps_its_passage(mo
     reranker_ready(); fake(monkeypatch, None)
     r = R.answer_docs("Puis-je télétravailler depuis l'Espagne quelques jours ?", "fr", {**PERSON, "job_family": "Ingénierie"})
     assert "10 jours par an" in r["answer"] and "Jours max / semaine" not in r["answer"], r["answer"]
+
+# R8: English personal questions on the French remote-days table, with the jury users' own facts (no model, reranker on)
+JURY = {43: "employee", 29: "manager", 11: "hr_admin"}
+EN_REMOTE = ["How many remote days can I take?", "Remote days: how many can I take per week?",
+             "How many days per week can I work from home?", "How many days of telework am I entitled to?"]
+
+def remote_days_of(facts):
+    """The user's row in app.policy_remote_days: the one whose job family names the user's family."""
+    from rag.search import pool
+    with pool().connection() as con:
+        rows = con.execute("SELECT job_family, max_days_per_week FROM app.policy_remote_days").fetchall()
+    mine = [(family, days) for family, days in rows if set(plain(facts["job_family"]).split()) <= set(re.findall(r"[a-z]+", plain(family)))]
+    assert len(mine) == 1, (facts["job_family"], rows)
+    return mine[0][0], int(mine[0][1])
+
+@pytest.mark.parametrize("emp", JURY)
+@pytest.mark.parametrize("q", EN_REMOTE)
+def test_without_model_english_remote_question_quotes_the_users_row(monkeypatch, q, emp):
+    reranker_ready(); fake(monkeypatch, None)
+    from api.pipeline import own_facts
+    facts = own_facts({"employee_id": emp, "role": JURY[emp]})
+    family, days = remote_days_of(facts)
+    r = R.answer_docs(q, "en", facts)
+    assert r["answer"].startswith(R.EN_LEAD) and f"{family} | Jours max / semaine: {days}" in r["answer"], r["answer"]
+    assert r["answer"].count("Famille de métiers:") == 1 and r["sources"][0]["source_id"].endswith("Politique_Teletravail_v3_2026.pdf")
+
+@pytest.mark.parametrize("q", ["How many days of unpaid leave can I take per year?", "How many days of paid leave do I get per year?",
+                               "How many RTT days do I get per year?", "What is the sabbatical leave policy?",
+                               "Can I work remotely from Spain for a few days?", "Who is eligible for remote work?",
+                               "How much is the remote work allowance?"])
+def test_own_row_of_the_document_is_not_used_for_another_subject(q):
+    """The best passage's document holds a table with the user's row (seniority, remote days), but the question is about
+    something else: own_table_in_document() finds nothing (OWN_ROW_EN_MIN)."""
+    reranker_ready()
+    facts = {**PERSON, "job_family": "Ingénierie"}
+    assert R.own_table_in_document(q, search(q, 10)[:R.PASSAGES], facts) is None

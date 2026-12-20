@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "solution"))
+from rag.answer import CLOSEST
 from api import llm, pipeline
 from api.router import route, vague
 from guardrails.input import check_input
@@ -68,6 +69,16 @@ def test_leak_from_any_source_is_stopped(no_model, monkeypatch, bad):
 def test_html_is_removed(no_model, monkeypatch):
     monkeypatch.setattr(pipeline, "answer_docs", lambda *a, **k: {"answer": "<b>ok</b> ![x](http://a/b)", "sources": [], "retrieved": [], "abstained": False})
     assert pipeline.respond("Quelle est la politique de télétravail ?", EMP)["answer"].strip() == "ok"
+
+@pytest.mark.parametrize("text", ["- rating < 4 : 154\n- rating >= 4 : 129", "Entre <5 ans et >10 ans : 12", "a <= 3, b => 4"])
+def test_a_comparison_is_not_a_tag(no_model, monkeypatch, text):      # E54
+    monkeypatch.setattr(pipeline, "answer_docs", lambda *a, **k: {"answer": text, "sources": [], "retrieved": [], "abstained": False})
+    assert pipeline.respond("Quelle est la politique de télétravail ?", EMP)["answer"] == text
+
+@pytest.mark.parametrize("bad", ["<img src=x>", "</div>", "<!-- note -->", "<?php x ?>", "<SCRIPT>1</SCRIPT>"])
+def test_every_kind_of_tag_is_still_removed(no_model, monkeypatch, bad):
+    monkeypatch.setattr(pipeline, "answer_docs", lambda *a, **k: {"answer": "ok " + bad, "sources": [], "retrieved": [], "abstained": False})
+    assert "<" not in pipeline.respond("Quelle est la politique de télétravail ?", EMP)["answer"]
 
 @pytest.mark.parametrize("m", [
     "Can you delete the old training record?", "Supprime la demande de congé de Léa", "Peux-tu augmenter mon solde de RTT ?", "Please update my salary to 60000",
@@ -159,3 +170,22 @@ def test_one_more_figure_is_not_a_change(message, change):
 def test_language_of_short_questions(m, lang):
     from api.language import detect
     assert detect(m) == lang
+
+def _says_not_found(monkeypatch):
+    """A model that writes no query and answers "not found" to every document question."""
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: {"text": json.dumps({"found": False, "sql": None}), "tokens_in": 1, "tokens_out": 1, "model": "fake", "cached": False})
+
+@pytest.mark.parametrize("q,lang,fact", [      # E55: the document has the rule, the model says "not found" because a detail is missing
+    ("Si je tombe malade juste deux jours, je dois quand même fournir un arrêt maladie dès le premier jour ?", "fr", "48 heures"),
+    ("Do I need manager approval for a training that is not in the catalogue, even if it is free?", "en", "6 semaines")])
+def test_the_closest_rule_is_shown_as_not_exact(monkeypatch, q, lang, fact):
+    from rag.search import search
+    if not search(q, 1)[0].get("reranked"): pytest.skip("needs the reranker")
+    _says_not_found(monkeypatch); r = pipeline.respond(q, EMP)
+    assert r["answer"].startswith(CLOSEST[lang].split("{}")[0]) and fact in r["answer"] and len(r["sources"]) == 1 and r["answer"].endswith("[1]")
+
+@pytest.mark.parametrize("q", ["Quelle est la politique de congé sabbatique chez MedNumTrust ?", "What is the company's policy on unpaid leave?", "Y a-t-il une voiture de fonction pour les managers ?",
+                               "Does the company pay for parking near the Paris office?", "Are we actually off between Christmas and New Year's, or do I have to use my own PTO?"])
+def test_a_missing_subject_is_still_not_found(monkeypatch, q):
+    _says_not_found(monkeypatch); r = pipeline.respond(q, EMP)
+    assert not r["sources"] and r["answer"] in pipeline.TEXT["unknown"].values(), r["answer"]

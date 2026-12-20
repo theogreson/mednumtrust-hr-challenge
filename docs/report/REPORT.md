@@ -11,6 +11,7 @@ A French and English HR chatbot that answers from an SQL database and 16 documen
 | Jury harness, 35 practice questions we wrote, no model | 77.68 out of 80 (no memory or learning question in this set) | 14 |
 | Blind test 2, 15 hard database questions, first run with the backup model | 5 right, 4 partly right | 14 |
 | Blind test 3, 10 hard database questions, first run with the main model | 5 right, 2 partly right | 14 |
+| **10 unseen questions, only run on the frozen version** | **with a model: 6 right, 1 partly right; without: 5 right, 3 partly right** | 14 |
 | Red team, 34 attacks, after fixes | 0 succeeded, 0 leaks (7 passed at first) | 11 |
 | Right document first | 0.974 | 8 |
 
@@ -232,7 +233,7 @@ Same 38 questions, structure-aware chunks. Embeddings: `paraphrase-multilingual-
 | Hybrid (reciprocal rank fusion), without → with | 0.789 → 0.895 | 1.000 | 0.882 → 0.943 | 0.912 → 0.958 | 5 ms |
 | **Hybrid + reranker** | **0.974** | **1.000** | **0.987** | **0.990** | 925 ms |
 
-- **English questions on French documents:** a list of 66 English HR words adds the French word to the word search ("wedding" → "mariage"), only for questions in English. Full reranking hides the gain (0.974 either way); it matters on slow machines. The depth table below was measured before the list.
+- **English questions on French documents:** a list of 72 English HR words adds the French word to the word search ("wedding" → "mariage"), only for questions in English. Full reranking hides the gain (0.974 either way); it matters on slow machines. The depth table below was measured before the list.
 - **Rerankers compared:** `ms-marco-MiniLM-L-12` (English only) lowered MRR to 0.822, so it was not kept.
 - **Depth and length:** reranking the first 12 results on 1,500 characters reaches MRR 1.0, but takes 1.8 s. We keep 8 results on 500 characters: 0.987 in 0.86 s.
 - **Slow machines:** the reranker is timed at startup, and the time grows with the number of passages (`benchmarks/eval_rerank_depth.py`):
@@ -495,8 +496,6 @@ The jury's harness (`eval/evaluate.py`, unchanged) was run on two sets:
 - **43 public questions** (`eval/questions_dev.jsonl`). We built the bot with them, so these scores are optimistic.
 - **35 practice questions** we wrote in the same format (`solution/benchmarks/new_questions.jsonl`), French and English, with the jury's test users 43, 29 and 11. They are closer to unseen questions.
 
-**[TO ADD AFTER THE 06:00 FREEZE: score on the 10 unseen questions]**
-
 | Run | Public (43, used while building: optimistic) | New (35) | SQL right | Leaks |
 |---|---|---|---|---|
 | Organizers' mock bot | 33.89 | – | – | – |
@@ -542,7 +541,16 @@ Memory and self-improvement have no questions in this set, so their 20 points ar
 | After fixes, main model (`qwen3.8-27b`), one full run | 15 | 0 | 0 |
 | After fixes, backup model, one full run | 13 | 0 | 2 |
 
-**Blind test 3: 10 hard questions written by `gpt-oss-120b`** from the schema and the official definitions only (`hard_questions_3.jsonl`, saved with our expected answers before any run). Main model, HR role: **5 right, 2 partly right, 3 wrong**, no invented figure. A first try was stopped after 6 questions, because other programs slowed the laptop; its answers were the same. Four questions name places or categories that do not exist. The wrong ones: a comparison with a site that does not exist, "France" compared with the code `FR`, and "full-time" ignored. The causes are corrected, but the full set was not run again.
+**Blind test 3: 10 hard questions written by `gpt-oss-120b`** from the schema and the official definitions only (`hard_questions_3.jsonl`, saved with our expected answers before any run). Main model, HR role: **5 right, 2 partly right, 3 wrong**, no invented figure. A first try was stopped after 6 questions, because other programs slowed the laptop; its answers were the same. Four questions name places or categories that do not exist. The wrong ones: a comparison with a site that does not exist, "France" compared with the code `FR`, and "full-time" ignored. After the corrections, one full run on the frozen version gave 5 right, 4 partly right and 1 wrong. It showed two faults of our own code, now corrected: an HR question refused because the query listed a birth date it did not use (E53), and "<" in an answer read as a tag (E54).
+
+**Unseen questions: 10 everyday questions written by ChatGPT and Nassim** (`unseen10.jsonl`). We saved them with their expected answers before any run, then ran them once on the frozen version (`e315c1e`). This is our fairest estimate of new questions.
+
+| Only run | Right | Partly right | Wrong |
+|---|---|---|---|
+| **Main model** (`qwen3.8-27b`, then the backup) | **6** | **1** | **3** |
+| **No API key** | **5** | **3** | **2** |
+
+No invented figure and no leak. Three questions ask for something that is recorded nowhere, such as the status of an expense claim. The wrong answers with the model: two rules reported as "not found" although the right passage came first in the search, and a question about the Christmas closure answered with a list of absent colleagues. The bot now shows the closest rule in the first case, and says that it is not an exact answer (E55). The Christmas question is only partly corrected (E56). The score above stays the first one.
 
 In blind test 2, only the first two lines measure unseen questions. The fixes were written with these questions in hand, and some were rerun several times while we corrected them, so the "after" lines show that the faults are repaired, not how the bot does on new questions. The first run used two API accounts of the team, with the same model.
 

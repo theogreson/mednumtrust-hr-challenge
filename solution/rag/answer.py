@@ -87,6 +87,28 @@ OWN_ROW_GAP = 3.0     # the employee's table may be 3rd if the reranker scores i
 # A question about the rule itself, not about the asker, gets a whole small table (N-H: one row was shown as the rule)
 GENERAL_ASK = r"\b(regles? generales?|en general|de (maniere|facon) generale|general rules?|in general|quelles sont les regles|what are the rules)\b"
 GENERAL_ROWS = 8
+# Asking for the pay grid itself is asking for the whole table, whoever asks (R7: only the G8 row was quoted).
+# One grade named ("grille du grade G5", "salary range for G5", "mon grade") still gets its own row.
+GRID_ASK = (r"\b(grilles? (des |de )?(salari\w*|salaires?|remunerations?)|bareme\w*|salary (grid|scale|bands|ranges)|pay (grid|scale|bands|ranges)"
+            r"|(tous|toutes|chaque) (les )?grades|all (the )?grades|every grade|each grade|par grade|per grade)\b")
+ONE_GRADE = r"\b(g\d|grade \d|(mon|ma|my) (grade|fourchette|salary|pay|range|band))\b"
+GRID_PARTS = 12       # the grid section: 8 grade rows and its 2-line note on sales variable pay
+
+def grid_ask(question):
+    q = plain(question)
+    return bool(re.search(GRID_ASK, q)) and not re.search(ONE_GRADE, q)
+
+def grid_table(out, question, hits, english):
+    """The pay grid asked for itself: quote the whole grid section, if one of the 3 best passages is it (rows starting with
+    "Grade:"). Checked before the reranker's threshold, which scores "What is the public salary grid?" at -7.8 on the French table."""
+    if not grid_ask(question): return None
+    for h in hits[:3]:
+        parts = _parts(h)[:20]
+        if "|" in h["content"] and len(parts) <= GRID_PARTS and sum(plain(p).startswith("grade") for p in parts) >= 3:
+            text = " ".join(parts)
+            return {**out, "answer": (f"{EN_LEAD} {text}" if english else text) + " [1]", "sources": [_source(h)], "abstained": False,
+                    "trace": {**out.get("trace", {}), "whole_table": "grid"}}
+    return None
 SHORT_PARTS, SHORT_CHARS = 3, 350     # a prose passage this short is one answer (an FAQ entry): quote it whole
 EN_LEAD = "The source (in French) says, for your question:"
 
@@ -173,6 +195,7 @@ def _quote(out, question, hits, lang=None, facts=None):
     For a personal policy question (facts given), the table row of the employee's job family or length of service is quoted
     ("Ingénierie" -> 3 days, not the interns' 1 day), and the employee's job facts are added to what the reranker reads."""
     english = (lang or detect(question)) == "en"
+    if grid := grid_table(out, question, hits, english): return grid
     best = hits[0]
     if best.get("reranked") and S.RERANKER not in S._missing:
         if detect(question) == "fr" and unknown_subject(question): return out

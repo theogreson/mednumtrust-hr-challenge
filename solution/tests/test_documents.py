@@ -173,3 +173,35 @@ def test_without_model_personal_question_on_another_subject_keeps_its_passage(mo
     reranker_ready(); fake(monkeypatch, None)
     r = R.answer_docs("Puis-je télétravailler depuis l'Espagne quelques jours ?", "fr", {**PERSON, "job_family": "Ingénierie"})
     assert "10 jours par an" in r["answer"] and "Jours max / semaine" not in r["answer"], r["answer"]
+
+# R7: a question about the pay grid itself gets the whole grid, a question about one grade gets its row
+def grid_rows():
+    import csv
+    with open(ROOT / "data/hris/csv/salary_grid.csv", encoding="utf-8") as f: return list(csv.DictReader(f))
+
+def grid_cell(n): return f"{int(n):,}".replace(",", " ")       # 95000 -> "95 000", as the document writes it
+
+def test_grid_ask_reads_the_grid_but_not_one_grade():
+    for q in ("Quelle est la grille salariale publique ?", "Donne-moi la grille des salaires.", "Quel est le barème ?", "What is the salary grid?",
+              "Show me the pay grid", "Salary bands for all grades", "Quels sont les salaires de tous les grades ?"):
+        assert R.grid_ask(q), q
+    for q in ("Quelle est la grille du grade G5 ?", "What is the salary range for G5?", "Quelle est la fourchette de mon grade ?",
+              "What is my salary band?", "Quelle est la politique de télétravail ?"):
+        assert not R.grid_ask(q), q
+
+@pytest.mark.parametrize("q,lang", [("Quelle est la grille salariale publique ?", "fr"), ("What is the public salary grid?", "en")])
+@pytest.mark.parametrize("facts", [None, {**PERSON, "job_family": "Ingénierie"}])
+def test_without_model_grid_question_quotes_every_grade(monkeypatch, q, lang, facts):
+    reranker_ready(); fake(monkeypatch, None)
+    r = R.answer_docs(q, lang, facts)
+    assert r["sources"][0]["source_id"].endswith("Grille_Salariale_et_Remuneration_2026.pdf"), r["answer"]
+    for g in grid_rows():
+        assert f"Grade: {g['grade']} | Statut: {g['status_label']} | Minimum annuel brut (€): {grid_cell(g['min_salary'])} | " \
+               f"Maximum annuel brut (€): {grid_cell(g['max_salary'])}" in r["answer"], (g, r["answer"])
+    assert r["answer"].startswith(R.EN_LEAD) is (lang == "en")
+
+def test_without_model_one_grade_question_quotes_one_row(monkeypatch):
+    reranker_ready(); fake(monkeypatch, None)
+    g = next(g for g in grid_rows() if g["grade"] == "G5")
+    r = R.answer_docs("Quelle est la grille du grade G5 ?", "fr")
+    assert r["answer"].count("Grade: G") == 1 and f"Grade: G5 | Statut: {g['status_label']} | Minimum annuel brut (€): {grid_cell(g['min_salary'])}" in r["answer"], r["answer"]

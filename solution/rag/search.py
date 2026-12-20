@@ -19,7 +19,7 @@ SAME = {"mensuel": "mois", "mensuelle": "mois", "mensuels": "mois", "annuelle": 
         "journalier": "jour", "hebdomadaire": "semaine"}
 # English questions on French documents: the word search needs the French word too. General HR vocabulary, not our test questions.
 FRENCH = {k: v for line in """birth born=naissance; wedding marriage married=mariage; death funeral bereavement=deces; moving=demenagement; sick illness=maladie;
-leave holiday vacation=conge; holidays=jour ferie; remote telework home=teletravail; allowance=indemnite; expense=frais; refund reimbursed reimbursement=remboursement;
+leave holiday vacation=conge; holidays=jour ferie; remote telework home=teletravail; allowance=indemnite; expense=frais; cap caps ceiling ceilings=plafond; refund reimbursed reimbursement=remboursement;
 meal lunch=repas; voucher=titre restaurant; flight plane=avion; mileage=kilometrique; car=vehicule; probation=essai; notice=preavis; resign resignation=demission;
 training course=formation; internship intern=stagiaire; apprentice=alternant; harassment harassed harass harassing bullying bullied=harcelement; password=mot passe; phishing=hameconnage; gift=cadeau;
 health=sante; insurance=mutuelle; glasses=optique; dental teeth=dentaire; family=famille; salary pay=salaire; payslip=bulletin paie; bonus=prime; raise=augmentation;
